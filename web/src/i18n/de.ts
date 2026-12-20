@@ -14,6 +14,7 @@ export const de = {
 
   nav: {
     how: "So geht's",
+    universe: "Universum",
     vaults: "Vaults",
     calc: "Rechner",
     safety: "Sicherheit",
@@ -65,7 +66,24 @@ export const de = {
 
     heroCard: { label: "Rendite gerade", hint: "pro Jahr, in Bitcoin, nach Gebühren", demo: "Beispielwert" },
     petHint: "Psst: klick mich an – oder doppelt 👆",
-    more: "Auch von uns",
+    universe: {
+      title: "Das Hamstr-Universum",
+      sub: "Mehr von Hamstr: sparen, vergleichen, spielen.",
+      here: "Du bist hier",
+      defi: { title: "Hamstr DeFi", text: "Dollar oder ETH parken, die Zinsen werden automatisch zu Bitcoin.", cta: "Zur App" },
+      price: {
+        badge: "Schweiz",
+        title: "Preisvergleich",
+        text: "Fernseher und Mode von Digitec, Galaxus, Manor & Co. – inklusive Occasionen und Deals.",
+        cta: "Zu den Preisen",
+      },
+      games: {
+        badge: "Gratis · Spielgeld",
+        title: "Hamstr Games",
+        text: "HODL BOOM, Tank the Dip und Rekt Burger – direkt im Browser, mit Freunden per Link.",
+        cta: "Jetzt spielen",
+      },
+    },
     bet: {
       badge: "Neu · Testnet",
       title: "P2P Bet: Fußball-Wetten unter Freunden",

@@ -19,6 +19,7 @@ export default async function Home() {
   const t = await getDictionary();
   const locale = await getLocale();
   const l = t.landing;
+  const u = l.universe;
   const appHref = localePath(locale, "/app");
 
   return (
@@ -32,6 +33,7 @@ export default async function Home() {
             <a href="#vaults" className="hover:text-ink">{t.nav.vaults}</a>
             <a href="#safety" className="hover:text-ink">{t.nav.safety}</a>
             <Link href={localePath(locale, "/start")} className="hover:text-ink">{t.nav.guide}</Link>
+            <a href="#universe" className="hover:text-ink">{t.nav.universe}</a>
           </nav>
           <div className="flex items-center gap-2 sm:gap-3">
             <LanguageSwitcher />
@@ -249,31 +251,98 @@ export default async function Home() {
             </Link>
           </div>
         </section>
-        {/* Other projects: kept low on the page so it doesn't distract from Hamstr. */}
-        <section className="mx-auto max-w-6xl px-4 pb-12">
-          <h2 className="text-xs font-bold uppercase tracking-widest text-muted">{l.more}</h2>
-          <a
-            href={`${BET_APP.url}/${locale}`}
-            className="group mt-3 flex flex-col items-start gap-4 rounded-3xl border border-[#f5b53a]/40 bg-[#17121d] p-5 text-[#fbefe1] transition hover:border-[#f5b53a] sm:flex-row sm:items-center"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/lion-leap.png" alt="" className="w-28 shrink-0 transition group-hover:scale-105" draggable={false} />
-            <div className="flex-1">
-              <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-bold">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#f5b53a]" />
-                {l.bet.badge}
-              </span>
-              <h3 className="font-display mt-2 text-lg font-extrabold">{l.bet.title}</h3>
-              <p className="mt-1 text-sm text-[#fbefe1]/75">{l.bet.text}</p>
-              <p className="mt-1 text-xs text-[#fbefe1]/55">{l.bet.note}</p>
+        {/* Hamstr universe: the other Hamstr products. DeFi stays the main product of this page. */}
+        <section id="universe" className="border-t border-line">
+          <div className="mx-auto max-w-6xl px-4 py-16">
+            <h2 className="font-display text-3xl font-extrabold md:text-4xl">{u.title}</h2>
+            <p className="mt-2 text-muted">{u.sub}</p>
+            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <UniverseCard
+                href={appHref}
+                art={<Hamster size={72} mood="sparkle" title="" />}
+                badge={u.here}
+                title={u.defi.title}
+                text={u.defi.text}
+                cta={u.defi.cta}
+                current
+              />
+              <UniverseCard
+                href="https://price.hamstr.online"
+                external
+                art={<Hamster size={72} mood="happy" coin={false} title="" />}
+                badge={u.price.badge}
+                title={u.price.title}
+                text={u.price.text}
+                cta={u.price.cta}
+              />
+              <UniverseCard
+                href="/games"
+                art={<Hamster size={72} mood="wink" coin={false} title="" />}
+                badge={u.games.badge}
+                title={u.games.title}
+                text={u.games.text}
+                cta={u.games.cta}
+              />
+              <UniverseCard
+                href={`${BET_APP.url}/${locale}`}
+                external
+                // eslint-disable-next-line @next/next/no-img-element
+                art={<img src="/lion-leap.png" alt="" className="h-[72px] w-auto" draggable={false} />}
+                badge={l.bet.badge}
+                title={l.bet.title}
+                text={l.bet.text}
+                note={l.bet.note}
+                cta={l.bet.cta}
+              />
             </div>
-            <span className="shrink-0 rounded-full bg-[#f5b53a] px-4 py-2 text-sm font-extrabold text-[#2a1406]">{l.bet.cta} ↗</span>
-          </a>
+          </div>
         </section>
 
       </main>
 
       <LegalFooter />
     </div>
+  );
+}
+
+/** One product of the Hamstr universe. External links open in a new tab. */
+function UniverseCard({
+  href,
+  art,
+  badge,
+  title,
+  text,
+  note,
+  cta,
+  external,
+  current,
+}: {
+  href: string;
+  art: React.ReactNode;
+  badge: string;
+  title: string;
+  text: string;
+  note?: string;
+  cta: string;
+  external?: boolean;
+  current?: boolean;
+}) {
+  return (
+    <a
+      href={href}
+      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      className={`card group flex flex-col p-5 transition hover:border-btc ${current ? "card-highlight" : ""}`}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="transition group-hover:scale-105">{art}</div>
+        <span className="whitespace-nowrap rounded-full bg-surface-2 px-2.5 py-1 text-[11px] font-bold text-muted">{badge}</span>
+      </div>
+      <h3 className="font-display mt-3 text-lg font-extrabold">{title}</h3>
+      <p className="mt-1 flex-1 text-sm text-muted">{text}</p>
+      {note && <p className="mt-2 text-xs text-muted">{note}</p>}
+      <span className="mt-4 text-sm font-bold text-btc-ink">
+        {cta} {external ? "↗" : "→"}
+      </span>
+    </a>
   );
 }

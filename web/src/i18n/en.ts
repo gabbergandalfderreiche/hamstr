@@ -16,6 +16,7 @@ export const en: Dictionary = {
 
   nav: {
     how: "How it works",
+    universe: "Universe",
     vaults: "Vaults",
     calc: "Calculator",
     safety: "Safety",
@@ -67,7 +68,24 @@ export const en: Dictionary = {
 
     heroCard: { label: "Yield right now", hint: "per year, in Bitcoin, after fees", demo: "Example value" },
     petHint: "Psst: tap me – or double-tap 👆",
-    more: "Also from us",
+    universe: {
+      title: "The Hamstr universe",
+      sub: "More from Hamstr: save, compare, play.",
+      here: "You are here",
+      defi: { title: "Hamstr DeFi", text: "Park dollars or ETH, the interest turns into Bitcoin automatically.", cta: "Open the app" },
+      price: {
+        badge: "Switzerland",
+        title: "Price comparison",
+        text: "TVs and fashion from Digitec, Galaxus, Manor & co. – including second-hand and deals.",
+        cta: "See prices",
+      },
+      games: {
+        badge: "Free · play money",
+        title: "Hamstr Games",
+        text: "HODL BOOM, Tank the Dip and Rekt Burger – right in the browser, with friends via link.",
+        cta: "Play now",
+      },
+    },
     bet: {
       badge: "New · Testnet",
       title: "P2P Bet: football bets between friends",
