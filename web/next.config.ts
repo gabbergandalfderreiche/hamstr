@@ -13,6 +13,9 @@ const nextConfig: NextConfig = {
     return [
       { source: "/preisvergleich", destination: "/preisvergleich/index.html" },
       { source: "/preisvergleich/mode", destination: "/preisvergleich/mode/index.html" },
+      // Hamstr Games: statische Spiele in public/games/ (Übersicht + HODL BOOM).
+      { source: "/games", destination: "/games/index.html" },
+      { source: "/games/hodl-boom", destination: "/games/hodl-boom/index.html" },
     ];
   },
   turbopack: {

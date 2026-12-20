@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<base href="/games/">
+<link rel="canonical" href="https://hamstr.online/games">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hamstr Games</title>
+<meta name="description" content="Kleine Browserspiele von hamstr.online. Gratis, ohne Anmeldung, direkt im Browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800;900&family=Inter:wght@400;600;700&display=swap">
+<style>
+  :root{
+    --cream:#fff8ee; --peach:#fde4ce; --orange:#f7931a; --orange-d:#c9650a;
+    --ink:#2a1e14; --muted:#7a6656; --pink:#ffb7c2; --line:#ecd6bd; --card:#fffdf9;
+    --f-round:"M PLUS Rounded 1c", ui-rounded, system-ui, sans-serif;
+    --f-body:Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{min-height:100vh;color:var(--ink);font-family:var(--f-body);
+    background:
+      radial-gradient(900px 500px at 8% -5%, #ffd9df 0%, transparent 60%),
+      radial-gradient(900px 600px at 100% 0%, #ffe2bd 0%, transparent 55%),
+      radial-gradient(#f0d3b3 1.2px, transparent 1.6px) 0 0/22px 22px,
+      var(--cream);}
+  a{color:inherit}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+  .brand svg{width:38px;height:38px}
+  .brand b{font:900 24px/1 var(--f-round)}
+  .brand span{font:800 13px/1 var(--f-round);background:var(--ink);color:var(--cream);border-radius:999px;padding:5px 10px}
+  .pill{font:700 13px var(--f-body);border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;text-decoration:none}
+  .pill:hover{border-color:var(--orange)}
+
+  .hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center;padding:26px 0 18px}
+  .hero h1{font:900 clamp(40px,7vw,72px)/.95 var(--f-round);letter-spacing:-.02em;margin:0 0 14px}
+  .hero h1 em{font-style:normal;color:var(--orange);text-shadow:0 4px 0 #ffd9a8}
+  .hero p{font:500 17px/1.5 var(--f-body);color:var(--muted);max-width:44ch;margin:0}
+  .hero .pics{position:relative;height:260px}
+  .hero .pics img{position:absolute;filter:drop-shadow(0 12px 16px rgba(201,101,10,.25));animation:bob 2.6s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+  h2{font:900 26px var(--f-round);margin:26px 0 14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px;padding-bottom:40px}
+  .game{display:flex;flex-direction:column;background:var(--card);border:2px solid var(--line);border-radius:24px;overflow:hidden;
+    text-decoration:none;box-shadow:0 5px 0 var(--line);transition:transform .15s,box-shadow .15s,border-color .15s}
+  a.game:hover{transform:translateY(-4px);border-color:var(--orange);box-shadow:0 9px 0 #f6c98f}
+  .thumb{position:relative;height:190px;overflow:hidden;
+    background:repeating-conic-gradient(#fbe8cf 0 25%, #f6dcba 0 50%) 0 0/48px 48px;border-bottom:2px solid var(--line)}
+  .thumb .blk{position:absolute;width:44px;height:52px;border-radius:10px;box-shadow:inset 0 -10px 0 rgba(0,0,0,.18)}
+  .thumb .gold{background:linear-gradient(#ffd36b,#f2a33a);display:grid;place-items:center;color:#fff6dc;font:900 20px var(--f-round)}
+  .thumb .cash{background:linear-gradient(#bfe6c3,#8fcf98)}
+  .thumb .cash::after{content:"";position:absolute;left:17px;top:3px;bottom:12px;width:10px;background:#ffb347}
+  .thumb img{position:absolute;width:96px;height:96px}
+  .thumb .boom{position:absolute;border-radius:99px;background:linear-gradient(90deg,#ff7a1a,#ffc23d 30%,#fff7d6 50%,#ffc23d 70%,#ff7a1a);opacity:.9}
+  .meta{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .meta h3{font:900 22px var(--f-round);margin:0;display:flex;align-items:center;gap:8px}
+  .meta p{margin:0;font:500 14px/1.5 var(--f-body);color:var(--muted)}
+  .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+  .tags span{font:700 11.5px var(--f-body);background:var(--peach);color:var(--orange-d);border-radius:999px;padding:3px 9px}
+  .new{font:800 11px var(--f-round);background:var(--orange);color:#fff;border-radius:999px;padding:3px 8px}
+  .play{margin-top:10px;align-self:flex-start;font:900 16px var(--f-round);color:#fff;background:linear-gradient(#ffa63d,#f7931a);
+    border-radius:14px;padding:10px 22px;box-shadow:0 4px 0 var(--orange-d)}
+  .soon{opacity:.75}
+  .soon .thumb{display:grid;place-items:center;background:#f3e2cf}
+  .soon .thumb img{position:static;width:110px;height:110px;filter:grayscale(.3)}
+  .soon .lock{font:800 13px var(--f-round);color:var(--muted);background:var(--card);border:2px dashed var(--line);border-radius:999px;padding:4px 12px;position:absolute;top:14px;right:14px}
+  footer{text-align:center;font:600 12px var(--f-body);color:var(--muted);padding:0 0 30px}
+  @media (max-width:720px){.hero{grid-template-columns:1fr}.hero .pics{height:180px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="/games" aria-label="Hamstr Games">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="8.5" cy="8" r="4.2" fill="#C9560C"/><circle cx="23.5" cy="8" r="4.2" fill="#C9560C"/><ellipse cx="16" cy="18.5" rx="13.5" ry="11.5" fill="#F5B83D"/><ellipse cx="7.2" cy="21.5" rx="5" ry="4.2" fill="#FFDB96"/><ellipse cx="24.8" cy="21.5" rx="5" ry="4.2" fill="#FFDB96"/><circle cx="12" cy="15.8" r="1.8" fill="#14110F"/><circle cx="20" cy="15.8" r="1.8" fill="#14110F"/><ellipse cx="16" cy="19.6" rx="1.7" ry="1.2" fill="#7A3A10"/></svg>
+      <b>hamstr</b><span>games</span>
+    </a>
+    <a class="pill" href="/">Zu hamstr.online</a>
+  </header>
+
+  <section class="hero">
+    <div>
+      <h1>Hamstr <em>Games</em></h1>
+      <p>Kleine Spiele für die Pause zwischen zwei Stacks. Gratis, ohne Anmeldung, direkt im Browser, auch auf dem Handy.</p>
+    </div>
+    <div class="pics" aria-hidden="true">
+      <img src="hodl-boom/assets/sora-idle.png" alt="" style="width:130px;left:4%;top:90px;animation-delay:-.8s">
+      <img src="hodl-boom/assets/hamstr-wink.png" alt="" style="width:200px;left:28%;top:20px">
+      <img src="hodl-boom/assets/yuki-idle.png" alt="" style="width:120px;right:2%;top:110px;animation-delay:-1.6s">
+    </div>
+  </section>
+
+  <h2>Alle Spiele</h2>
+  <div class="grid">
+    <a class="game" href="/games/hodl-boom">
+      <div class="thumb" aria-hidden="true">
+        <div class="blk gold" style="left:60px;top:22px">₿</div>
+        <div class="blk cash" style="left:108px;top:22px"></div>
+        <div class="blk gold" style="left:204px;top:22px">₿</div>
+        <div class="blk cash" style="left:12px;top:118px"></div>
+        <div class="blk gold" style="left:156px;top:118px">₿</div>
+        <div class="blk cash" style="left:252px;top:118px"></div>
+        <div class="boom" style="left:150px;top:80px;width:150px;height:26px"></div>
+        <img src="hodl-boom/assets/hamstr-idle.png" alt="" style="left:44px;top:60px">
+        <img src="hodl-boom/assets/kuro-idle.png" alt="" style="right:8px;top:4px;width:84px;height:84px">
+      </div>
+      <div class="meta">
+        <h3>HODL BOOM <span class="new">NEU</span></h3>
+        <p>Leg Bitcoin-Bomben, spreng die Fiat-Stapel und sei der letzte Hamster im Bau. Allein gegen Bots oder zu zweit an einer Tastatur.</p>
+        <div class="tags"><span>1–2 Spieler</span><span>bis 4 Hamster</span><span>Touch</span></div>
+        <span class="play">Spielen</span>
+      </div>
+    </a>
+
+    <div class="game soon">
+      <div class="thumb"><span class="lock">Bald</span><img src="hodl-boom/assets/yuki-happy.png" alt=""></div>
+      <div class="meta">
+        <h3>Nächstes Spiel</h3>
+        <p>Hier kommt bald mehr. Die Hamster trainieren schon.</p>
+      </div>
+    </div>
+  </div>
+</div>
+<footer>Ein Projekt von <a href="/">hamstr.online</a>. Keine echten Sats im Spiel.</footer>
+</body>
+</html>
