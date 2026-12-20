@@ -16,6 +16,7 @@ const nextConfig: NextConfig = {
       // Hamstr Games: statische Spiele in public/games/ (Übersicht + HODL BOOM).
       { source: "/games", destination: "/games/index.html" },
       { source: "/games/hodl-boom", destination: "/games/hodl-boom/index.html" },
+      { source: "/games/tanks", destination: "/games/tanks/index.html" },
     ];
   },
   turbopack: {
