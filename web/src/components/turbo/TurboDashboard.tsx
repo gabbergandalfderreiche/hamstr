@@ -27,7 +27,7 @@ function trimEth(x: bigint) {
 
 type Mode = "deposit" | "withdraw";
 
-export function TurboDashboard({ live, vault }: { live: Live; vault: Address }) {
+export function TurboDashboard({ live, vault, inKind = false }: { live: Live; vault: Address; inKind?: boolean }) {
   const { t } = useT();
   const d = t.turbo.dash;
   const a = t.app;
@@ -74,6 +74,13 @@ export function TurboDashboard({ live, vault }: { live: Live; vault: Address }) 
     query: { refetchInterval: REFRESH_MS },
   });
   const myValue = (extra.data?.[0]?.result as bigint | undefined) ?? 0n;
+  const inKindQuote = useReadContracts({
+    contracts: [
+      { ...v, functionName: "principalAmounts" },
+      { ...v, functionName: "totalSupply" },
+    ],
+    query: { enabled: inKind && shares > 0n, refetchInterval: REFRESH_MS },
+  });
   const collectedSats = (owed?.[1] ?? 0n) + ((extra.data?.[1]?.result as bigint | undefined) ?? 0n);
 
   // The view above only knows fees already pulled out of Uniswap. Simulating claim() also collects
@@ -171,6 +178,21 @@ export function TurboDashboard({ live, vault }: { live: Live; vault: Address }) 
     );
   }
 
+  /**
+   * Emergency exit: all shares as WETH + cbBTC, no swap and no Chainlink, so it also works during an
+   * oracle outage. Minimums at 97 % of the share's tokens at the Chainlink price; if that price is
+   * unavailable (the reason to use this), no minimums.
+   */
+  function withdrawInKind() {
+    if (!address || shares === 0n) return;
+    const [p0, p1] = (inKindQuote.data?.[0]?.result as readonly [bigint, bigint] | undefined) ?? [0n, 0n];
+    const supply = (inKindQuote.data?.[1]?.result as bigint | undefined) ?? 0n;
+    const min = (amount: bigint) => (supply > 0n ? (amount * shares * 9_700n) / supply / 10_000n : 0n);
+    run(a.busy.withdraw, a.done.withdraw, () =>
+      write.mutateAsync({ ...v, functionName: "withdrawInKind", args: [shares, address, address, min(p0), min(p1)] }),
+    );
+  }
+
   function claim() {
     if (!address) return;
     const text = a.celebrateClaim(Number(feeSats).toLocaleString(t.numberLocale));
@@ -183,6 +205,7 @@ export function TurboDashboard({ live, vault }: { live: Live; vault: Address }) 
   }
 
   const status = positionId === 0n ? d.noPosition : inRange ? d.inRange : d.outOfRange;
+  const inKindReady = inKind && isConnected && shares > 0n && !busy;
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_400px]">
@@ -291,6 +314,15 @@ export function TurboDashboard({ live, vault }: { live: Live; vault: Address }) 
                   : a.withdrawCta(amount, "ETH")}
         </button>
         {mode === "withdraw" && <p className="mt-2 text-[11px] text-muted">{d.slippage}</p>}
+        {mode === "withdraw" && inKind && (
+          <div className="mt-4 rounded-2xl border border-line p-3 text-xs">
+            <div className="font-bold">{d.inKind.title}</div>
+            <p className="mt-1 text-muted">{d.inKind.text}</p>
+            <button className="mt-2 font-bold text-btc-ink underline disabled:opacity-50" disabled={!inKindReady} onClick={withdrawInKind}>
+              {d.inKind.cta}
+            </button>
+          </div>
+        )}
         {busy && <p className="mt-2 text-xs text-muted">{a.txPending}</p>}
         {done && (
           <div className="mt-3 rounded-2xl bg-good/15 px-4 py-3 text-sm">

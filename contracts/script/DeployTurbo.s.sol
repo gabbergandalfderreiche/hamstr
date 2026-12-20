@@ -109,6 +109,11 @@ contract DeployTurbo is Script {
         for (uint256 i; i < addressKeys.length; i++) {
             vm.serializeAddress(k, addressKeys[i], vm.parseJsonAddress(json, string.concat(".", addressKeys[i])));
         }
+        // Replacing a Turbo vault: keep the old one under *V1 so the app can still let people exit it.
+        if (vm.keyExistsJson(json, ".turboVault")) {
+            vm.serializeAddress(k, "turboVaultV1", vm.parseJsonAddress(json, ".turboVault"));
+            vm.serializeAddress(k, "turboSwapperV1", vm.parseJsonAddress(json, ".turboSwapper"));
+        }
         vm.serializeAddress(k, "turboSwapper", address(swapper));
         string memory out = vm.serializeAddress(k, "turboVault", address(vault));
         vm.writeJson(out, path);

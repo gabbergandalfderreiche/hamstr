@@ -9,6 +9,7 @@ import { Hamster } from "@/components/Hamster";
 import { TurboSimulator } from "@/components/turbo/TurboSimulator";
 import { TurboGate } from "@/components/turbo/TurboGate";
 import { TurboDashboard } from "@/components/turbo/TurboDashboard";
+import { TurboV1Exit } from "@/components/turbo/TurboV1Exit";
 import { BRAND } from "@/lib/brand";
 import { getLive } from "@/lib/live";
 import { activeChain } from "@/lib/network";
@@ -73,7 +74,11 @@ export default async function TurboPage() {
 
           {vault && live ? (
             <TurboGate>
-              <TurboDashboard live={live} vault={vault} />
+              <div className="space-y-6">
+                {live.deployment.turboVaultV1 && <TurboV1Exit vault={live.deployment.turboVaultV1} />}
+                {/* v1 had no in-kind exit; every vault deployed after it does. */}
+                <TurboDashboard live={live} vault={vault} inKind={Boolean(live.deployment.turboVaultV1)} />
+              </div>
             </TurboGate>
           ) : (
             <p className="card p-5 text-sm font-semibold text-muted">{tb.dash.notDeployed}</p>

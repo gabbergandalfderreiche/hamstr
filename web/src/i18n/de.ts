@@ -612,6 +612,19 @@ export const de = {
       slippage: "Schutz: Du bekommst mindestens 98,5 % des angezeigten Werts, sonst wird abgebrochen.",
       notDeployed: "Der Turbo-Hamster ist auf diesem Netzwerk noch nicht gestartet. Den Rechner kannst du schon ausprobieren.",
       back: "Zurück zu den sicheren Hamstern",
+      inKind: {
+        title: "Notfall-Auszahlung",
+        text: "Alles als WETH + cbBTC, ohne Tausch und ohne Chainlink – funktioniert auch, wenn Preise gestört sind oder der Vault pausiert ist. Du bekommst die zwei Coins so, wie sie im Vault liegen.",
+        cta: "Alles als WETH + cbBTC auszahlen",
+      },
+    },
+    v1: {
+      title: "Dein Geld im alten Turbo-Hamster",
+      text: (eth: string) =>
+        `Es gibt einen neuen Turbo-Hamster mit Notfall-Auszahlung. Im alten liegen noch rund ${eth} ETH von dir – zahl sie aus und, wenn du magst, unten wieder ein.`,
+      withdraw: "Aus dem alten Turbo auszahlen",
+      claim: "Alte Gebühren als Bitcoin abholen",
+      done: "Erledigt.",
     },
   },
 

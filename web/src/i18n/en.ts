@@ -612,6 +612,19 @@ export const en: Dictionary = {
       slippage: "Protection: you get at least 98.5 % of the value shown, otherwise it is cancelled.",
       notDeployed: "The Turbo Hamster is not live on this network yet. You can already try the calculator.",
       back: "Back to the safe hamsters",
+      inKind: {
+        title: "Emergency withdrawal",
+        text: "Everything as WETH + cbBTC, no swap and no Chainlink – works even when prices are disrupted or the vault is paused. You get the two coins as they sit in the vault.",
+        cta: "Withdraw everything as WETH + cbBTC",
+      },
+    },
+    v1: {
+      title: "Your money in the old Turbo Hamster",
+      text: (eth) =>
+        `There is a new Turbo Hamster with an emergency withdrawal. About ${eth} ETH of yours is still in the old one – withdraw it and, if you like, deposit again below.`,
+      withdraw: "Withdraw from the old Turbo",
+      claim: "Claim old fees as Bitcoin",
+      done: "Done.",
     },
   },
 

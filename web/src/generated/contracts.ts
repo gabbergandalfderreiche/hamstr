@@ -3328,6 +3328,50 @@ export const turboVaultAbi = [
     "stateMutability": "nonpayable"
   },
   {
+    "type": "function",
+    "name": "withdrawInKind",
+    "inputs": [
+      {
+        "name": "shares",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "receiver",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "owner",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "min0",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "min1",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "out0",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "out1",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "nonpayable"
+  },
+  {
     "type": "event",
     "name": "Approval",
     "inputs": [
@@ -3678,6 +3722,49 @@ export const turboVaultAbi = [
     "anonymous": false
   },
   {
+    "type": "event",
+    "name": "WithdrawInKind",
+    "inputs": [
+      {
+        "name": "caller",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "receiver",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "owner",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "shares",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      },
+      {
+        "name": "weth",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      },
+      {
+        "name": "cbbtc",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      }
+    ],
+    "anonymous": false
+  },
+  {
     "type": "error",
     "name": "AccessControlBadConfirmation",
     "inputs": []
@@ -3941,21 +4028,21 @@ export const deployments = {
     "weth": "0x4200000000000000000000000000000000000006"
   },
   "31337": {
-    "block": 53114929,
+    "block": 53195529,
     "cbbtc": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
     "chainId": 31337,
-    "ethStrategy": "0x8d3769f4eb200A9407F7EB32b4D27cf54e7735bf",
-    "ethVault": "0x4C45e49926e02199aE15D42A86B9e715B11e6b0B",
+    "ethStrategy": "0x588e87E1EF068920E7B0A010ebFb29418360638b",
+    "ethVault": "0xd9d3E4D5b84eE3d37A171078Fd1CB7c95872F06E",
     "keeper": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
     "multisig": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
-    "swapper": "0x2285405f04eC0d5A09Be86043B5D96d6EACE3513",
-    "timelock": "0x0134a0045f5a9bc21e888A6cf3942186b99dE5E9",
+    "swapper": "0xe1c5884afDc29302d9C23bfD902321Db63B72DCd",
+    "timelock": "0xad430041ecaaFc73dA0c7074E8d47759E3C4447B",
     "treasury": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
-    "turboSwapper": "0x588e87E1EF068920E7B0A010ebFb29418360638b",
-    "turboVault": "0x7E4D832ef0bD17c2EFe7e045A3C000DBa7224A6A",
+    "turboSwapper": "0x8810316938EC779ff48d878d1b0277506623C813",
+    "turboVault": "0x9a45BCD4AE03F83b1a828b53abdE9de8fFe58252",
     "usdc": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-    "usdcStrategy": "0xf92B5F7E27a9F610486619fd2e76daaB26E9c9D1",
-    "usdcVault": "0xCDfE2aEE0867505f99B3F3e6db120e4324F256C9",
+    "usdcStrategy": "0x759E1EC77468f50F5c93f079789fe028a62A5b37",
+    "usdcVault": "0x0461A33B5810291B99Ea96435a5aabC0f79E8d18",
     "weth": "0x4200000000000000000000000000000000000006"
   }
 } as const;

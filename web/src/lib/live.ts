@@ -12,6 +12,8 @@ type Deployment = {
   timelock: Address;
   /** High-risk Turbo vault (Uniswap WETH/cbBTC liquidity), if deployed. */
   turboVault?: Address;
+  /** The first Turbo vault, kept after v2 replaced it so depositors can still withdraw from it. */
+  turboVaultV1?: Address;
 };
 
 export type LiveVault = {
