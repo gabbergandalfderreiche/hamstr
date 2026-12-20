@@ -123,6 +123,24 @@
   .big:disabled{filter:grayscale(.6);opacity:.6;cursor:default}
   .ghost{border:2px solid var(--line);background:var(--card);font:800 15px var(--f-round);color:var(--ink);border-radius:14px;padding:11px 18px;cursor:pointer}
   .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .online{font:800 14px var(--f-round);padding:9px 14px}
+  .lobby{padding:clamp(16px,3vh,28px) clamp(16px,3vw,30px);width:min(560px,100%);display:grid;gap:12px}
+  .lobby h2{font:900 clamp(24px,min(5vw,5vh),34px)/1.05 var(--f-round);margin:0}
+  .lobby p{font:600 14px/1.4 var(--f-body);color:var(--muted);margin:0}
+  .linkbox{display:flex;gap:8px;align-items:center;background:var(--seg);border-radius:14px;padding:6px 6px 6px 14px}
+  .linkbox code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 14px var(--f-body);color:var(--ink)}
+  .linkbox .big{font-size:15px;padding:9px 16px;white-space:nowrap}
+  .seats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .seat{border:2px dashed var(--line);border-radius:16px;padding:8px 4px;text-align:center;font:800 12.5px var(--f-round);color:var(--muted)}
+  .seat img{width:min(64px,100%);display:block;margin:0 auto 2px}
+  .seat.on{border-style:solid;color:var(--ink)}
+  .seat.free img{opacity:.25;filter:grayscale(1)}
+  .seat small{display:block;font:800 11px var(--f-round)}
+  .lstatus{font:700 13px var(--f-body);color:var(--muted);min-height:1.2em}
+  .lobby{box-sizing:border-box;max-width:100%;min-width:0}.lobby>*{min-width:0}
+  @media (max-width:520px){ .lobby .opt{justify-content:flex-start} .lobby .opt label{width:64px} .seats{gap:5px} .seat{font-size:11.5px} .lobby .row .big{flex:1} }
+  .lstatus.err{color:#e53935}
+  @media (max-height:560px){ .seat img{width:40px} .lobby{gap:8px} }
   .startrow{margin-top:12px}
   .keys{font:600 12px/1.7 var(--f-body);color:var(--muted);margin-top:10px}
   kbd{font:700 11px var(--f-body);background:var(--card);border:1.5px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:0 6px;color:var(--ink)}
@@ -273,8 +291,27 @@
       <div class="opt"><label>Bot-Level</label><div class="seg" id="selD"></div></div>
       <div class="opt"><label>Einsatz</label><div class="seg" id="selS"></div></div>
       <div class="hint" id="stakeHint"></div>
-      <div class="row startrow"><button class="big" id="start" type="button">Los geht's!</button></div>
+      <div class="row startrow"><button class="big" id="start" type="button">Los geht's!</button>
+        <button class="ghost online" id="goOnline" type="button">🔗 Mit Freunden spielen</button></div>
       <div class="keys" id="keyhelp">Zielen <kbd>←</kbd><kbd>→</kbd> · Kraft <kbd>↑</kbd><kbd>↓</kbd> · Fahren <kbd>A</kbd><kbd>D</kbd> · Waffe <kbd>Q</kbd><kbd>E</kbd> · Feuer <kbd>Leertaste</kbd></div>
+    </div>
+  </div>
+</div>
+
+<div class="ov hidden" id="lobby">
+  <div class="card lobby">
+    <h2>Mit Freunden spielen</h2>
+    <p id="lobbySub"></p>
+    <div class="linkbox"><code id="roomLink">…</code><button class="big" id="shareLink" type="button">Link teilen</button></div>
+    <div class="seats" id="seats"></div>
+    <div id="hostOpts">
+      <div class="opt"><label>Bots</label><div class="seg" id="selFill"></div></div>
+      <div class="opt"><label>Bot-Level</label><div class="seg" id="selD2"></div></div>
+    </div>
+    <div class="lstatus" id="lobbyStatus"></div>
+    <div class="row">
+      <button class="big" id="onlineStart" type="button">Los geht's!</button>
+      <button class="ghost" id="leaveRoom" type="button">Verlassen</button>
     </div>
   </div>
 </div>
@@ -290,7 +327,7 @@
         <button class="big" id="again" type="button">Revanche</button>
         <button class="ghost" id="toMenu" type="button">Menü</button>
       </div>
-      <div class="keys"><kbd>Enter</kbd> Revanche · <kbd>Esc</kbd> Menü</div>
+      <div class="keys" id="resKeys"><kbd>Enter</kbd> Revanche · <kbd>Esc</kbd> Menü</div>
     </div>
   </div>
 </div>
@@ -447,9 +484,9 @@ let shots = [], particles = [], blasts = [];
 let stake = 0, pot = 0, earned = 0, sessionWins = {};
 let terrainCv = document.createElement('canvas'), skyCv = document.createElement('canvas');
 terrainCv.width = skyCv.width = W; terrainCv.height = skyCv.height = H;
-function setWorld() {
+function setWorld(dims) {
   const portrait = innerHeight > innerWidth * 1.1 && innerWidth < 760;
-  const [w, h] = portrait ? [720, 860] : [1280, 720];
+  const [w, h] = dims || (portrait ? [720, 860] : [1280, 720]);
   if (w === W && h === H && heights.length === w) return false;
   W = w; H = h;
   cv.width = terrainCv.width = skyCv.width = W; cv.height = terrainCv.height = skyCv.height = H;
@@ -457,8 +494,18 @@ function setWorld() {
   renderSky();
   return true;
 }
-let terrainDirty = true;
-let bot = null;                // current bot plan
+let terrainDirty = true, turnN = 0;
+let bot = null;
+// online (see "Online" below): the host's browser runs the match, guests mirror it
+const net = { on:false, host:false, me:0, code:'', ws:null, dead:false, peers:new Set(), bots:1, fx:[], sendT:0, fired:false, lastAim:'', aimT:0, beat:0, sendHm:false, lastSnapAt:0, lastStep:0 };
+const isGuest = () => net.on && !net.host;
+const recFx = (...a) => { if (net.on && net.host) net.fx.push(a); };
+// is this tank steered from this device?
+const local = t => !!t && !t.bot && (!net.on || t.peer === net.me);
+const tagOf = t => t.bot ? 'CPU' : net.on ? (t.peer === net.me ? 'DU' : 'FREUND') : t.tag;
+const canAim = () => state === 'aim' && local(cur) && !paused && !(isGuest() && net.fired);
+const byId = id => tanks.find(t => t.id === id);
+const getW = id => id === 'halfling' ? { ...WMAP.halving, id:'halfling', r:26, dmg:24 } : WMAP[id];                // current bot plan
 
 // ======================================================================
 // Terrain
@@ -582,28 +629,39 @@ function renderTerrain() {
 function newMatch() {
   setWorld(); fit();
   genTerrain();
-  const n = selH + selB;
-  const seats = ROSTER.slice(0, n).map((r, i) => ({ r, i, bot: i >= selH }));
+  let seats;
+  if (net.on) {
+    const humans = [0,1,2,3].filter(i => net.peers.has(i));
+    const nb = Math.max(clamp(net.bots, 0, 4 - humans.length), 2 - humans.length);
+    const free = [0,1,2,3].filter(i => !net.peers.has(i)).slice(0, nb);
+    seats = [...humans.map(i => ({ r:ROSTER[i], i, bot:false })), ...free.map(i => ({ r:ROSTER[i], i, bot:true }))].sort((a, b) => a.i - b.i);
+  } else seats = ROSTER.slice(0, selH + selB).map((r, i) => ({ r, i, bot: i >= selH }));
+  const n = seats.length;
   // random spawn slots so nobody always starts on the left
   const slots = Array.from({ length: n }, (_, i) => i).sort(() => Math.random() - 0.5);
   tanks = seats.map(({ r, i, bot }, k) => {
     const x = Math.round(W * (slots[k] + 0.5) / n + rnd(-40, 40));
     flatten(x, 28);
-    return { id:i, char:r.char, name:r.name, color:r.color, bot, x, y:groundAt(x), vy:0, falling:false, fallFrom:0,
-      hp:100, shownHp:100, alive:true, angle: x < W / 2 ? 50 : 130, power:60, fuel:FUEL, wsel:'sat',
-      ammo: Object.fromEntries(WEAPONS.map(w => [w.id, w.n])), dmgDealt:0, hurtT:0, deadT:0, tag: bot ? 'CPU' : (selH === 1 ? 'DU' : `${i+1}P`) };
+    return mkTank(r, i, bot, x, net.on && !bot ? i : -1);
   });
   order = tanks.map(t => t.id).sort(() => Math.random() - 0.5);
   turnI = -1; shots = []; particles = []; blasts = []; shake = 0; wind = Math.round(rnd(-6, 6));
   // stakes: only solo vs bots (several players on one device would share one wallet)
-  stake = selH === 1 ? selS : 0;
+  stake = selH === 1 && !net.on ? selS : 0;
   pot = 0; earned = 0;
   if (stake > 0) { wallet.add(-stake); pot = stake * tanks.length; }
   renderTerrain();
   renderHud(true);
-  ['menu','result','pause'].forEach(id => UI(id).classList.add('hidden'));
+  ['menu','result','pause','lobby'].forEach(id => UI(id).classList.add('hidden'));
   paused = false;
   nextTurn();
+  if (net.on && net.host) hostSendRound();
+}
+
+function mkTank(r, i, bot, x, peer) {
+  return { id:i, char:r.char, name:r.name, color:r.color, bot, peer, x, y:groundAt(x), vy:0, falling:false, fallFrom:0,
+    hp:100, shownHp:100, alive:true, angle: x < W / 2 ? 50 : 130, power:60, fuel:FUEL, wsel:'sat',
+    ammo: Object.fromEntries(WEAPONS.map(w => [w.id, w.n])), dmgDealt:0, hurtT:0, deadT:0, tag: bot ? 'CPU' : (selH === 1 ? 'DU' : `${i+1}P`) };
 }
 
 function nextTurn() {
@@ -612,6 +670,7 @@ function nextTurn() {
   do { turnI = (turnI + 1) % order.length; cur = tanks.find(t => t.id === order[turnI]); } while (!cur.alive);
   wind = clamp(Math.round(wind + rnd(-4, 4)), -10, 10);
   cur.fuel = FUEL; turnT = TURN_TIME;
+  turnN++; net.sendHm = true;
   if (!cur.ammo[cur.wsel]) cur.wsel = 'sat';
   state = 'aim';
   bot = cur.bot ? planBot(cur) : null;
@@ -634,12 +693,22 @@ function fire(t) {
   const mk = (ang, vScale = 1, ww = w) => ({ x:m.x, y:m.y, vx:Math.cos(ang) * v * vScale, vy:-Math.sin(ang) * v * vScale, w:ww, owner:t, age:0, trail:[], split:false });
   if (w.id === 'shower') for (let i = -2; i <= 2; i++) shots.push(mk(m.a + i * 0.05, 1 - Math.abs(i) * 0.02));
   else shots.push(mk(m.a));
+  fireFx(t); recFx('f', t.id);
+  state = 'fly'; bot = null;
+  renderCtrl();
+}
+function fireFx(t) {
+  const m = muzzle(t);
   for (let i = 0; i < 10; i++) particles.push({ k:'smoke', x:m.x, y:m.y, vx:Math.cos(m.a) * rnd(30, 120) + rnd(-30, 30), vy:-Math.sin(m.a) * rnd(30, 120) + rnd(-30, 30), life:rnd(.4,.8), max:.8, size:rnd(6,12) });
   t.recoil = 1;
   shake = Math.max(shake, 3);
   sfx('fire');
-  state = 'fly'; bot = null;
-  renderCtrl();
+}
+// a human presses FEUER: guests ask the host, everyone else fires right away
+function humanFire() {
+  if (!canAim()) return;
+  if (isGuest()) { net.fired = true; netSend({ t:'f', ...aimBody() }); renderCtrl(); }
+  else fire(cur);
 }
 
 // ======================================================================
@@ -655,8 +724,7 @@ function stepShot(s, dt) {
     s.split = true;
     const half = { ...WMAP.halving, id:'halfling', r:26, dmg:24 };
     for (const d of [-1, 1]) shots.push({ x:s.x, y:s.y, vx:s.vx + d * 70, vy:s.vy - 20, w:half, owner:s.owner, age:1, trail:[], split:true });
-    s.dead = true; sfx('split');
-    particles.push({ k:'ring', x:s.x, y:s.y, life:.3, max:.3, r:18, color:'#ffd36b' });
+    s.dead = true; splitFx(s.x, s.y); recFx('sp', +s.x.toFixed(1), +s.y.toFixed(1));
     return;
   }
   if (s.x < -60 || s.x > W + 60 || s.y > H + 40) { s.dead = true; return; }
@@ -667,7 +735,11 @@ function stepShot(s, dt) {
   }
 }
 
+function splitFx(x, y) { sfx('split'); particles.push({ k:'ring', x, y, life:.3, max:.3, r:18, color:'#ffd36b' }); }
 function explode(x, y, w, owner) {
+  // rounded, so guests carve exactly the same crater from the replayed event
+  x = Math.round(x * 10) / 10; y = Math.round(y * 10) / 10;
+  recFx('ex', x, y, w.id);
   if (w.build) {
     build(x, y + w.r * 0.5, w.r);
     for (let i = 0; i < 22; i++) { const a = rnd(Math.PI, Math.PI * 2); particles.push({ k:'dirt', x, y, vx:Math.cos(a) * rnd(40, 200), vy:Math.sin(a) * rnd(60, 240), life:rnd(.5,1), max:1, size:rnd(3,7), color:pick(C.dirt), g:600 }); }
@@ -689,7 +761,8 @@ function explode(x, y, w, owner) {
   }
   shake = Math.min(18, shake + w.r / 6);
   sfx('boom', Math.min(1, w.r / 70));
-  // damage
+  // damage (only where the match runs: on the host or offline)
+  if (isGuest()) return;
   for (const t of tanks) {
     if (!t.alive) continue;
     const d = Math.hypot(t.x - x, (t.y - 16 * TS) - y);
@@ -701,14 +774,17 @@ function explode(x, y, w, owner) {
 }
 
 function hurt(t, dmg, by) {
-  t.hp = Math.max(0, t.hp - dmg); t.hurtT = 0.5;
+  t.hp = Math.max(0, t.hp - dmg);
+  if (by && by !== t && !by.bot) by.dmgDealt += dmg;
+  recFx('hu', t.id, dmg, by ? by.id : -1);
+  hurtFx(t, dmg, by);
+}
+function hurtFx(t, dmg, by) {
+  t.hurtT = 0.5;
   text(t.x, t.y - 74, `-${dmg}`, '#e53935');
   sfx('hit');
-  if (by && by !== t && !by.bot) {
-    by.dmgDealt += dmg;
-    // a little sats per hit, so good shots feel rewarding
-    if (selH === 1) { const s = Math.max(1, Math.round(dmg / 4)); earned += s; text(by.x, by.y - 104, `+${s} Sats`, '#f7931a'); }
-  }
+  // a little sats per hit for your own tank, so good shots feel rewarding (solo and online)
+  if (by && by !== t && local(by) && (net.on || selH === 1)) { const s = Math.max(1, Math.round(dmg / 4)); earned += s; text(by.x, by.y - 104, `+${s} Sats`, '#f7931a'); }
 }
 function text(x, y, s, color) { particles.push({ k:'text', x, y, vx:0, vy:-50, life:1.2, max:1.2, text:s, color }); }
 
@@ -732,6 +808,7 @@ function settleTanks(dt) {
 }
 
 function killTank(t) {
+  recFx('k', t.id, +t.x.toFixed(1), +t.y.toFixed(1));
   t.alive = false; t.deadT = 0;
   blasts.push({ x:t.x, y:t.y - 16 * TS, r:50, t:0, max:0.7 });
   carve(t.x, t.y, 30);
@@ -740,7 +817,7 @@ function killTank(t) {
   text(t.x, t.y - 80, 'REKT!', t.color);
   shake = Math.min(20, shake + 10);
   sfx('die'); sfx('boom', 0.8);
-  if (!t.bot && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(200);
+  if (local(t) && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(200);
   renderHud(true);
 }
 
@@ -813,14 +890,14 @@ addEventListener('keydown', e => {
   const k = e.code;
   if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','Tab'].includes(k) && state !== 'menu') e.preventDefault();
   if (visible('result') && (k === 'Enter' || k === 'NumpadEnter')) { e.preventDefault(); again(); return; }
-  if (visible('result') && k === 'Escape') { showMenu(); return; }
+  if (visible('result') && k === 'Escape') { if (net.on) leaveRoom(false); else showMenu(); return; }
   if (visible('pause') && (k === 'Enter' || k === 'Space' || k === 'Escape' || k === 'KeyP')) { e.preventDefault(); togglePause(); return; }
-  if (visible('menu') && (k === 'Enter' || k === 'NumpadEnter')) { e.preventDefault(); startMatch(); return; }
+  if (visible('menu') && !net.on && (k === 'Enter' || k === 'NumpadEnter')) { e.preventDefault(); startMatch(); return; }
   if (k === 'KeyF') { toggleFullscreen(); return; }
   if (k === 'KeyM') { toggleMute(); return; }
-  if ((k === 'KeyP' || k === 'Escape') && state !== 'menu' && state !== 'over') { togglePause(); return; }
-  if (state === 'aim' && cur && !cur.bot && !paused) {
-    if (k === 'Space' || k === 'Enter') { fire(cur); return; }
+  if ((k === 'KeyP' || k === 'Escape') && state !== 'menu' && state !== 'over' && !net.on) { togglePause(); return; }
+  if (canAim()) {
+    if (k === 'Space' || k === 'Enter') { e.preventDefault(); humanFire(); return; }
     if (k === 'KeyQ' || k === 'Tab' && e.shiftKey) { cycleWeapon(-1); return; }
     if (k === 'KeyE' || k === 'Tab') { cycleWeapon(1); return; }
     if (/^Digit[1-5]$/.test(k)) { const w = WEAPONS[+k.slice(5) - 1]; if (w && cur.ammo[w.id]) { cur.wsel = w.id; sfx('click'); renderCtrl(); } return; }
@@ -828,7 +905,7 @@ addEventListener('keydown', e => {
   keys[k] = true;
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
-addEventListener('blur', () => { for (const k in keys) keys[k] = false; if ((state === 'aim' || state === 'fly') && !paused && cur && !cur.bot) togglePause(); });
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; if ((state === 'aim' || state === 'fly') && !paused && local(cur) && !net.on) togglePause(); });
 
 // on-screen buttons: hold to repeat
 const hold = {};
@@ -843,10 +920,10 @@ document.querySelectorAll('[data-hold]').forEach(b => {
   b.addEventListener('pointerdown', down);
   b.addEventListener('pointerup', up); b.addEventListener('pointerleave', up); b.addEventListener('pointercancel', up);
 });
-UI('fire').addEventListener('click', () => { audio(); if (cur && !cur.bot) fire(cur); });
+UI('fire').addEventListener('click', () => { audio(); humanFire(); });
 
 function cycleWeapon(d) {
-  if (state !== 'aim' || !cur || cur.bot) return;
+  if (!canAim()) return;
   let i = WEAPONS.findIndex(w => w.id === cur.wsel);
   for (let n = 0; n < WEAPONS.length; n++) { i = (i + d + WEAPONS.length) % WEAPONS.length; if (cur.ammo[WEAPONS[i].id]) break; }
   cur.wsel = WEAPONS[i].id; sfx('click'); renderCtrl();
@@ -860,7 +937,7 @@ function canvasPos(e) {
 }
 cv.addEventListener('pointerdown', e => {
   audio();
-  if (state !== 'aim' || !cur || cur.bot || paused) return;
+  if (!canAim()) return;
   e.preventDefault(); cv.setPointerCapture(e.pointerId);
   drag = { id:e.pointerId };
   aimAt(canvasPos(e));
@@ -869,7 +946,7 @@ cv.addEventListener('pointermove', e => { if (drag && e.pointerId === drag.id) a
 const endDrag = e => { if (drag && e.pointerId === drag.id) drag = null; };
 cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
 function aimAt(p) {
-  if (state !== 'aim' || !cur || cur.bot) return;
+  if (!canAim()) return;
   const dx = p.x - cur.x, dy = (cur.y - 24 * TS) - p.y;
   let a = Math.atan2(Math.max(dy, -20), dx) * 180 / Math.PI;
   cur.angle = clamp(a < 0 ? (dx > 0 ? 0 : 180) : a, 0, 180);
@@ -878,7 +955,7 @@ function aimAt(p) {
 }
 
 function stepHumanAim(dt) {
-  if (state !== 'aim' || !cur || cur.bot) return;
+  if (!canAim()) return;
   const fine = keys.ShiftLeft || keys.ShiftRight ? 0.25 : 1;
   const holdK = k => hold[k] !== undefined ? Math.min(3, 1 + (performance.now() - hold[k]) / 600) : 0;
   const aSpeed = 55 * fine * dt, pSpeed = 38 * fine * dt;
@@ -900,7 +977,7 @@ function stepHumanAim(dt) {
 // ======================================================================
 // Update
 // ======================================================================
-function update(dt) {
+function animStep(dt) {
   time += dt;
   shake = Math.max(0, shake - dt * 30);
   for (const q of particles) { q.life -= dt; q.x += (q.vx || 0) * dt; q.y += (q.vy || 0) * dt; q.vy = (q.vy || 0) + (q.g || 0) * dt; if (q.vr) q.rot += q.vr * dt; }
@@ -908,6 +985,9 @@ function update(dt) {
   for (const b of blasts) b.t += dt;
   blasts = blasts.filter(b => b.t < b.max);
   for (const t of tanks) { t.hurtT = Math.max(0, t.hurtT - dt); t.recoil = Math.max(0, (t.recoil || 0) - dt * 4); if (!t.alive) t.deadT += dt; t.shownHp += (t.hp - t.shownHp) * Math.min(1, dt * 6); }
+}
+function update(dt) {
+  animStep(dt);
 
   if (state === 'aim') {
     stepHumanAim(dt);
@@ -980,7 +1060,7 @@ function drawTank(t) {
   // hp bar + name
   const by = t.y - 92;
   ctx.font = `800 12px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-  const label = t.tag === 'CPU' ? t.name : `${t.tag} · ${t.name}`, lw = ctx.measureText(label).width + 14;
+  const tg = tagOf(t), label = tg === 'CPU' ? t.name : `${tg} · ${t.name}`, lw = ctx.measureText(label).width + 14;
   ctx.fillStyle = C.outline; rrect(t.x - lw / 2 - 2, by - 18, lw + 4, 21, 10.5); ctx.fill();
   ctx.fillStyle = t.color; rrect(t.x - lw / 2, by - 16, lw, 17, 8.5); ctx.fill();
   ctx.fillStyle = '#fff'; ctx.fillText(label, t.x, by - 3.5);
@@ -1101,11 +1181,11 @@ function cardHTML(t) {
   const hpk = Math.max(0, t.hp);
   return `<div class="pc ${t.alive ? '' : 'dead'} ${t === cur && t.alive ? 'turn' : ''}" style="border-color:${t.color}66">
     <img src="../hodl-boom/assets/${t.char}-idle.png" alt="">
-    <div><div class="nm">${t.name}<small style="background:${t.color}">${t.tag}</small></div>
+    <div><div class="nm">${t.name}<small style="background:${t.color}">${tagOf(t)}</small></div>
     <div class="hp"><b style="width:${hpk}%;background:${hpk > 50 ? '#5cbf6a' : hpk > 25 ? '#f7b733' : '#e53935'}"></b></div></div></div>`;
 }
 function renderHud(force) {
-  const sig = tanks.map(t => [t.hp, t.alive, t === cur].join()).join('|');
+  const sig = tanks.map(t => [t.hp, t.alive, t === cur, t.bot].join()).join('|');
   if (!force && sig === hudSig) return;
   hudSig = sig;
   const half = Math.ceil(tanks.length / 2);
@@ -1117,8 +1197,8 @@ function renderTurn() {
   renderHud(false);
   let s = 'Bereit?', warn = false;
   if (cur && (state === 'aim' || state === 'fly' || state === 'settle')) {
-    s = state === 'aim' ? (cur.bot ? `${cur.name} zielt …` : `${cur.tag === 'DU' ? 'Du bist' : cur.name + ' ist'} dran · ${Math.max(0, Math.ceil(turnT))}`) : `${cur.name} feuert!`;
-    warn = state === 'aim' && !cur.bot && turnT <= 8;
+    s = state === 'aim' ? (cur.bot ? `${cur.name} zielt …` : `${tagOf(cur) === 'DU' ? 'Du bist' : cur.name + ' ist'} dran · ${Math.max(0, Math.ceil(turnT))}`) : `${cur.name} feuert!`;
+    warn = state === 'aim' && local(cur) && turnT <= 8;
   }
   if (s !== lastTurnTxt) { UI('turn').textContent = s; lastTurnTxt = s; }
   UI('turn').classList.toggle('warn', warn);
@@ -1126,7 +1206,7 @@ function renderTurn() {
   UI('windTxt').textContent = wind === 0 ? 'still' : `${wind > 0 ? '→' : '←'} ${Math.abs(wind)}`;
 }
 function renderCtrl() {
-  const my = state === 'aim' && cur && !cur.bot;
+  const my = canAim() || (state === 'aim' && local(cur) && paused);
   UI('ctrl').classList.toggle('idle', !my);
   const t = cur || tanks[0];
   if (!t) return;
@@ -1158,8 +1238,8 @@ function renderMenu() {
   store.set('tanks-settings', { selH, selB, selD, selS });
 }
 
-function startMatch() { audio(); newMatch(); }
-function again() { newMatch(); }
+function startMatch() { if (net.on) return; audio(); newMatch(); }
+function again() { if (net.on) { if (net.host) hostStart(); return; } newMatch(); }
 function showMenu() {
   state = 'menu'; paused = false; cur = null;
   UI('menu').classList.remove('hidden'); UI('result').classList.add('hidden'); UI('pause').classList.add('hidden');
@@ -1167,34 +1247,38 @@ function showMenu() {
 }
 function endMatch(winner) {
   state = 'over'; cur = null; renderCtrl();
-  const you = winner && !winner.bot;
+  if (net.on && net.host) netSend({ t:'res', w: winner ? winner.id : -1 });
+  const you = winner && local(winner), solo = selH === 1 && !net.on, paid = solo || net.on;
   if (winner) sessionWins[winner.id] = (sessionWins[winner.id] || 0) + 1;
   let pay = earned;
-  if (you && selH === 1) pay += pot;
-  if (selH === 1 && pay > 0) wallet.add(pay);
+  if (you && solo) pay += pot;
+  if (paid && pay > 0) wallet.add(pay);
   setTimeout(() => {
     UI('resImg').src = winner ? `../hodl-boom/assets/${winner.char}-wink.png` : '../hodl-boom/assets/kuro-happy.png';
     if (winner) {
-      UI('resTitle').innerHTML = `<span style="color:${winner.color}">${winner.name}</span> ${you ? (selH === 1 ? 'gewinnt, das bist du!' : 'gewinnt!') : 'gewinnt!'}`;
-      UI('resSub').textContent = you ? (selH === 1 ? 'Dip gekauft, Gegner getankt. Sauber gezielt.' : 'Letzter Panzer im Feld.') : 'Die CPU hat den Wind besser gelesen. Revanche?';
+      UI('resTitle').innerHTML = `<span style="color:${winner.color}">${winner.name}</span> ${you && (solo || net.on) ? 'gewinnt, das bist du!' : 'gewinnt!'}`;
+      UI('resSub').textContent = you ? (paid ? 'Dip gekauft, Gegner getankt. Sauber gezielt.' : 'Letzter Panzer im Feld.')
+        : winner.bot ? 'Die CPU hat den Wind besser gelesen. Revanche?' : net.on ? `${winner.name} hat den Wind besser gelesen. Revanche?` : 'Letzter Panzer im Feld.';
     } else {
       UI('resTitle').textContent = tanks.some(t => t.alive) ? 'Rekt!' : 'Unentschieden!';
-      UI('resSub').textContent = tanks.some(t => t.alive) ? 'Du bist raus. Die Bots machen das unter sich aus.' : 'Alle gleichzeitig weggesprengt.';
+      UI('resSub').textContent = tanks.some(t => t.alive) ? (net.on ? 'Alle Menschen sind raus. Die Bots machen das unter sich aus.' : 'Du bist raus. Die Bots machen das unter sich aus.') : 'Alle gleichzeitig weggesprengt.';
     }
     const p = UI('payout');
-    if (selH === 1) {
+    if (paid) {
       p.style.display = '';
       p.classList.toggle('neg', pay <= 0);
       UI('payTxt').textContent = pay > 0 ? `+${pay} Sats${you && pot ? ` (Topf ${pot} + Treffer ${earned})` : ''}` : (stake ? `−${stake} Sats Einsatz` : '0 Sats');
     } else p.style.display = 'none';
-    UI('again').disabled = selH === 1 && stake > wallet.bal;
-    UI('again').textContent = selH === 1 && stake ? `Revanche (${stake} Sats)` : 'Revanche';
+    UI('again').disabled = isGuest() || (solo && stake > wallet.bal);
+    UI('again').textContent = isGuest() ? 'Gastgeber startet …' : solo && stake ? `Revanche (${stake} Sats)` : 'Revanche';
+    UI('toMenu').textContent = net.on ? 'Verlassen' : 'Menü';
+    UI('resKeys').style.display = isGuest() ? 'none' : '';
     UI('result').classList.remove('hidden');
     if (you) { sfx('win'); if (pay > 0) sfx('coin'); }
   }, 1300);
 }
 function togglePause() {
-  if (!paused && (state === 'menu' || state === 'over')) return;
+  if (!paused && (state === 'menu' || state === 'over' || net.on)) return;
   paused = !paused;
   UI('pause').classList.toggle('hidden', !paused);
   for (const k in keys) keys[k] = false;
@@ -1253,7 +1337,7 @@ function roundRectOn(g, x, y, w, h, r) { g.beginPath(); if (g.roundRect) g.round
 
 UI('start').addEventListener('click', startMatch);
 UI('again').addEventListener('click', again);
-UI('toMenu').addEventListener('click', showMenu);
+UI('toMenu').addEventListener('click', () => { if (net.on) leaveRoom(false); else showMenu(); });
 UI('toMenu2').addEventListener('click', showMenu);
 UI('resume').addEventListener('click', togglePause);
 UI('pauseBtn').addEventListener('click', e => { togglePause(); e.currentTarget.blur(); });
@@ -1262,10 +1346,284 @@ UI('theme').addEventListener('click', e => { applyTheme(THEME === 'dark' ? 'ligh
 UI('fs').addEventListener('click', e => { toggleFullscreen(); e.currentTarget.blur(); });
 if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) UI('fs').style.display = 'none';
 if (matchMedia('(pointer: coarse)').matches) UI('keyhelp').innerHTML = 'Zieh auf dem Spielfeld vom Panzer weg, um zu zielen. Dann <b style="color:#f7931a">FEUER</b>.';
-addEventListener('resize', () => { if (state === 'menu' && setWorld()) { genTerrain(); renderTerrain(); } fit(); });
+addEventListener('resize', () => { if (state === 'menu' && !net.on && setWorld()) { genTerrain(); renderTerrain(); } fit(); });
 addEventListener('orientationchange', () => setTimeout(fit, 200));
 document.addEventListener('fullscreenchange', () => setTimeout(fit, 50));
-document.addEventListener('visibilitychange', () => { if (document.hidden && (state === 'aim' || state === 'fly') && !paused && cur && !cur.bot) togglePause(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && (state === 'aim' || state === 'fly') && !paused && local(cur) && !net.on) togglePause(); });
+
+// ======================================================================
+// Online: play with friends via a link. The host's browser runs the match, the room server
+// (games-server/, Cloudflare Durable Object) relays aim/fire from guests and snapshots from the host.
+// ======================================================================
+const NET_URL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'ws://localhost:8787' : 'wss://hamstr-games.hamstr-games-server.workers.dev';
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+function roomUrl(code) {
+  const u = new URL(location.href); u.search = ''; u.hash = '';
+  u.searchParams.set('raum', code);
+  return u.toString();
+}
+function netSend(o) { if (net.ws && net.ws.readyState === 1) net.ws.send(JSON.stringify(o)); }
+function lobbyStatus(text, err) { UI('lobbyStatus').textContent = text || ''; UI('lobbyStatus').classList.toggle('err', !!err); }
+const aimBody = () => ({ a:+cur.angle.toFixed(2), p:+cur.power.toFixed(2), w:cur.wsel, x:+cur.x.toFixed(1) });
+
+function joinRoom(code) {
+  leaveRoom(true);
+  audio();
+  Object.assign(net, { on:true, host:false, me:-1, code, dead:false, peers:new Set(), fx:[], sendT:0, fired:false, lastAim:'', lastSnapAt:0 });
+  history.replaceState(null, '', roomUrl(code));
+  ['menu','result','pause'].forEach(id => UI(id).classList.add('hidden'));
+  UI('lobby').classList.remove('hidden');
+  UI('pauseBtn').style.display = 'none';
+  state = 'menu'; paused = false; cur = null; shots = [];
+  lobbyStatus('Verbinde mit dem Raum …');
+  renderLobby();
+  let ws;
+  try { ws = new WebSocket(`${NET_URL}/room/${code}`); } catch (e) { lostConnection('Verbindung nicht möglich.'); return; }
+  net.ws = ws;
+  ws.onmessage = e => { if (net.ws !== ws) return; let m; try { m = JSON.parse(e.data); } catch (err) { return; } onNet(m); };
+  ws.onclose = ev => { if (net.ws !== ws) return; net.ws = null; lostConnection(ev.code === 4000 ? 'Der Gastgeber hat das Spiel verlassen.' : 'Verbindung zum Raum verloren.'); };
+}
+
+function leaveRoom(silent) {
+  if (net.ws) { const ws = net.ws; net.ws = null; ws.onclose = null; try { ws.close(1000); } catch (e) {} }
+  const was = net.on;
+  Object.assign(net, { on:false, host:false, me:0, dead:false, peers:new Set(), fx:[] });
+  UI('lobby').classList.add('hidden');
+  UI('pauseBtn').style.display = '';
+  UI('resKeys').style.display = '';
+  if (location.search.includes('raum=')) history.replaceState(null, '', location.pathname);
+  if (!silent && was) { shots = []; showMenu(); if (setWorld()) { genTerrain(); renderTerrain(); } fit(); }
+}
+
+function lostConnection(msg) {
+  if (net.ws) { const ws = net.ws; net.ws = null; ws.onclose = null; try { ws.close(); } catch (e) {} }
+  net.dead = true; state = 'menu'; cur = null; shots = [];
+  ['menu','result','pause'].forEach(id => UI(id).classList.add('hidden'));
+  UI('lobby').classList.remove('hidden');
+  lobbyStatus(msg, true);
+  renderLobby();
+}
+
+function onNet(m) {
+  switch (m.t) {
+    case 'welcome':
+      net.me = m.id; net.host = m.host;
+      if (net.host) { net.peers = new Set([m.id]); lobbyStatus(''); hostBroadcastLobby(); }
+      else lobbyStatus('Verbunden. Warte, bis der Gastgeber startet …');
+      renderLobby();
+      break;
+    case 'full': lostConnection('Der Raum ist schon voll, es passen 4 Hamster rein.'); break;
+    case 'hostleft': lostConnection('Der Gastgeber hat das Spiel verlassen.'); break;
+    // ---- host side
+    case 'join':
+      net.peers.add(m.id);
+      sfx('coin'); hostBroadcastLobby();
+      if (state !== 'menu' && tanks.length) hostSendRound(m.id); // late joiners watch and play from the next match
+      break;
+    case 'leave': {
+      net.peers.delete(m.id);
+      const t = tanks.find(q => q.peer === m.id && !q.bot);
+      if (t && state !== 'menu') {
+        t.bot = true;
+        if (t.alive) text(t.x, t.y - 80, 'übernimmt die CPU', t.color);
+        if (t === cur && state === 'aim') bot = planBot(t);
+        renderHud(true); renderCtrl();
+      }
+      hostBroadcastLobby();
+      break;
+    }
+    case undefined:
+      if (net.host && m.from !== undefined && m.m) hostGuestMsg(m.from, m.m);
+      break;
+    // ---- guest side
+    case 'lobby':
+      if (net.host) break;
+      net.peers = new Set(m.peers); net.bots = m.bots;
+      renderLobby();
+      break;
+    case 'round': if (!net.host) applyRound(m); break;
+    case 's': if (!net.host) { net.lastSnapAt = performance.now(); applySnap(m); } break;
+    case 'res': if (!net.host && tanks.length) endMatch(m.w >= 0 ? byId(m.w) : null); break;
+  }
+}
+
+function hostGuestMsg(from, g) {
+  if ((g.t === 'a' || g.t === 'f') && state === 'aim' && cur && !cur.bot && cur.peer === from) {
+    if (isFinite(g.a)) cur.angle = clamp(+g.a, 0, 180);
+    if (isFinite(g.p)) cur.power = clamp(+g.p, 5, 100);
+    if (WMAP[g.w] && cur.ammo[g.w]) cur.wsel = g.w;
+    if (isFinite(g.x)) {
+      const nx = clamp(+g.x, 16, W - 16), cost = Math.abs(nx - cur.x) * 0.9;
+      if (cost <= cur.fuel + 2) { cur.fuel = Math.max(0, cur.fuel - cost); cur.x = nx; }
+    }
+    if (g.t === 'f') fire(cur);
+    renderCtrl();
+  }
+  hostBgStep();
+}
+
+function seatInfo() {
+  const free = [0,1,2,3].filter(i => !net.peers.has(i));
+  const nb = clamp(net.bots, 0, free.length);
+  return { cpu: new Set(free.slice(0, Math.max(nb, 2 - net.peers.size))), total: net.peers.size + nb };
+}
+function renderLobby() {
+  const dead = net.dead, host = net.host && !dead;
+  UI('roomLink').textContent = roomUrl(net.code).replace(/^https?:\/\//, '');
+  UI('shareLink').textContent = navigator.share && matchMedia('(pointer: coarse)').matches ? 'Link teilen' : 'Link kopieren';
+  UI('lobbySub').textContent = dead ? '' : host || net.me < 0
+    ? 'Schick deinen Freunden diesen Link. Wer ihn öffnet, landet direkt in deinem Panzer-Lager. Bis zu 4 Hamster.'
+    : 'Du bist im Raum. Der Gastgeber startet das Spiel.';
+  const { cpu, total } = seatInfo();
+  UI('seats').innerHTML = [0,1,2,3].map(i => {
+    const r = ROSTER[i], human = net.peers.has(i), bot = !human && cpu.has(i);
+    const who = i === net.me ? 'Du' : human ? (i === 0 ? 'Gastgeber' : 'Freund') : bot ? 'CPU' : 'frei';
+    return `<div class="seat ${human ? 'on' : bot ? '' : 'free'}" style="${human ? `border-color:${r.color}` : ''}"><img src="../hodl-boom/assets/${r.char}-${human ? 'happy' : 'idle'}.png" alt="">${r.name}<small style="color:${human ? r.color : 'inherit'}">${who}</small></div>`;
+  }).join('');
+  for (const el of [UI('seats'), UI('roomLink').parentElement]) el.style.display = dead ? 'none' : '';
+  UI('hostOpts').style.display = host ? '' : 'none';
+  UI('onlineStart').style.display = host ? '' : 'none';
+  UI('leaveRoom').textContent = dead ? 'Zum Menü' : 'Verlassen';
+  if (host) {
+    seg('selFill', [[0,'0'],[1,'1'],[2,'2'],[3,'3']], net.bots, v => { net.bots = +v; hostBroadcastLobby(); }, v => net.peers.size + +v > 4);
+    seg('selD2', Object.entries(DIFF).map(([k, d]) => [k, d.label]), selD, v => { selD = v; store.set('tanks-settings', { selH, selB, selD, selS }); renderLobby(); });
+    UI('onlineStart').disabled = total < 2 && net.peers.size < 2;
+    lobbyStatus(net.peers.size > 1 ? `${net.peers.size} Hamster im Lager. Bereit?` : net.bots ? 'Noch keine Freunde da. Du kannst auch schon gegen Bots starten.' : 'Warte auf Freunde oder nimm Bots dazu.');
+  }
+}
+function hostBroadcastLobby() {
+  netSend({ t:'lobby', peers:[...net.peers], bots:net.bots, started: state !== 'menu' });
+  renderLobby();
+}
+function hostStart() {
+  if (!net.host || net.dead) return;
+  if (net.peers.size < 2 && !net.bots) return;
+  audio();
+  newMatch();
+  hostBroadcastLobby();
+}
+
+function snapBody() {
+  const b = { st:state, c: cur ? cur.id : -1, tn:turnN, wd:wind, tt:+turnT.toFixed(1),
+    tk: tanks.map(t => [t.id, +t.x.toFixed(1), +t.y.toFixed(1), Math.round(t.hp), t.alive ? 1 : 0, +t.angle.toFixed(1), +t.power.toFixed(1), t.wsel, Math.round(t.fuel), t.bot ? 1 : 0,
+                        WEAPONS.map(w => t.ammo[w.id] === Infinity ? -1 : t.ammo[w.id])]),
+    sh: shots.map(s => [+s.x.toFixed(1), +s.y.toFixed(1), +s.vx.toFixed(1), +s.vy.toFixed(1), s.w.id]) };
+  if (net.sendHm) { b.hm = heightsOut(); net.sendHm = false; }
+  return b;
+}
+const heightsOut = () => Array.from(heights, h => Math.round(h * 10) / 10);
+function hostSendRound(to) {
+  const body = { t:'round', W, H, order, tl: tanks.map(t => [t.id, t.bot ? 1 : 0, t.peer]), ...snapBody(), hm: heightsOut() };
+  netSend(to === undefined ? body : { to, ...body });
+}
+
+function applyRound(m) {
+  setWorld([m.W, m.H]);
+  for (let i = 0; i < W; i++) heights[i] = m.hm[i];
+  tanks = m.tl.map(([id, b, peer]) => mkTank(ROSTER[id], id, !!b, W / 2, peer));
+  order = m.order; shots = []; particles = []; blasts = []; earned = 0; stake = 0; pot = 0; turnN = -1; cur = null;
+  terrainDirty = true; renderTerrain();
+  ['menu','result','pause','lobby'].forEach(id => UI(id).classList.add('hidden'));
+  paused = false;
+  fit();
+  applySnap(m, true);
+  renderHud(true);
+}
+
+function applyFx(list) {
+  for (const [k, ...a] of list) {
+    if (k === 'ex') explode(a[0], a[1], getW(a[2]), null);
+    else if (k === 'hu') { const t = byId(a[0]); if (t) hurtFx(t, a[1], a[2] >= 0 ? byId(a[2]) : null); }
+    else if (k === 'k') { const t = byId(a[0]); if (t && t.alive) { t.x = a[1]; t.y = a[2]; killTank(t); } }
+    else if (k === 'f') { const t = byId(a[0]); if (t) fireFx(t); }
+    else if (k === 'sp') splitFx(a[0], a[1]);
+  }
+}
+
+function applySnap(m, full) {
+  if (!tanks.length) return;
+  if (m.fx) applyFx(m.fx);
+  if (m.hm && m.hm.length === W) { for (let i = 0; i < W; i++) heights[i] = m.hm[i]; terrainDirty = true; }
+  const newTurn = m.tn !== turnN;
+  turnN = m.tn; state = m.st; wind = m.wd; turnT = m.tt;
+  cur = m.c >= 0 ? byId(m.c) || null : null;
+  if (newTurn) net.fired = false;
+  const mineAiming = !full && !newTurn && state === 'aim' && local(cur) && !net.fired;
+  for (const a of m.tk) {
+    const t = byId(a[0]); if (!t) continue;
+    t.hp = a[3]; t.bot = !!a[9];
+    if (!a[4] && t.alive) { t.alive = false; t.deadT = 0; }
+    WEAPONS.forEach((w, i) => { t.ammo[w.id] = a[10][i] < 0 ? Infinity : a[10][i]; });
+    if (mineAiming && t === cur) continue; // my own aim stays smooth while I steer
+    t.x = a[1]; t.y = a[2]; t.angle = a[5]; t.power = a[6]; t.wsel = a[7]; t.fuel = a[8];
+  }
+  // keep the trail of the shot that is closest to each new position (shells come and go, e.g. the Halving split)
+  const old = shots;
+  shots = m.sh.map(a => {
+    let o = null, best = 90;
+    for (const q of old) { const d = Math.hypot(q.x - a[0], q.y - a[1]); if (d < best && !q.taken) { best = d; o = q; } }
+    if (o) o.taken = true;
+    return { x:a[0], y:a[1], vx:a[2], vy:a[3], w:getW(a[4]), trail: o ? o.trail : [a[0], a[1]], owner:null, age:1 };
+  });
+  if (newTurn && state === 'aim' && cur) {
+    sfx('turn');
+    if (local(cur)) { toast('Du bist dran!', 1200); if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(60); }
+  }
+  renderHud(newTurn); renderCtrl();
+}
+
+function guestStep(dt) {
+  animStep(dt);
+  if (state === 'aim') stepHumanAim(dt);
+  // shots fly on between snapshots
+  for (const s of shots) {
+    s.vy += GRAV * dt; s.vx += wind * WIND_A * dt; s.x += s.vx * dt; s.y += s.vy * dt;
+    s.trail.push(s.x, s.y); if (s.trail.length > 40) s.trail.splice(0, 2);
+  }
+  if (terrainDirty) renderTerrain();
+  renderTurn();
+}
+
+function netTick(dt) {
+  if (!net.ws) return;
+  if (net.host) {
+    if (state === 'menu') { net.fx.length = 0; return; }
+    net.sendT -= dt;
+    if (net.sendT <= 0) { net.sendT = 0.05; netSend({ t:'s', ...snapBody(), fx: net.fx.splice(0) }); }
+    return;
+  }
+  if (state === 'menu') return;
+  if (canAim()) {
+    net.aimT -= dt;
+    const sig = [cur.angle.toFixed(1), cur.power.toFixed(1), cur.wsel, cur.x.toFixed(1)].join();
+    if (sig !== net.lastAim && net.aimT <= 0) { net.lastAim = sig; net.aimT = 0.06; netSend({ t:'a', ...aimBody() }); }
+  }
+  if (performance.now() - (net.lastSnapAt || 0) > 150) {
+    net.beat -= dt;
+    if (net.beat <= 0) { net.beat = 0.1; netSend({ t:'hb' }); }
+  }
+}
+
+function initOnline() {
+  UI('goOnline').addEventListener('click', () => {
+    let c = ''; for (let i = 0; i < 5; i++) c += CODE_CHARS[Math.random() * CODE_CHARS.length | 0];
+    joinRoom(c);
+  });
+  UI('shareLink').addEventListener('click', async e => {
+    const btn = e.currentTarget, url = roomUrl(net.code);
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+      try { await navigator.share({ title:'Tank the Dip', text:'Komm in meinen Panzer-Trupp und spiel Tank the Dip mit mir!', url }); return; }
+      catch (err) { if (err.name === 'AbortError') return; }
+    }
+    try { await navigator.clipboard.writeText(url); btn.textContent = 'Kopiert ✓'; setTimeout(renderLobby, 1600); }
+    catch (err) { prompt('Link kopieren:', url); }
+  });
+  UI('onlineStart').addEventListener('click', hostStart);
+  UI('leaveRoom').addEventListener('click', () => leaveRoom(false));
+  const code = new URLSearchParams(location.search).get('raum');
+  if (code && /^[A-Za-z0-9]{4,8}$/.test(code)) joinRoom(code.toUpperCase());
+}
 
 // ======================================================================
 // Loop
@@ -1274,9 +1632,22 @@ let last = 0;
 function loop(ts) {
   const dt = Math.min(0.05, (ts - last) / 1000 || 0);
   last = ts;
-  if (!paused) { if (state === 'menu') time += dt; else update(dt); }
+  if (!paused) { if (state === 'menu') time += dt; else if (isGuest()) guestStep(dt); else update(dt); }
+  if (net.on) netTick(dt);
   draw();
+  net.lastStep = performance.now();
   requestAnimationFrame(loop);
+}
+// host tab in the background: the browser stops drawing frames there. Guests notice the
+// missing snapshots and send heartbeats, which then drive the match here.
+function hostBgStep() {
+  if (!net.on || !net.host) return;
+  const now = performance.now();
+  if (now - (net.lastStep || 0) < 60) return;
+  const dt = Math.min(0.5, (now - (net.lastStep || 0)) / 1000);
+  net.lastStep = now;
+  for (let left = dt; left > 0 && state !== 'menu'; left -= 0.05) update(Math.min(0.05, left));
+  netTick(dt);
 }
 
 muted = store.get('hamstr-muted', false); UI('mute').textContent = muted ? '🔇' : '🔊';
@@ -1290,6 +1661,7 @@ renderMenu(); renderCtrl();
 fit();
 for (const k in IMG) IMG[k].addEventListener('load', () => { if (k === 'hamstr-wink') drawHero(); }, { once:true });
 drawHero();
+initOnline();
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { renderSky(); fit(); drawHero(); });
 requestAnimationFrame(loop);
 })();
