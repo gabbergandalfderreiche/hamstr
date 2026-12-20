@@ -121,6 +121,23 @@
   .lineup figure{margin:0;text-align:center;font:800 11px var(--f-round);color:var(--muted)}
   .lineup img{width:50px;height:50px;display:block}
   .startrow{margin-top:12px}
+  .online{font:800 14px var(--f-round);padding:9px 14px}
+  .lobby{padding:clamp(16px,3vh,28px) clamp(16px,3vw,30px);width:min(560px,100%);display:grid;gap:12px}
+  .lobby h2{font:900 clamp(24px,min(5vw,5vh),34px)/1.05 var(--f-round);margin:0}
+  .lobby p{font:600 14px/1.4 var(--f-body);color:var(--muted);margin:0}
+  .linkbox{display:flex;gap:8px;align-items:center;background:var(--seg);border-radius:14px;padding:6px 6px 6px 14px}
+  .linkbox code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 14px var(--f-body);color:var(--ink)}
+  .linkbox .big{font-size:15px;padding:9px 16px;white-space:nowrap}
+  .seats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .seat{border:2px dashed var(--line);border-radius:16px;padding:8px 4px;text-align:center;font:800 12.5px var(--f-round);color:var(--muted)}
+  .seat img{width:min(64px,100%);display:block;margin:0 auto 2px}
+  .seat.on{border-style:solid;color:var(--ink)}
+  .seat.free img{opacity:.25;filter:grayscale(1)}
+  .seat small{display:block;font:800 11px var(--f-round)}
+  .lstatus{font:700 13px var(--f-body);color:var(--muted);min-height:1.2em}
+  .lstatus.err{color:#e53935}
+  .big:disabled{filter:grayscale(.6);opacity:.6;cursor:default}
+  @media (max-height:560px){ .seat img{width:40px} .lobby{gap:8px} }
 
   .res{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;align-items:center;padding:clamp(16px,3vh,28px) clamp(16px,3vw,30px);width:min(640px,100%)}
   .res .win{width:clamp(96px,22vh,170px);height:auto;grid-row:span 2;filter:drop-shadow(0 10px 12px rgba(0,0,0,.18));animation:hop .9s ease-in-out infinite}
@@ -276,9 +293,28 @@
       <div class="opt"><label>Spieler</label><div class="seg" id="selH"></div></div>
       <div class="opt"><label>Bots</label><div class="seg" id="selB"></div></div>
       <div class="opt"><label>Bot-Level</label><div class="seg" id="selD"></div></div>
-      <div class="row startrow"><button class="big" id="start" type="button">Los geht's!</button></div>
+      <div class="row startrow"><button class="big" id="start" type="button">Los geht's!</button>
+        <button class="ghost online" id="goOnline" type="button">🔗 Mit Freunden spielen</button></div>
       <div class="keys" id="keyhelp"></div>
       <div class="lineup" id="lineup"></div>
+    </div>
+  </div>
+</div>
+
+<div class="ov hidden" id="lobby">
+  <div class="card lobby">
+    <h2>Mit Freunden spielen</h2>
+    <p id="lobbySub"></p>
+    <div class="linkbox"><code id="roomLink">…</code><button class="big" id="shareLink" type="button">Link teilen</button></div>
+    <div class="seats" id="seats"></div>
+    <div id="hostOpts">
+      <div class="opt"><label>Bots</label><div class="seg" id="selFill"></div></div>
+      <div class="opt"><label>Bot-Level</label><div class="seg" id="selD2"></div></div>
+    </div>
+    <div class="lstatus" id="lobbyStatus"></div>
+    <div class="row">
+      <button class="big" id="onlineStart" type="button">Los geht's!</button>
+      <button class="ghost" id="leaveRoom" type="button">Verlassen</button>
     </div>
   </div>
 </div>
@@ -364,6 +400,10 @@ const store = {
 let grid, crateKind, pupGrid, flameGrid, iceGrid, bombs, players, particles, explosions, drops;
 let state = 'menu';   // menu | intro | play | over
 let camX = 0;
+// online state (friend link). host = runs the game in this browser; guests only draw what the host sends.
+const net = { on:false, host:false, me:0, code:'', ws:null, dead:false, peers:new Set(), fill:true, inputs:{}, fx:[], sendT:0, lastIn:'', bombN:0, started:false, lastTick:99 };
+const isGuest = () => net.on && !net.host;
+const recFx = (...a) => { if (net.on && net.host) net.fx.push(a); };
 let paused = false, time = 0, roundT = 0, introT = 0, shake = 0, hitstop = 0;
 let suddenDeath = false, sdQueue = [], sdTimer = 0;
 let wins = [0,0,0,0];
@@ -403,6 +443,7 @@ function tone(type, f0, f1, dur, vol, delay = 0) {
   o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + 0.02);
 }
 function sfx(type) {
+  if (type !== 'tick' && type !== 'go') recFx('sfx', type);
   if (!ac || muted) return;
   const t = ac.currentTime;
   if (type === 'boom') {
@@ -439,8 +480,9 @@ addEventListener('keydown', e => {
   if (visible('result') && (k === 'Enter' || k === 'Space' || k === 'NumpadEnter')) { e.preventDefault(); nextRound(); return; }
   if (visible('pause') && (k === 'Enter' || k === 'Space')) { e.preventDefault(); togglePause(); return; }
   if (visible('menu') && (k === 'Enter' || k === 'NumpadEnter')) { e.preventDefault(); startMatch(); return; }
+  if (visible('lobby') && (k === 'Enter' || k === 'NumpadEnter')) { e.preventDefault(); hostStart(); return; }
   if (k === 'KeyF') { toggleFullscreen(); return; }
-  if (k === 'Escape') { if (state !== 'menu') { if (state === 'play' || state === 'intro') { if (!paused) togglePause(); } else showMenu(); } return; }
+  if (k === 'Escape') { if (!net.on && state !== 'menu') { if (state === 'play' || state === 'intro') { if (!paused) togglePause(); } else showMenu(); } return; }
   if (k === 'KeyP' || (k === 'Escape' && paused)) { if (state === 'play' || state === 'intro') togglePause(); return; }
   if (k === 'KeyM') { toggleMute(); return; }
   if (!keys[k]) { keyTime[k] = ++keyClock; pressed[k] = true; }
@@ -687,25 +729,29 @@ function renderFloor() {
 // ======================================================================
 function newRound() {
   buildMap();
+  if (net.on) for (const id in net.inputs) net.inputs[id].seen = net.inputs[id].b || 0;
   bombs = []; particles = []; explosions = []; drops = [];
   time = 0; roundT = ROUND_TIME; shake = 0; hitstop = 0; introT = 2.6;
   suddenDeath = false; sdQueue = []; sdTimer = 0;
-  const n = selH + selB;
+  const seats = net.on
+    ? [0,1,2,3].filter(i => net.peers.has(i) || net.fill).map(i => ({ i, bot: !net.peers.has(i), remote: i !== net.me && net.peers.has(i) }))
+    : Array.from({ length: selH + selB }, (_, i) => ({ i, bot: i >= selH, remote: false }));
   players = [];
-  for (let i = 0; i < n; i++) {
-    const r = ROSTER[i], bot = i >= selH;
-    players.push({
+  for (const { i, bot, remote } of seats) {
+    const r = ROSTER[i];
+    players.push({ remote,
       id:i, char:r.char, name:r.name, color:r.color, tag: bot ? 'CPU' : (selH === 1 ? 'DU' : `${i+1}P`),
       x:r.spawn[0], y:r.spawn[1], tx:r.spawn[0], ty:r.spawn[1], prog:0, moving:false,
       dir:[0,1], face: r.spawn[0] > 7 ? -1 : 1, speed:4, maxBombs:1, range:2, shield:false, inv:0,
       alive:true, deadT:0, spawnT:0, walk:0, blink:0, blinkT:rnd(1.5,4), squash:0,
-      bot, ctrl: bot ? null : (selH === 1 ? CTRL_SOLO : (i === 0 ? CTRL_P1 : CTRL_P2)),
+      bot, ctrl: bot || remote ? null : (net.on || selH === 1 ? CTRL_SOLO : (i === 0 ? CTRL_P1 : CTRL_P2)),
       think:rnd(0.1,0.4), want:null,
     });
   }
   for (const k in pressed) delete pressed[k];
   state = 'intro';
   renderHud(true);
+  if (net.on && net.host) hostSendRound();
 }
 
 const tileOf = p => p.moving && p.prog >= 0.5 ? { x:p.tx, y:p.ty } : { x:p.x, y:p.y };
@@ -757,10 +803,7 @@ function pickup(p) {
   if (pu === 'speed')  p.speed = Math.min(7, p.speed + 0.5);
   if (pu === 'shield') p.shield = true;
   addText((p.x+.5)*T, p.y*T - 6, PUP_LABEL[pu], p.color);
-  for (let i = 0; i < 8; i++) {
-    const a = i / 8 * Math.PI * 2;
-    particles.push({ k:'star', x:(p.x+.5)*T, y:(p.y+.4)*T, vx:Math.cos(a)*120, vy:Math.sin(a)*120, life:.5, max:.5, size:7, color:i%2?'#ffd36b':'#ffb7c2', g:0 });
-  }
+  starsPick((p.x+.5)*T, (p.y+.4)*T);
   sfx('pick');
   renderHud(true);
 }
@@ -792,25 +835,44 @@ function explode(b) {
       pupGrid[y][x] = { t: r < .32 ? 'bomb' : r < .64 ? 'range' : r < .86 ? 'speed' : 'shield', born: time };
     }
   }
-  // coin confetti
-  for (let k = 0; k < 10; k++) {
-    const a = rnd(0, Math.PI*2), s = rnd(80, 260);
-    particles.push({ k: Math.random() < .5 ? 'star' : 'dot', x:(b.x+.5)*T, y:(b.y+.5)*T, vx:Math.cos(a)*s, vy:Math.sin(a)*s - 80,
-      life:rnd(.4,.8), max:.8, size:rnd(4,8), color: pick(['#fff3b0','#ffd36b','#ffb7c2','#ffffff']), g:400 });
-  }
+  confetti(b.x, b.y);
   shake = Math.min(14, shake + 6);
   hitstop = Math.max(hitstop, 0.03);
   sfx('boom');
 }
+function starsPick(x, y) {
+  recFx('starsPick', x, y);
+  for (let i = 0; i < 8; i++) {
+    const a = i / 8 * Math.PI * 2;
+    particles.push({ k:'star', x, y, vx:Math.cos(a)*120, vy:Math.sin(a)*120, life:.5, max:.5, size:7, color:i%2?'#ffd36b':'#ffb7c2', g:0 });
+  }
+}
+function starsDie(x, y, color) {
+  recFx('starsDie', x, y, color);
+  for (let i = 0; i < 14; i++) {
+    const a = i / 14 * Math.PI * 2;
+    particles.push({ k:'star', x, y, vx:Math.cos(a)*rnd(80,200), vy:Math.sin(a)*rnd(80,200), life:.8, max:.8, size:rnd(6,10), color: i%2 ? color : '#fff3b0', g:200 });
+  }
+}
+function confetti(bx, by) {
+  recFx('confetti', bx, by);
+  for (let k = 0; k < 10; k++) {
+    const a = rnd(0, Math.PI*2), s = rnd(80, 260);
+    particles.push({ k: Math.random() < .5 ? 'star' : 'dot', x:(bx+.5)*T, y:(by+.5)*T, vx:Math.cos(a)*s, vy:Math.sin(a)*s - 80,
+      life:rnd(.4,.8), max:.8, size:rnd(4,8), color: pick(['#fff3b0','#ffd36b','#ffb7c2','#ffffff']), g:400 });
+  }
+}
 function setFlame(x, y) { flameGrid[y][x] = FLAME_T; }
 
 function puff(x, y, color, n) {
+  recFx('puff', x, y, color, n);
   for (let i = 0; i < n; i++) {
     const a = Math.random() * Math.PI * 2, s = rnd(40, 150);
     particles.push({ k:'dot', x, y, vx:Math.cos(a)*s, vy:Math.sin(a)*s - 40, life:rnd(.3,.6), max:.6, color, size:rnd(3,6), g:300 });
   }
 }
 function debris(x, y, kind) {
+  recFx('debris', x, y, kind);
   const sack = kind === 'sack';
   for (let i = 0; i < 12; i++) {
     const a = rnd(-Math.PI, 0), s = rnd(90, 260);
@@ -819,6 +881,7 @@ function debris(x, y, kind) {
   }
 }
 function addText(x, y, text, color) {
+  recFx('addText', x, y, text, color);
   particles.push({ k:'text', x, y, vx:0, vy:-55, life:1.1, max:1.1, text, color, g:0 });
 }
 
@@ -950,14 +1013,10 @@ function kill(p, crushed) {
   }
   p.alive = false; p.deadT = 0;
   const pos = renderPos(p);
-  for (let i = 0; i < 14; i++) {
-    const a = i / 14 * Math.PI * 2;
-    particles.push({ k:'star', x:(pos.x+.5)*T, y:(pos.y+.4)*T, vx:Math.cos(a)*rnd(80,200), vy:Math.sin(a)*rnd(80,200),
-      life:.8, max:.8, size:rnd(6,10), color: i%2 ? p.color : '#fff3b0', g:200 });
-  }
+  starsDie((pos.x+.5)*T, (pos.y+.4)*T, p.color);
   hitstop = 0.12; shake = Math.min(16, shake + 8);
   sfx('die'); renderHud(true);
-  if (!p.bot && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(160);
+  if (!p.bot && !p.remote && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(160);
 }
 
 function update(dt) {
@@ -1007,8 +1066,14 @@ function update(dt) {
       }
       want = p.want;
     } else {
-      want = dirFor(p.ctrl);
-      if (bombPressed(p.ctrl)) placeBomb(p);
+      if (p.remote) {
+        const inp = net.inputs[p.id] || {};
+        want = inp.d ? DIRS[inp.d] : null;
+        if ((inp.b || 0) > (inp.seen || 0)) { inp.seen = inp.b; placeBomb(p); }
+      } else {
+        want = dirFor(p.ctrl);
+        if (bombPressed(p.ctrl)) placeBomb(p);
+      }
     }
     movePlayer(p, dt, want);
   }
@@ -1032,11 +1097,11 @@ function update(dt) {
   if (state === 'play') {
     const alive = players.filter(p => p.alive);
     const humansAlive = alive.filter(p => !p.bot).length;
-    if (alive.length <= 1 || (selH > 0 && humansAlive === 0)) {
+    if (alive.length <= 1 || (players.some(p => !p.bot) && humansAlive === 0)) {
       state = 'over';
       const winner = alive.length === 1 ? alive[0] : null;
       if (winner) { wins[winner.id]++; winner.celebrate = true; }
-      setTimeout(() => showResult(winner, alive.length), 1500);
+      setTimeout(() => { showResult(winner, alive.length); if (net.on && net.host && state === 'over') netSend({ t:'res', w: winner ? winner.id : -1, n: alive.length, wins }); }, 1500);
     }
   }
 }
@@ -1051,7 +1116,7 @@ function draw() {
   // camera: on narrow phones the view shows fewer columns, bigger, and follows your hamster
   const maxCam = COLS * T - cv.width;
   if (maxCam > 0) {
-    const me = selH === 1 ? players.find(p => !p.bot && (p.alive || p.deadT < 1)) : null;
+    const me = net.on || selH === 1 ? players.find(p => (net.on ? p.id === net.me : !p.bot) && (p.alive || p.deadT < 1)) : null;
     const target = me ? (renderPos(me).x + .5) * T - cv.width / 2 : maxCam / 2;
     camX += (Math.max(0, Math.min(maxCam, target)) - camX) * Math.min(1, 0.12 + (state === 'intro' ? 1 : 0));
   } else camX = 0;
@@ -1257,7 +1322,7 @@ function drawPlayer(p) {
   if (p.alive || p.deadT < 0.4) {
     const ty = base - size - 2 - bob;
     ctx.font = `800 12px ${FONT}`;
-    const label = p.tag === 'CPU' ? p.name : `${p.tag} · ${p.name}`;
+    const tg = tagOf(p), label = tg === 'CPU' ? p.name : `${tg} · ${p.name}`;
     const w = ctx.measureText(label).width + 14;
     ctx.fillStyle = OUTLINE; rr(ctx, cx - w/2 - 2, ty - 18, w + 4, 21, 10.5); ctx.fill();
     ctx.beginPath(); ctx.moveTo(cx - 7, ty + 2); ctx.lineTo(cx + 7, ty + 2); ctx.lineTo(cx, ty + 8); ctx.fill();
@@ -1314,11 +1379,12 @@ function drawCountdown() {
 // HUD + overlays
 // ======================================================================
 let hudSig = '';
+const tagOf = p => p.bot ? 'CPU' : net.on ? (p.id === net.me ? 'DU' : 'FREUND') : p.tag;
 function cardHTML(p, withStats = true) {
   const coins = Array.from({ length: WIN_TARGET }, (_, i) => `<i class="${i < wins[p.id] ? 'on' : ''}"></i>`).join('');
   return `<div class="pc ${p.alive || state === 'menu' ? '' : 'dead'}" style="border-color:${p.color}55">
     <img src="assets/${p.char}-idle.png" alt="">
-    <div><div class="nm">${p.name}<small style="background:${p.color}">${p.tag}</small></div>
+    <div><div class="nm">${p.name}<small style="background:${p.color}">${tagOf(p)}</small></div>
     ${withStats ? `<div class="st"><b>₿</b>${p.maxBombs} <b>⚡</b>${p.range} <b>»</b>${Math.round((p.speed-4)/0.5)+1}${p.shield ? ' <b>❄</b>' : ''}</div>` : ''}
     <div class="coins">${coins}</div></div></div>`;
 }
@@ -1363,8 +1429,9 @@ function miniHTML(p, winner) {
   return `<span class="mini ${winner === p ? 'won' : ''}"><img src="assets/${p.char}-idle.png" alt="">${p.name}<span class="coins">${coins}</span></span>`;
 }
 let autoT = 0; const AUTO_NEXT = 6;
-function startMatch() { audio(); wins = [0,0,0,0]; nextRound(); }
+function startMatch() { if (net.on) return; audio(); wins = [0,0,0,0]; nextRound(); }
 function nextRound() {
+  if (isGuest()) return;
   if (players && players.some(p => wins[p.id] >= WIN_TARGET)) wins = [0,0,0,0];
   newRound();
   ['menu','result','pause'].forEach(id => UI(id).classList.add('hidden'));
@@ -1380,25 +1447,28 @@ function showMenu() {
 function showResult(winner, aliveCount) {
   if (state !== 'over') return;
   const champ = winner && wins[winner.id] >= WIN_TARGET;
-  const you = winner && !winner.bot;
+  const you = winner && (net.on ? winner.id === net.me : !winner.bot);
   UI('resImg').src = winner ? `assets/${winner.char}-wink.png` : 'assets/kuro-happy.png';
   if (winner) {
     UI('resTitle').innerHTML = champ ? `<span style="color:${winner.color}">${winner.name}</span> ist Champion!` : `<span style="color:${winner.color}">${winner.name}</span> holt die Runde!`;
-    UI('resSub').textContent = champ ? (you ? 'Diamond Paws. Du hast den ganzen Bau gestapelt. 💎' : 'Die CPU hodlt besser. Revanche?')
-                                     : (you ? 'Stark gehodlt. Noch ' + (WIN_TARGET - wins[winner.id]) + ' bis zum Champion.' : 'Die CPU war schneller. Nächste Runde!');
+    UI('resSub').textContent = champ ? (you ? 'Diamond Paws. Du hast den ganzen Bau gestapelt. 💎' : winner.bot ? 'Die CPU hodlt besser. Revanche?' : `${winner.name} hodlt besser. Revanche?`)
+                                     : (you ? 'Stark gehodlt. Noch ' + (WIN_TARGET - wins[winner.id]) + ' bis zum Champion.' : winner.bot ? 'Die CPU war schneller. Nächste Runde!' : `${winner.name} war schneller. Nächste Runde!`);
   } else if (aliveCount === 0) {
     UI('resTitle').textContent = 'Unentschieden!'; UI('resSub').textContent = 'Alle gleichzeitig weggesprengt. Keiner bekommt Körner.';
   } else {
-    UI('resTitle').textContent = 'Rekt!'; UI('resSub').textContent = 'Du bist raus. Die CPU-Hamster machen die Runde unter sich aus.';
+    UI('resTitle').textContent = 'Rekt!'; UI('resSub').textContent = net.on ? 'Alle Menschen sind raus. Die CPU-Hamster gewinnen diese Runde.' : 'Du bist raus. Die CPU-Hamster machen die Runde unter sich aus.';
   }
-  UI('nextLbl').textContent = champ ? 'Neues Match' : 'Nächste Runde';
-  autoT = champ ? 0 : AUTO_NEXT; UI('nextBar').style.width = '0';
+  UI('nextLbl').textContent = isGuest() ? 'Gastgeber startet gleich …' : champ ? 'Neues Match' : 'Nächste Runde';
+  UI('next').disabled = isGuest();
+  UI('toMenu').textContent = net.on ? 'Verlassen' : 'Menü';
+  autoT = champ || isGuest() ? 0 : AUTO_NEXT; UI('nextBar').style.width = '0';
   UI('resScore').innerHTML = players.map(p => miniHTML(p, winner)).join('');
   UI('result').classList.remove('hidden');
   if (you) sfx('win');
   renderHud(true);
 }
 function togglePause() {
+  if (net.on) return; // pausing would freeze the game for everyone
   if (!paused && state !== 'play' && state !== 'intro') return;
   paused = !paused;
   UI('pause').classList.toggle('hidden', !paused);
@@ -1443,7 +1513,7 @@ function fit() {
 
 UI('start').addEventListener('click', startMatch);
 UI('next').addEventListener('click', nextRound);
-UI('toMenu').addEventListener('click', showMenu);
+UI('toMenu').addEventListener('click', () => { if (net.on) leaveRoom(false); else showMenu(); });
 UI('toMenu2').addEventListener('click', showMenu);
 UI('resume').addEventListener('click', togglePause);
 UI('mute').addEventListener('click', e => { audio(); toggleMute(); e.currentTarget.blur(); });
@@ -1456,6 +1526,293 @@ addEventListener('orientationchange', () => setTimeout(fit, 200));
 document.addEventListener('fullscreenchange', () => setTimeout(fit, 50));
 
 // ======================================================================
+// Online: friend link. The host's browser runs the game; the room server
+// (games-server/, Cloudflare Durable Object) relays inputs and snapshots.
+// ======================================================================
+const NET_URL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'ws://localhost:8787' : 'wss://hamstr-games.hamstr-games-server.workers.dev';
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const DIR_NAME = d => !d ? '' : d[1] < 0 ? 'up' : d[1] > 0 ? 'down' : d[0] < 0 ? 'left' : 'right';
+const FX = { sfx, puff, debris, addText, starsPick, starsDie, confetti };
+
+function roomUrl(code) {
+  const u = new URL(location.href); u.search = ''; u.hash = '';
+  u.searchParams.set('raum', code);
+  return u.toString();
+}
+function netSend(o) { if (net.ws && net.ws.readyState === 1) net.ws.send(JSON.stringify(o)); }
+function lobbyStatus(text, err) { UI('lobbyStatus').textContent = text || ''; UI('lobbyStatus').classList.toggle('err', !!err); }
+
+function joinRoom(code) {
+  leaveRoom(true);
+  audio();
+  Object.assign(net, { on:true, host:false, me:-1, code, dead:false, peers:new Set(), inputs:{}, fx:[], started:false, bombN:0, lastIn:'', sendT:0 });
+  history.replaceState(null, '', roomUrl(code));
+  ['menu','result','pause'].forEach(id => UI(id).classList.add('hidden'));
+  UI('lobby').classList.remove('hidden');
+  UI('pauseBtn').style.display = 'none';
+  state = 'menu'; autoT = 0;
+  lobbyStatus('Verbinde mit dem Raum …');
+  renderLobby();
+  let ws;
+  try { ws = new WebSocket(`${NET_URL}/room/${code}`); } catch (e) { lostConnection('Verbindung nicht möglich.'); return; }
+  net.ws = ws;
+  ws.onmessage = e => { if (net.ws !== ws) return; let m; try { m = JSON.parse(e.data); } catch (err) { return; } onNet(m); };
+  ws.onclose = ev => { if (net.ws !== ws) return; net.ws = null; lostConnection(ev.code === 4000 ? 'Der Gastgeber hat das Spiel verlassen.' : 'Verbindung zum Raum verloren.'); };
+}
+
+function leaveRoom(silent) {
+  if (net.ws) { const ws = net.ws; net.ws = null; ws.onclose = null; try { ws.close(1000); } catch (e) {} }
+  const was = net.on;
+  Object.assign(net, { on:false, host:false, me:0, dead:false, peers:new Set(), inputs:{}, fx:[] });
+  UI('lobby').classList.add('hidden');
+  UI('pauseBtn').style.display = '';
+  if (location.search.includes('raum=')) history.replaceState(null, '', location.pathname);
+  if (!silent && was) { newRound(); showMenu(); }
+}
+
+function lostConnection(msg) {
+  if (net.ws) { const ws = net.ws; net.ws = null; ws.onclose = null; try { ws.close(); } catch (e) {} }
+  net.dead = true; state = 'menu'; autoT = 0;
+  ['menu','result','pause'].forEach(id => UI(id).classList.add('hidden'));
+  UI('lobby').classList.remove('hidden');
+  lobbyStatus(msg, true);
+  renderLobby();
+}
+
+function onNet(m) {
+  switch (m.t) {
+    case 'welcome':
+      net.me = m.id; net.host = m.host;
+      if (net.host) { net.peers = new Set([m.id]); lobbyStatus(''); hostBroadcastLobby(); }
+      else lobbyStatus('Verbunden. Warte, bis der Gastgeber startet …');
+      renderLobby();
+      break;
+    case 'full': lostConnection('Der Raum ist schon voll, es passen 4 Hamster rein.'); break;
+    case 'hostleft': lostConnection('Der Gastgeber hat das Spiel verlassen.'); break;
+    // ---- host side
+    case 'join':
+      net.peers.add(m.id); net.inputs[m.id] = { d:'', b:0, seen:0 };
+      sfx('pick'); hostBroadcastLobby();
+      if (state !== 'menu' && grid) hostSendRound(m.id); // late joiners watch this round and play from the next
+      break;
+    case 'leave': {
+      net.peers.delete(m.id); delete net.inputs[m.id];
+      const p = players && players.find(q => q.id === m.id && q.remote);
+      if (p && state !== 'menu') { p.remote = false; p.bot = true; p.think = 0.2; if (p.alive) addText((renderPos(p).x+.5)*T, renderPos(p).y*T, 'übernimmt die CPU', p.color); }
+      hostBroadcastLobby();
+      break;
+    }
+    case undefined:
+      if (net.host && m.from !== undefined && m.m && m.m.t === 'i') {
+        const inp = net.inputs[m.from] || (net.inputs[m.from] = { d:'', b:0, seen:0 });
+        inp.d = DIRS[m.m.d] ? m.m.d : '';
+        if (m.m.b > inp.b) inp.b = m.m.b;
+        hostBgStep();
+      }
+      break;
+    // ---- guest side
+    case 'lobby':
+      if (net.host) break;
+      net.peers = new Set(m.peers); net.fill = m.fill; net.started = m.started;
+      renderLobby();
+      break;
+    case 'round': if (!net.host) applyRound(m); break;
+    case 's': if (!net.host) { net.lastSnapAt = performance.now(); applySnap(m); } break;
+    case 'res':
+      if (net.host || !players) break;
+      wins = m.wins; state = 'over';
+      showResult(players.find(p => p.id === m.w) || null, m.n);
+      break;
+    case 'auto':
+      if (!net.host && visible('result')) UI('nextLbl').textContent = `Nächste Runde in ${m.a} …`;
+      break;
+  }
+}
+
+function renderLobby() {
+  const dead = net.dead, host = net.host && !dead;
+  UI('roomLink').textContent = roomUrl(net.code).replace(/^https?:\/\//, '');
+  UI('shareLink').textContent = navigator.share && matchMedia('(pointer: coarse)').matches ? 'Link teilen' : 'Link kopieren';
+  UI('lobbySub').textContent = dead ? '' : host || net.me < 0
+    ? 'Schick deinen Freunden diesen Link. Wer ihn öffnet, landet direkt in deinem Bau. Bis zu 4 Hamster.'
+    : 'Du bist im Raum. Der Gastgeber startet das Spiel.';
+  UI('seats').innerHTML = [0,1,2,3].map(i => {
+    const r = ROSTER[i], human = net.peers.has(i), cpu = !human && net.fill;
+    const who = i === net.me ? 'Du' : human ? (i === 0 ? 'Gastgeber' : 'Freund') : cpu ? 'CPU' : 'frei';
+    return `<div class="seat ${human ? 'on' : cpu ? '' : 'free'}" style="${human ? `border-color:${r.color}` : ''}"><img src="assets/${r.char}-${human ? 'happy' : 'idle'}.png" alt="">${r.name}<small style="color:${human ? r.color : 'inherit'}">${who}</small></div>`;
+  }).join('');
+  for (const el of [UI('seats'), UI('roomLink').parentElement]) el.style.display = dead ? 'none' : '';
+  UI('hostOpts').style.display = host ? '' : 'none';
+  UI('onlineStart').style.display = host ? '' : 'none';
+  UI('leaveRoom').textContent = dead ? 'Zum Menü' : 'Verlassen';
+  if (host) {
+    seg('selFill', [[1,'Plätze auffüllen'],[0,'Keine Bots']], net.fill ? 1 : 0, v => { net.fill = v === '1'; hostBroadcastLobby(); });
+    seg('selD2', Object.entries(DIFF).map(([k, d]) => [k, d.label]), selD, v => { selD = v; store.set('hodlboom-settings', { selH, selB, selD }); renderLobby(); });
+    const enough = net.peers.size >= 2 || net.fill;
+    UI('onlineStart').disabled = !enough;
+    lobbyStatus(enough ? (net.peers.size > 1 ? `${net.peers.size} Hamster im Bau. Bereit?` : 'Noch keine Freunde da. Du kannst auch schon gegen Bots starten.') : 'Warte auf Freunde oder schalte Bots ein.');
+  }
+}
+
+function hostBroadcastLobby() {
+  netSend({ t:'lobby', peers:[...net.peers], fill:net.fill, started: state !== 'menu' });
+  renderLobby();
+}
+function hostStart() {
+  if (!net.host || net.dead) return;
+  if (net.peers.size < 2 && !net.fill) return;
+  audio();
+  UI('lobby').classList.add('hidden');
+  wins = [0,0,0,0];
+  nextRound();
+  hostBroadcastLobby();
+}
+
+function snapBody() {
+  const pu = [], fl = [];
+  let g = '';
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+    g += iceGrid[y][x] ? 3 : grid[y][x];
+    const c = pupGrid[y][x]; if (c) pu.push([x, y, c.t, +c.born.toFixed(2)]);
+    if (flameGrid[y][x] > 0) fl.push([x, y, +flameGrid[y][x].toFixed(2)]);
+  }
+  return {
+    st:state, tm:+time.toFixed(2), it:+introT.toFixed(2), rt:+roundT.toFixed(2), sd:suddenDeath ? 1 : 0, sq:sdQueue.slice(0, 4), sh:+shake.toFixed(1), g, pu, fl,
+    b: bombs.map(b => [b.x, b.y, +b.t.toFixed(2), b.range, b.owner.id, +b.born.toFixed(2)]),
+    e: explosions.map(e => [e.x, e.y, e.arms, +e.t.toFixed(2), +e.seed.toFixed(2)]),
+    d: drops.map(d => [d.x, d.y, +d.t.toFixed(2), d.max]),
+    p: players.map(p => [p.id, p.x, p.y, p.tx, p.ty, +p.prog.toFixed(3), p.moving ? 1 : 0, p.dir[0], p.dir[1], p.face, p.speed, p.maxBombs, p.range,
+                         p.shield ? 1 : 0, +p.inv.toFixed(2), p.alive ? 1 : 0, p.celebrate ? 1 : 0, p.bot ? 1 : 0, +p.squash.toFixed(2)]),
+    w: wins,
+  };
+}
+function hostSendRound(to) {
+  const body = { t:'round', seats: players.map(p => [p.id, p.bot ? 1 : 0]), ck: crateKind.flat(), ...snapBody() };
+  netSend(to === undefined ? body : { to, ...body });
+}
+
+function newPlayerShell(i, bot) {
+  const r = ROSTER[i];
+  return { id:i, char:r.char, name:r.name, color:r.color, tag:'', remote:false,
+    x:r.spawn[0], y:r.spawn[1], tx:r.spawn[0], ty:r.spawn[1], prog:0, moving:false,
+    dir:[0,1], face: r.spawn[0] > 7 ? -1 : 1, speed:4, maxBombs:1, range:2, shield:false, inv:0,
+    alive:true, deadT:0, spawnT:0, walk:0, blink:0, blinkT:rnd(1.5,4), squash:0, bot:!!bot, ctrl:null, think:0, want:null };
+}
+function applyRound(m) {
+  grid = []; crateKind = []; pupGrid = []; flameGrid = []; iceGrid = [];
+  for (let y = 0; y < ROWS; y++) {
+    grid.push([]); crateKind.push([]); pupGrid.push([]); flameGrid.push([]); iceGrid.push([]);
+    for (let x = 0; x < COLS; x++) {
+      const c = +m.g[y * COLS + x];
+      grid[y].push(c === 3 ? WALL : c); iceGrid[y].push(c === 3);
+      crateKind[y].push(m.ck[y * COLS + x]); pupGrid[y].push(null); flameGrid[y].push(0);
+    }
+  }
+  renderFloor();
+  bombs = []; particles = []; explosions = []; drops = []; shake = 0; hitstop = 0;
+  players = m.seats.map(([i, bot]) => newPlayerShell(i, bot));
+  ['menu','result','pause','lobby'].forEach(id => UI(id).classList.add('hidden'));
+  paused = false; autoT = 0; net.lastTick = 99;
+  applySnap(m);
+  renderHud(true);
+}
+function applySnap(m) {
+  if (!players || !grid) return;
+  state = m.st; time = m.tm; introT = m.it; roundT = m.rt; suddenDeath = !!m.sd; sdQueue = m.sq; shake = Math.max(shake, m.sh); wins = m.w;
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+    const c = +m.g[y * COLS + x];
+    grid[y][x] = c === 3 ? WALL : c; iceGrid[y][x] = c === 3; pupGrid[y][x] = null; flameGrid[y][x] = 0;
+  }
+  for (const [x, y, t, born] of m.pu) pupGrid[y][x] = { t, born };
+  for (const [x, y, v] of m.fl) flameGrid[y][x] = v;
+  const byId = id => players.find(p => p.id === id);
+  bombs = m.b.map(([x, y, t, range, o, born]) => ({ x, y, t, range, owner: byId(o), born }));
+  explosions = m.e.map(([x, y, arms, t, seed]) => ({ x, y, arms, t, seed }));
+  drops = m.d.map(([x, y, t, max]) => ({ x, y, t, max }));
+  for (const a of m.p) {
+    const p = byId(a[0]); if (!p) continue;
+    const wasAlive = p.alive;
+    [, p.x, p.y, p.tx, p.ty, p.prog] = a;
+    p.moving = !!a[6]; p.dir = [a[7], a[8]]; p.face = a[9]; p.speed = a[10]; p.maxBombs = a[11]; p.range = a[12];
+    p.shield = !!a[13]; p.inv = a[14]; p.alive = !!a[15]; p.celebrate = !!a[16]; p.bot = !!a[17]; p.squash = Math.max(p.squash, a[18]);
+    if (wasAlive && !p.alive) {
+      p.deadT = 0;
+      if (p.id === net.me && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(160);
+    }
+  }
+  for (const f of m.fx || []) { const fn = FX[f[0]]; if (fn) fn(...f.slice(1)); }
+}
+
+// guests: keep animating between snapshots (20 per second) so movement stays smooth
+function guestStep(dt) {
+  time += dt;
+  for (const q of particles) { q.life -= dt; q.x += q.vx*dt; q.y += q.vy*dt; q.vy += (q.g||0)*dt; if (q.vr) q.rot += q.vr*dt; }
+  particles = particles.filter(q => q.life > 0);
+  shake = Math.max(0, shake - dt * 40);
+  for (const p of players) {
+    p.spawnT = Math.min(1, p.spawnT + dt * 2.2);
+    p.squash = Math.max(0, p.squash - dt * 5);
+    p.blinkT -= dt; if (p.blinkT <= 0) { p.blink = 0.13; p.blinkT = rnd(2, 5); }
+    p.blink = Math.max(0, p.blink - dt);
+    if (!p.alive) p.deadT += dt;
+    else if (p.moving) { p.prog = Math.min(0.98, p.prog + p.speed * dt); p.walk += dt * p.speed * Math.PI; }
+    p.inv = Math.max(0, p.inv - dt);
+  }
+  if (state === 'intro') introT = Math.max(0, introT - dt);
+  const tick = state === 'intro' ? Math.ceil(introT - 0.6) : 0;
+  if (tick !== net.lastTick) {
+    if (tick >= 1 && tick < net.lastTick) sfx('tick');
+    if (tick <= 0 && net.lastTick >= 1) sfx('go');
+    net.lastTick = tick;
+  }
+  if (state === 'play') roundT -= dt;
+  for (const b of bombs) b.t -= dt;
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (flameGrid[y][x] > 0) flameGrid[y][x] = Math.max(0, flameGrid[y][x] - dt);
+  for (const e of explosions) e.t -= dt;
+  explosions = explosions.filter(e => e.t > 0);
+  for (const d of drops) d.t = Math.max(0.001, d.t - dt);
+}
+
+function netTick(dt) {
+  if (!net.ws) return;
+  if (net.host) {
+    if (state === 'menu') { net.fx.length = 0; return; }
+    net.sendT -= dt;
+    if (net.sendT <= 0) { net.sendT = 0.05; netSend({ t:'s', ...snapBody(), fx: net.fx.splice(0) }); }
+  } else if (state === 'play' || state === 'intro') {
+    const d = DIR_NAME(dirFor(CTRL_SOLO));
+    if (state === 'play' && bombPressed(CTRL_SOLO)) net.bombN++;
+    const sig = d + '|' + net.bombN;
+    net.beat = (net.beat || 0) - dt;
+    const stalled = performance.now() - (net.lastSnapAt || 0) > 150;
+    if (sig !== net.lastIn || (stalled && net.beat <= 0)) { net.lastIn = sig; net.beat = 0.05; netSend({ t:'i', d, b: net.bombN }); }
+  } else if (state === 'over' && performance.now() - (net.lastSnapAt || 0) > 150) {
+    net.beat = (net.beat || 0) - dt;
+    if (net.beat <= 0) { net.beat = 0.1; netSend({ t:'i', d:'', b: net.bombN }); }
+  }
+}
+
+function initOnline() {
+  UI('goOnline').addEventListener('click', () => {
+    let c = ''; for (let i = 0; i < 5; i++) c += CODE_CHARS[Math.random() * CODE_CHARS.length | 0];
+    joinRoom(c);
+  });
+  UI('shareLink').addEventListener('click', async e => {
+    const btn = e.currentTarget, url = roomUrl(net.code);
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+      try { await navigator.share({ title:'HODL BOOM', text:'Komm in meinen Hamsterbau und spiel HODL BOOM mit mir!', url }); return; }
+      catch (err) { if (err.name === 'AbortError') return; }
+    }
+    try { await navigator.clipboard.writeText(url); btn.textContent = 'Kopiert ✓'; setTimeout(renderLobby, 1600); }
+    catch (err) { prompt('Link kopieren:', url); }
+  });
+  UI('onlineStart').addEventListener('click', hostStart);
+  UI('leaveRoom').addEventListener('click', () => leaveRoom(false));
+  const code = new URLSearchParams(location.search).get('raum');
+  if (code && /^[A-Za-z0-9]{4,8}$/.test(code)) joinRoom(code.toUpperCase());
+}
+
+// ======================================================================
 // Loop
 // ======================================================================
 let last = 0;
@@ -1465,18 +1822,37 @@ function loop(ts) {
   if (!paused) {
     if (hitstop > 0) { hitstop -= dt; dt *= 0.15; }
     if (state === 'menu') { time += dt; }
+    else if (isGuest()) guestStep(dt);
     else update(dt);
   }
+  if (net.on) netTick(dt);
   draw();
   if (state !== 'menu') { renderHud(false); renderTimer(); }
+  stepAuto(dt);
+  for (const k in pressed) delete pressed[k];
+  net.lastStep = performance.now();
+  requestAnimationFrame(loop);
+}
+function stepAuto(dt) {
   if (autoT > 0 && visible('result')) {
     autoT -= Math.min(0.05, dt);
     UI('nextBar').style.width = `${(1 - autoT / AUTO_NEXT) * 100}%`;
     UI('nextLbl').textContent = `Nächste Runde (${Math.max(1, Math.ceil(autoT))})`;
     if (autoT <= 0) nextRound();
+    else if (net.on && net.host && Math.ceil(autoT) !== net.lastAuto) { net.lastAuto = Math.ceil(autoT); netSend({ t:'auto', a: net.lastAuto }); }
   }
-  for (const k in pressed) delete pressed[k];
-  requestAnimationFrame(loop);
+}
+// host tab in the background (e.g. phone switched to WhatsApp): the browser stops drawing frames.
+// Guests notice the missing snapshots and send heartbeats, which then drive the game here.
+function hostBgStep() {
+  if (!net.on || !net.host) return;
+  const now = performance.now();
+  if (now - (net.lastStep || 0) < 60) return; // frames are still running normally
+  let dt = Math.min(0.5, (now - (net.lastStep || 0)) / 1000);
+  net.lastStep = now;
+  for (let left = dt; left > 0 && state !== 'menu'; left -= 0.05) update(Math.min(0.05, left));
+  netTick(dt);
+  stepAuto(dt);
 }
 
 muted = store.get('hodlboom-muted', false); UI('mute').textContent = muted ? '🔇' : '🔊';
@@ -1485,6 +1861,7 @@ buildSprites();
 renderMenu();
 newRound(); state = 'menu';
 fit();
+initOnline();
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { buildSprites(); fit(); });
 requestAnimationFrame(loop);
 })();

@@ -1,0 +1,12 @@
+{
+  // Hamstr Games: Raum-Server für Online-Partien (Freundes-Link).
+  // Ein Durable Object pro Raum-Code; es leitet nur Nachrichten weiter,
+  // das Spiel selbst rechnet der Browser des Gastgebers.
+  "name": "hamstr-games",
+  "main": "src/index.js",
+  "compatibility_date": "2025-12-01",
+  "durable_objects": {
+    "bindings": [{ "name": "ROOM", "class_name": "Room" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }]
+}
