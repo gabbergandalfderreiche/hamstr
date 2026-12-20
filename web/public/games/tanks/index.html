@@ -72,9 +72,13 @@
   #turnbox{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:150px}
   #turn{font:900 15px/1 var(--f-round);background:var(--ink);color:var(--cream);border-radius:14px;padding:9px 14px;text-align:center;box-shadow:0 4px 0 #0006;white-space:nowrap}
   #turn.warn{background:#d93a3a;color:#fff}
-  #wind{font:800 12px var(--f-round);color:var(--muted);display:flex;align-items:center;gap:6px;white-space:nowrap}
-  #wind .bar{position:relative;width:84px;height:8px;border-radius:9px;background:var(--seg);overflow:hidden}
+  #wind{font:900 15px var(--f-round);color:var(--ink);display:flex;align-items:center;gap:8px;white-space:nowrap;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:4px 10px;box-shadow:0 3px 0 #0002}
+  #wind .bar{position:relative;width:110px;height:11px;border-radius:9px;background:var(--seg);overflow:hidden}
   #wind .bar b{position:absolute;top:0;bottom:0;left:50%;background:#3a8fd9;border-radius:9px}
+  #wind .bar::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--muted);opacity:.5}
+  #windTxt{font:900 19px var(--f-round);color:#2f7fd0;min-width:44px;text-align:right}
+  #wind.strong #windTxt{color:#d93a3a}
+  #wind.strong .bar b{background:#d93a3a}
 
   #frame{position:relative;width:var(--gw);max-width:100%;padding:8px;border-radius:24px;
     background:linear-gradient(var(--wood1),var(--wood2));box-shadow:0 0 0 3px var(--wood3) inset,0 16px 36px rgba(60,30,10,.28),0 4px 0 var(--wood3)}
@@ -194,7 +198,9 @@
     #hud{grid-template-columns:1fr 1fr;grid-template-areas:'t t' 'l r';row-gap:5px}
     #hudL{grid-area:l}#hudR{grid-area:r}#turnbox{grid-area:t;min-width:0;flex-direction:row;gap:10px}
     #turn{font-size:13px;padding:7px 10px}
-    #wind .bar{width:56px}
+    #wind{font-size:13px;padding:3px 8px;gap:6px}
+    #wind .bar{width:60px;height:9px}
+    #windTxt{font-size:16px;min-width:36px}
     .tag{display:none}
     .stage{padding-inline:6px}
     #frame{padding:4px;border-radius:16px} canvas{border-radius:12px}
@@ -293,7 +299,7 @@
       <div class="hint" id="stakeHint"></div>
       <div class="row startrow"><button class="big" id="start" type="button">Los geht's!</button>
         <button class="ghost online" id="goOnline" type="button">🔗 Mit Freunden spielen</button></div>
-      <div class="keys" id="keyhelp">Zielen <kbd>←</kbd><kbd>→</kbd> · Kraft <kbd>↑</kbd><kbd>↓</kbd> · Fahren <kbd>A</kbd><kbd>D</kbd> · Waffe <kbd>Q</kbd><kbd>E</kbd> · Feuer <kbd>Leertaste</kbd></div>
+      <div class="keys" id="keyhelp">Fahren <kbd>A</kbd><kbd>D</kbd> · Rohr <kbd>W</kbd><kbd>S</kbd> · Kraft <kbd>↑</kbd><kbd>↓</kbd> · Zielen <kbd>←</kbd><kbd>→</kbd> · Waffe <kbd>Q</kbd><kbd>E</kbd> · Feuer <kbd>Leertaste</kbd></div>
     </div>
   </div>
 </div>
@@ -964,9 +970,16 @@ function stepHumanAim(dt) {
   const pU = (keys.ArrowUp ? 1 : 0) + holdK('pU'), pD = (keys.ArrowDown ? 1 : 0) + holdK('pD');
   if (aL) { cur.angle = clamp(cur.angle + aSpeed * aL, 0, 180); changed = true; }
   if (aR) { cur.angle = clamp(cur.angle - aSpeed * aR, 0, 180); changed = true; }
+  // W/S: raise / lower the barrel on the side it points to (A/D below also turn it)
+  if (cur.angle < 89.5) cur.face = 1; else if (cur.angle > 90.5) cur.face = -1;
+  const face = cur.face || 1, up = keys.KeyW ? 1 : 0, dn = keys.KeyS ? 1 : 0;
+  if (up) { cur.angle = face > 0 ? Math.min(90, cur.angle + aSpeed) : Math.max(90, cur.angle - aSpeed); changed = true; }
+  if (dn) { cur.angle = face > 0 ? Math.max(0, cur.angle - aSpeed) : Math.min(180, cur.angle + aSpeed); changed = true; }
   if (pU) { cur.power = clamp(cur.power + pSpeed * pU, 5, 100); changed = true; }
   if (pD) { cur.power = clamp(cur.power - pSpeed * pD, 5, 100); changed = true; }
   const mv = ((keys.KeyD ? 1 : 0) + (hold.mR !== undefined ? 1 : 0)) - ((keys.KeyA ? 1 : 0) + (hold.mL !== undefined ? 1 : 0));
+  // A/D turn the barrel to the driving side (same height), even with an empty tank
+  if (mv && (keys.KeyA || keys.KeyD) && Math.sign(90 - cur.angle) === -mv) { cur.angle = 180 - cur.angle; cur.face = mv; changed = true; }
   if (mv && cur.fuel > 0) {
     const nx = clamp(cur.x + mv * 60 * dt, 16, W - 16), climb = cur.y - groundAt(nx);
     if (climb < 9) { cur.fuel = Math.max(0, cur.fuel - Math.abs(nx - cur.x) * 0.9); cur.x = nx; cur.y = Math.min(cur.y, groundAt(nx)); cur.drive = (cur.drive || 0) + dt * mv; changed = true; }
@@ -1143,11 +1156,17 @@ function drawParticles() {
 }
 function drawWindFlag() {
   // little flag in the sky corner, mirrors the HUD wind
-  const x = 40, y = 40, w = wind;
-  ctx.strokeStyle = C.outline; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, y + 40); ctx.lineTo(x, y - 6); ctx.stroke();
-  const len = 8 + Math.abs(w) * 3.2, dir = w >= 0 ? 1 : -1, wave = Math.sin(time * 8) * 3;
-  ctx.fillStyle = '#f7931a'; ctx.strokeStyle = C.outline; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(x, y - 4); ctx.quadraticCurveTo(x + dir * len * 0.5, y - 4 + wave, x + dir * len, y + 2); ctx.quadraticCurveTo(x + dir * len * 0.5, y + 8 + wave, x, y + 10); ctx.closePath(); ctx.fill(); ctx.stroke();
+  const x = 60, y = 46, w = wind;
+  ctx.strokeStyle = C.outline; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x, y + 58); ctx.lineTo(x, y - 8); ctx.stroke();
+  const len = 14 + Math.abs(w) * 5, dir = w >= 0 ? 1 : -1, wave = Math.sin(time * 8) * (2 + Math.abs(w) * 0.5);
+  ctx.fillStyle = Math.abs(w) >= 7 ? '#d93a3a' : '#f7931a'; ctx.strokeStyle = C.outline; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(x, y - 6); ctx.quadraticCurveTo(x + dir * len * 0.5, y - 6 + wave, x + dir * len, y + 4); ctx.quadraticCurveTo(x + dir * len * 0.5, y + 14 + wave, x, y + 16); ctx.closePath(); ctx.fill(); ctx.stroke();
+  // big readable label under the flag
+  const t = w === 0 ? 'WIND: STILL' : `WIND ${w > 0 ? '→' : '←'} ${Math.abs(w)}`;
+  ctx.font = '900 22px "M PLUS Rounded 1c", system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  const tw = ctx.measureText(t).width, bx = x - 14, by = y + 66;
+  ctx.fillStyle = 'rgba(20,14,10,.72)'; ctx.beginPath(); ctx.roundRect(bx, by - 16, tw + 24, 32, 10); ctx.fill();
+  ctx.fillStyle = Math.abs(w) >= 7 ? '#ff7a6b' : '#fff'; ctx.fillText(t, bx + 12, by + 1);
 }
 
 function draw() {
@@ -1204,6 +1223,7 @@ function renderTurn() {
   UI('turn').classList.toggle('warn', warn);
   UI('windBar').style.cssText = wind >= 0 ? `left:50%;width:${wind * 5}%` : `left:${50 + wind * 5}%;width:${-wind * 5}%`;
   UI('windTxt').textContent = wind === 0 ? 'still' : `${wind > 0 ? '→' : '←'} ${Math.abs(wind)}`;
+  UI('wind').classList.toggle('strong', Math.abs(wind) >= 7);
 }
 function renderCtrl() {
   const my = canAim() || (state === 'aim' && local(cur) && paused);
