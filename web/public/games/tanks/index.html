@@ -299,7 +299,7 @@
       <div class="hint" id="stakeHint"></div>
       <div class="row startrow"><button class="big" id="start" type="button">Los geht's!</button>
         <button class="ghost online" id="goOnline" type="button">🔗 Mit Freunden spielen</button></div>
-      <div class="keys" id="keyhelp">Fahren <kbd>A</kbd><kbd>D</kbd> · Rohr <kbd>W</kbd><kbd>S</kbd> · Kraft <kbd>↑</kbd><kbd>↓</kbd> · Zielen <kbd>←</kbd><kbd>→</kbd> · Waffe <kbd>Q</kbd><kbd>E</kbd> · Feuer <kbd>Leertaste</kbd></div>
+      <div class="keys" id="keyhelp">Fahren <kbd>A</kbd><kbd>D</kbd> · Rohr <kbd>W</kbd><kbd>S</kbd> · Kraft <kbd>↑</kbd><kbd>↓</kbd> · Zielen <kbd>←</kbd><kbd>→</kbd> · Waffe <kbd>Q</kbd><kbd>E</kbd> · Feuer <kbd>Leertaste</kbd> halten = Kraft laden, loslassen = Schuss</div>
     </div>
   </div>
 </div>
@@ -891,6 +891,7 @@ function stepBot(dt) {
 // Input
 // ======================================================================
 const keys = {};
+let charge = null; // Space held: power rises 5 → 100 → 5 … until released
 addEventListener('keydown', e => {
   audio();
   const k = e.code;
@@ -903,15 +904,20 @@ addEventListener('keydown', e => {
   if (k === 'KeyM') { toggleMute(); return; }
   if ((k === 'KeyP' || k === 'Escape') && state !== 'menu' && state !== 'over' && !net.on) { togglePause(); return; }
   if (canAim()) {
-    if (k === 'Space' || k === 'Enter') { e.preventDefault(); humanFire(); return; }
+    if (k === 'Enter' || k === 'NumpadEnter') { e.preventDefault(); humanFire(); return; }
+    if (k === 'Space') { e.preventDefault(); if (!e.repeat && !charge) { charge = { dir: 1 }; cur.power = 5; renderCtrl(); sfx('click'); } return; }
     if (k === 'KeyQ' || k === 'Tab' && e.shiftKey) { cycleWeapon(-1); return; }
     if (k === 'KeyE' || k === 'Tab') { cycleWeapon(1); return; }
     if (/^Digit[1-5]$/.test(k)) { const w = WEAPONS[+k.slice(5) - 1]; if (w && cur.ammo[w.id]) { cur.wsel = w.id; sfx('click'); renderCtrl(); } return; }
   }
   keys[k] = true;
 });
-addEventListener('keyup', e => { keys[e.code] = false; });
-addEventListener('blur', () => { for (const k in keys) keys[k] = false; if ((state === 'aim' || state === 'fly') && !paused && local(cur) && !net.on) togglePause(); });
+addEventListener('keyup', e => {
+  keys[e.code] = false;
+  // Space released: fire with the charged power
+  if (e.code === 'Space' && charge) { charge = null; e.preventDefault(); humanFire(); }
+});
+addEventListener('blur', () => { charge = null; for (const k in keys) keys[k] = false; if ((state === 'aim' || state === 'fly') && !paused && local(cur) && !net.on) togglePause(); });
 
 // on-screen buttons: hold to repeat
 const hold = {};
@@ -966,6 +972,11 @@ function stepHumanAim(dt) {
   const holdK = k => hold[k] !== undefined ? Math.min(3, 1 + (performance.now() - hold[k]) / 600) : 0;
   const aSpeed = 55 * fine * dt, pSpeed = 38 * fine * dt;
   let changed = false;
+  if (charge) {
+    cur.power += charge.dir * 70 * dt;
+    if (cur.power >= 100) { cur.power = 100; charge.dir = -1; } else if (cur.power <= 5) { cur.power = 5; charge.dir = 1; }
+    changed = true;
+  }
   const aL = (keys.ArrowLeft ? 1 : 0) + holdK('aL'), aR = (keys.ArrowRight ? 1 : 0) + holdK('aR');
   const pU = (keys.ArrowUp ? 1 : 0) + holdK('pU'), pD = (keys.ArrowDown ? 1 : 0) + holdK('pD');
   if (aL) { cur.angle = clamp(cur.angle + aSpeed * aL, 0, 180); changed = true; }
@@ -975,8 +986,8 @@ function stepHumanAim(dt) {
   const face = cur.face || 1, up = keys.KeyW ? 1 : 0, dn = keys.KeyS ? 1 : 0;
   if (up) { cur.angle = face > 0 ? Math.min(90, cur.angle + aSpeed) : Math.max(90, cur.angle - aSpeed); changed = true; }
   if (dn) { cur.angle = face > 0 ? Math.max(0, cur.angle - aSpeed) : Math.min(180, cur.angle + aSpeed); changed = true; }
-  if (pU) { cur.power = clamp(cur.power + pSpeed * pU, 5, 100); changed = true; }
-  if (pD) { cur.power = clamp(cur.power - pSpeed * pD, 5, 100); changed = true; }
+  if (pU && !charge) { cur.power = clamp(cur.power + pSpeed * pU, 5, 100); changed = true; }
+  if (pD && !charge) { cur.power = clamp(cur.power - pSpeed * pD, 5, 100); changed = true; }
   const mv = ((keys.KeyD ? 1 : 0) + (hold.mR !== undefined ? 1 : 0)) - ((keys.KeyA ? 1 : 0) + (hold.mL !== undefined ? 1 : 0));
   // A/D turn the barrel to the driving side (same height), even with an empty tank
   if (mv && (keys.KeyA || keys.KeyD) && Math.sign(90 - cur.angle) === -mv) { cur.angle = 180 - cur.angle; cur.face = mv; changed = true; }
@@ -1102,6 +1113,14 @@ function drawAim() {
     if (y >= groundAt(x)) break;
   }
   ctx.globalAlpha = 1;
+  if (charge && local(cur)) {
+    // power meter above the tank while Space is held
+    const w = 70, h = 12, bx = cur.x - w / 2, by = cur.y - 78 * TS, f = (cur.power - 5) / 95;
+    ctx.fillStyle = 'rgba(20,14,10,.75)'; ctx.beginPath(); ctx.roundRect(bx - 3, by - 3, w + 6, h + 6, 8); ctx.fill();
+    ctx.fillStyle = `hsl(${120 - f * 120},85%,52%)`; ctx.beginPath(); ctx.roundRect(bx, by, Math.max(4, w * f), h, 6); ctx.fill();
+    ctx.font = '900 15px "M PLUS Rounded 1c", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    ctx.fillStyle = THEME === 'dark' ? '#fff' : '#2a1e14'; ctx.fillText(Math.round(cur.power), cur.x, by - 6);
+  }
 }
 
 function drawShot(s) {
