@@ -14,25 +14,32 @@
   :root{
     --cream:#fff8ee; --peach:#fde4ce; --orange:#f7931a; --orange-d:#c9650a;
     --ink:#2a1e14; --muted:#7a6656; --pink:#ffb7c2; --line:#ecd6bd; --card:#fffdf9;
+    --bg1:#ffd9df; --bg2:#ffe2bd; --dot:#f0d3b3; --thumbA:#fbe8cf; --thumbB:#f6dcba; --soon:#f3e2cf; color-scheme:light;
     --f-round:"M PLUS Rounded 1c", ui-rounded, system-ui, sans-serif;
     --f-body:Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  :root[data-theme="dark"]{
+    --cream:#17110e; --peach:#3a2416; --ink:#f6ebdf; --muted:#b6a393; --line:#3a2d25; --card:#211915;
+    --bg1:#3a1d2a; --bg2:#3a2610; --dot:#2a201a; --thumbA:#342a24; --thumbB:#2a221d; --soon:#2c221c; color-scheme:dark;
   }
   *{box-sizing:border-box}
   html,body{margin:0}
   body{min-height:100vh;color:var(--ink);font-family:var(--f-body);
     background:
-      radial-gradient(900px 500px at 8% -5%, #ffd9df 0%, transparent 60%),
-      radial-gradient(900px 600px at 100% 0%, #ffe2bd 0%, transparent 55%),
-      radial-gradient(#f0d3b3 1.2px, transparent 1.6px) 0 0/22px 22px,
+      radial-gradient(900px 500px at 8% -5%, var(--bg1) 0%, transparent 60%),
+      radial-gradient(900px 600px at 100% 0%, var(--bg2) 0%, transparent 55%),
+      radial-gradient(var(--dot) 1.2px, transparent 1.6px) 0 0/22px 22px,
       var(--cream);}
   a{color:inherit}
   .wrap{max-width:1100px;margin:0 auto;padding:0 18px}
   header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0}
-  .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+  .hnav{display:flex;gap:8px;align-items:center}
+  .pill.icon{width:36px;height:34px;padding:0;display:grid;place-items:center;font-size:16px;cursor:pointer;color:var(--ink)}
   .brand svg{width:38px;height:38px}
   .brand b{font:900 24px/1 var(--f-round)}
   .brand span{font:800 13px/1 var(--f-round);background:var(--ink);color:var(--cream);border-radius:999px;padding:5px 10px}
-  .pill{font:700 13px var(--f-body);border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;text-decoration:none}
+  .pill{color:var(--ink);font:700 13px var(--f-body);border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;text-decoration:none}
   .pill:hover{border-color:var(--orange)}
 
   .hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center;padding:26px 0 18px}
@@ -47,9 +54,9 @@
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px;padding-bottom:40px}
   .game{display:flex;flex-direction:column;background:var(--card);border:2px solid var(--line);border-radius:24px;overflow:hidden;
     text-decoration:none;box-shadow:0 5px 0 var(--line);transition:transform .15s,box-shadow .15s,border-color .15s}
-  a.game:hover{transform:translateY(-4px);border-color:var(--orange);box-shadow:0 9px 0 #f6c98f}
+  a.game:hover{transform:translateY(-4px);border-color:var(--orange);box-shadow:0 9px 0 rgba(247,147,26,.45)}
   .thumb{position:relative;height:190px;overflow:hidden;
-    background:repeating-conic-gradient(#fbe8cf 0 25%, #f6dcba 0 50%) 0 0/48px 48px;border-bottom:2px solid var(--line)}
+    background:repeating-conic-gradient(var(--thumbA) 0 25%, var(--thumbB) 0 50%) 0 0/48px 48px;border-bottom:2px solid var(--line)}
   .thumb .blk{position:absolute;width:44px;height:52px;border-radius:10px;box-shadow:inset 0 -10px 0 rgba(0,0,0,.18)}
   .thumb .gold{background:linear-gradient(#ffd36b,#f2a33a);display:grid;place-items:center;color:#fff6dc;font:900 20px var(--f-round)}
   .thumb .cash{background:linear-gradient(#bfe6c3,#8fcf98)}
@@ -65,12 +72,15 @@
   .play{margin-top:10px;align-self:flex-start;font:900 16px var(--f-round);color:#fff;background:linear-gradient(#ffa63d,#f7931a);
     border-radius:14px;padding:10px 22px;box-shadow:0 4px 0 var(--orange-d)}
   .soon{opacity:.75}
-  .soon .thumb{display:grid;place-items:center;background:#f3e2cf}
+  .soon .thumb{display:grid;place-items:center;background:var(--soon)}
   .soon .thumb img{position:static;width:110px;height:110px;filter:grayscale(.3)}
   .soon .lock{font:800 13px var(--f-round);color:var(--muted);background:var(--card);border:2px dashed var(--line);border-radius:999px;padding:4px 12px;position:absolute;top:14px;right:14px}
   footer{text-align:center;font:600 12px var(--f-body);color:var(--muted);padding:0 0 30px}
   @media (max-width:720px){.hero{grid-template-columns:1fr}.hero .pics{height:180px}}
 </style>
+<script>
+  (function(){try{var t=localStorage.getItem('hamstr-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}})();
+</script>
 </head>
 <body>
 <div class="wrap">
@@ -79,7 +89,10 @@
       <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="8.5" cy="8" r="4.2" fill="#C9560C"/><circle cx="23.5" cy="8" r="4.2" fill="#C9560C"/><ellipse cx="16" cy="18.5" rx="13.5" ry="11.5" fill="#F5B83D"/><ellipse cx="7.2" cy="21.5" rx="5" ry="4.2" fill="#FFDB96"/><ellipse cx="24.8" cy="21.5" rx="5" ry="4.2" fill="#FFDB96"/><circle cx="12" cy="15.8" r="1.8" fill="#14110F"/><circle cx="20" cy="15.8" r="1.8" fill="#14110F"/><ellipse cx="16" cy="19.6" rx="1.7" ry="1.2" fill="#7A3A10"/></svg>
       <b>hamstr</b><span>games</span>
     </a>
-    <a class="pill" href="/">Zu hamstr.online</a>
+    <nav class="hnav">
+      <button class="pill icon" id="theme" type="button" aria-label="Hell/Dunkel umschalten" title="Hell/Dunkel">🌙</button>
+      <a class="pill" href="/">Zu hamstr.online</a>
+    </nav>
   </header>
 
   <section class="hero">
@@ -126,5 +139,13 @@
   </div>
 </div>
 <footer>Ein Projekt von <a href="/">hamstr.online</a>. Keine echten Sats im Spiel.</footer>
+<script>
+  (function(){
+    var b=document.getElementById('theme'), root=document.documentElement;
+    function sync(){ b.textContent = root.dataset.theme === 'dark' ? '☀️' : '🌙'; }
+    b.addEventListener('click', function(){ var t = root.dataset.theme === 'dark' ? 'light' : 'dark'; root.dataset.theme = t; try{localStorage.setItem('hamstr-theme', t);}catch(e){} sync(); });
+    sync();
+  })();
+</script>
 </body>
 </html>

@@ -13,160 +13,217 @@
 <link rel="preload" as="image" href="assets/hamstr-idle.png">
 <style>
   :root{
-    --cream:#fff8ee; --peach:#fde4ce; --sand:#f6dfc1; --orange:#f7931a; --orange-d:#c9650a;
-    --ink:#2a1e14; --muted:#7a6656; --pink:#ffb7c2; --line:#ecd6bd; --card:#fffdf9;
+    --cream:#fff8ee; --peach:#fde4ce; --orange:#f7931a; --orange-d:#c9650a;
+    --ink:#2a1e14; --muted:#7a6656; --pink:#ffb7c2; --line:#ecd6bd; --card:#fffdf9; --seg:#f3e2cf;
+    --bg1:#ffd9df; --bg2:#ffe2bd; --dot:#f0d3b3; --scrim:rgba(255,248,238,.78);
+    --wood1:#c98a4f; --wood2:#a8693a; --wood3:#7d4a22;
     --f-round:"M PLUS Rounded 1c", ui-rounded, "Hiragino Maru Gothic ProN", system-ui, sans-serif;
     --f-body:Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --gw:900px; color-scheme:light;
+  }
+  :root[data-theme="dark"]{
+    --cream:#17110e; --peach:#2c211b; --ink:#f6ebdf; --muted:#b6a393; --line:#3a2d25; --card:#211915; --seg:#2c221c;
+    --bg1:#3a1d2a; --bg2:#3a2610; --dot:#2a201a; --scrim:rgba(14,10,8,.78);
+    --wood1:#6b4428; --wood2:#4e2f19; --wood3:#2e1a0c; color-scheme:dark;
   }
   *{box-sizing:border-box}
   html,body{margin:0}
   body{
-    min-height:100vh; color:var(--ink); font-family:var(--f-body);
+    min-height:100vh; color:var(--ink); font-family:var(--f-body); touch-action:manipulation;
     background:
-      radial-gradient(900px 500px at 8% -5%, #ffd9df 0%, transparent 60%),
-      radial-gradient(900px 600px at 100% 0%, #ffe2bd 0%, transparent 55%),
-      radial-gradient(#f0d3b3 1.2px, transparent 1.6px) 0 0/22px 22px,
+      radial-gradient(900px 500px at 8% -5%, var(--bg1) 0%, transparent 60%),
+      radial-gradient(900px 600px at 100% 0%, var(--bg2) 0%, transparent 55%),
+      radial-gradient(var(--dot) 1.2px, transparent 1.6px) 0 0/22px 22px,
       var(--cream);
     -webkit-user-select:none; user-select:none;
-    padding-bottom:env(safe-area-inset-bottom);
   }
-  a{color:var(--orange-d)}
-  /* floating coins + sparkles in background */
+  a{color:var(--orange)}
   .floaty{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
   .floaty i{position:absolute;display:block;border-radius:50%;
     background:radial-gradient(circle at 35% 30%,#ffd48a,#f7931a 55%,#c9650a);
-    box-shadow:0 4px 10px rgba(201,101,10,.25); opacity:.55; animation:float 14s ease-in-out infinite}
+    box-shadow:0 4px 10px rgba(201,101,10,.25); opacity:.5; animation:float 14s ease-in-out infinite}
   .floaty i::after{content:"₿";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:800 60%/1 var(--f-round)}
   .floaty b{position:absolute;color:var(--pink);font-size:22px;animation:twinkle 3.5s ease-in-out infinite}
   @keyframes float{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-26px) rotate(10deg)}}
   @keyframes twinkle{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:.9;transform:scale(1.1)}}
 
-  header{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;
-    max-width:1180px;margin:0 auto;padding:14px 18px 6px}
-  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
-  .brand svg{width:38px;height:38px}
-  .brand b{font:900 24px/1 var(--f-round);letter-spacing:-.01em}
-  .brand span{font:800 13px/1 var(--f-round);background:var(--ink);color:var(--cream);border-radius:999px;padding:5px 10px;margin-left:2px}
-  .hnav{display:flex;gap:8px;align-items:center}
+  /* ---------- the game screen always fits the viewport ---------- */
+  .stage{position:relative;z-index:1;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;
+    padding:0 12px calc(10px + env(safe-area-inset-bottom))}
+  header{width:100%;max-width:1180px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 6px 6px}
+  .brand{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink)}
+  .brand svg{width:34px;height:34px}
+  .brand b{font:900 22px/1 var(--f-round);letter-spacing:-.01em}
+  .brand span{font:800 12px/1 var(--f-round);background:var(--ink);color:var(--cream);border-radius:999px;padding:5px 9px}
+  .hnav{display:flex;gap:6px;align-items:center}
   .pill{font:700 13px var(--f-body);border:1.5px solid var(--line);background:var(--card);color:var(--ink);
-    border-radius:999px;padding:7px 14px;text-decoration:none;cursor:pointer}
+    border-radius:999px;padding:7px 12px;text-decoration:none;cursor:pointer;line-height:1.2;white-space:nowrap}
   .pill:hover{border-color:var(--orange)}
+  .hnav .ico{display:none}
+  @media (max-width:560px){.hnav .ico{display:inline}}
+  .pill.icon{width:36px;height:34px;padding:0;display:grid;place-items:center;font-size:16px}
 
-  main{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 14px 30px;display:flex;flex-direction:column;align-items:center}
-
-  /* HUD */
-  #hud{width:100%;max-width:var(--gw);display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:6px 0 10px}
-  .side{display:flex;gap:8px;flex-wrap:wrap}
+  #hud{width:max(var(--gw),min(720px,100%));max-width:100%;display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin:2px 0 8px}
+  .side{display:flex;gap:6px;min-width:0}
   .side.r{justify-content:flex-end}
-  .pc{display:flex;align-items:center;gap:8px;background:var(--card);border:2px solid var(--line);border-radius:16px;
-    padding:4px 12px 4px 4px;box-shadow:0 3px 0 var(--line);min-width:0;transition:opacity .3s,filter .3s}
-  .pc.dead{opacity:.45;filter:grayscale(1)}
-  .pc img{width:42px;height:42px;border-radius:12px;background:var(--peach);object-fit:cover;object-position:50% 20%}
-  .pc .nm{font:800 14px/1.1 var(--f-round)}
-  .pc .nm small{font:700 10px var(--f-body);color:#fff;border-radius:6px;padding:1px 5px;margin-left:4px;vertical-align:2px}
-  .pc .st{font:600 11.5px/1.3 var(--f-body);color:var(--muted);white-space:nowrap}
+  .pc{display:flex;align-items:center;gap:7px;background:var(--card);border:2px solid var(--line);border-radius:14px;
+    padding:3px 10px 3px 3px;box-shadow:0 3px 0 var(--line);min-width:0;transition:opacity .3s,filter .3s}
+  .pc.dead{opacity:.4;filter:grayscale(1)}
+  .pc img{width:36px;height:36px;border-radius:10px;background:var(--peach);object-fit:cover;object-position:50% 20%;flex:none}
+  .pc .nm{font:800 13px/1.1 var(--f-round);white-space:nowrap}
+  .pc .nm small{font:700 9.5px var(--f-body);color:#fff;border-radius:6px;padding:1px 5px;margin-left:4px;vertical-align:1px}
+  .pc .st{font:600 11px/1.3 var(--f-body);color:var(--muted);white-space:nowrap}
   .pc .st b{color:var(--ink)}
   .coins{display:flex;gap:2px;margin-top:2px}
-  .coins i{width:10px;height:10px;border-radius:50%;background:#ead7c2;display:block}
+  .coins i{width:9px;height:9px;border-radius:50%;background:var(--line);display:block}
   .coins i.on{background:radial-gradient(circle at 35% 30%,#ffd48a,#f7931a 60%,#c9650a)}
-  #timer{font:900 24px/1 var(--f-round);background:var(--ink);color:var(--cream);border-radius:16px;padding:10px 16px;
-    min-width:96px;text-align:center;box-shadow:0 4px 0 #000a}
-  #timer.warn{background:#d93a3a;animation:pulse .6s ease-in-out infinite alternate}
-  #timer.ice{background:#3a8fd9}
+  #timer{font:900 22px/1 var(--f-round);background:var(--ink);color:var(--cream);border-radius:14px;padding:9px 14px;
+    min-width:88px;text-align:center;box-shadow:0 4px 0 #0006}
+  #timer.warn{background:#d93a3a;color:#fff;animation:pulse .6s ease-in-out infinite alternate}
+  #timer.ice{background:#3a8fd9;color:#fff}
   @keyframes pulse{to{transform:scale(1.06)}}
 
-  /* game frame */
-  #frame{position:relative;width:100%;max-width:var(--gw);padding:10px;border-radius:28px;
-    background:linear-gradient(#c98a4f,#a8693a);box-shadow:0 0 0 3px #7d4a22 inset,0 18px 40px rgba(122,64,20,.28),0 4px 0 #7d4a22}
-  #frame::before{content:"";position:absolute;inset:4px;border-radius:24px;border:2px dashed rgba(255,230,200,.35);pointer-events:none}
-  canvas{display:block;width:100%;border-radius:18px;background:#f6dfc1;touch-action:none}
-  :root{--gw:min(100%, calc((100vh - 190px) * 960 / 848 + 20px), 980px)}
+  #frame{position:relative;width:var(--gw);max-width:100%;padding:8px;border-radius:24px;
+    background:linear-gradient(var(--wood1),var(--wood2));box-shadow:0 0 0 3px var(--wood3) inset,0 16px 36px rgba(60,30,10,.28),0 4px 0 var(--wood3)}
+  #frame::before{content:"";position:absolute;inset:3px;border-radius:21px;border:2px dashed rgba(255,230,200,.3);pointer-events:none}
+  canvas{display:block;width:100%;border-radius:16px;background:#f3e1c8;touch-action:none}
 
-  /* overlays */
-  .ov{position:absolute;inset:10px;border-radius:18px;display:flex;align-items:center;justify-content:center;
-    background:rgba(255,248,238,.9);backdrop-filter:blur(4px);padding:18px;z-index:5;overflow:auto}
+  /* ---------- overlays: fixed, centered, never scroll ---------- */
+  .ov{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:12px;
+    background:var(--scrim);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:fade .18s ease-out}
   .ov.hidden{display:none}
-  .menu{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:22px;align-items:center;max-width:820px;width:100%}
-  .hero{position:relative;display:flex;justify-content:center}
-  .hero img{width:min(100%,320px);filter:drop-shadow(0 14px 18px rgba(201,101,10,.3));animation:bob 2.4s ease-in-out infinite}
+  @keyframes fade{from{opacity:0}}
+  .card{background:var(--card);border:2px solid var(--line);border-radius:26px;box-shadow:0 6px 0 var(--line),0 24px 60px rgba(40,20,5,.25);
+    max-width:min(820px,100%);max-height:calc(100dvh - 24px);overflow:hidden;animation:pop .28s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes pop{from{transform:scale(.9);opacity:0}}
+  .menu{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:18px;align-items:center;padding:clamp(14px,3vh,30px)}
+  .hero{display:flex;justify-content:center}
+  .hero img{width:min(100%,280px,34vh);filter:drop-shadow(0 14px 18px rgba(201,101,10,.3));animation:bob 2.4s ease-in-out infinite}
   @keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
-  .title{font:900 clamp(40px,7vw,74px)/.9 var(--f-round);letter-spacing:-.02em;margin:0}
-  .title em{font-style:normal;color:var(--orange);display:block;text-shadow:0 4px 0 #ffd9a8}
-  .tag{font:700 15px/1.45 var(--f-body);color:var(--muted);margin:10px 0 14px;max-width:40ch}
-  .opt{display:flex;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap}
-  .opt label{font:800 13px var(--f-round);color:var(--muted);width:78px}
-  .seg{display:inline-flex;background:#f3e2cf;border-radius:12px;padding:3px;gap:3px}
-  .seg button{border:0;background:transparent;font:800 14px var(--f-round);color:var(--muted);border-radius:9px;padding:7px 13px;cursor:pointer}
+  .title{font:900 clamp(34px,min(7vw,9vh),68px)/.9 var(--f-round);letter-spacing:-.02em;margin:0}
+  .title em{font-style:normal;color:var(--orange);display:block;text-shadow:0 4px 0 rgba(247,147,26,.25)}
+  .tag{font:600 14px/1.45 var(--f-body);color:var(--muted);margin:8px 0 10px;max-width:42ch}
+  .opt{display:flex;align-items:center;gap:10px;margin:6px 0;flex-wrap:wrap}
+  .opt label{font:800 13px var(--f-round);color:var(--muted);width:72px}
+  .seg{display:inline-flex;background:var(--seg);border-radius:12px;padding:3px;gap:3px}
+  .seg button{border:0;background:transparent;font:800 14px var(--f-round);color:var(--muted);border-radius:9px;padding:7px 12px;cursor:pointer}
   .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 0 var(--line)}
   .seg button:disabled{opacity:.3;cursor:default}
-  .big{border:0;cursor:pointer;font:900 20px var(--f-round);color:#fff;background:linear-gradient(#ffa63d,#f7931a);
-    border-radius:16px;padding:14px 34px;box-shadow:0 5px 0 var(--orange-d),0 10px 20px rgba(247,147,26,.35);margin-top:12px}
+  .big{position:relative;border:0;cursor:pointer;font:900 20px var(--f-round);color:#fff;background:linear-gradient(#ffa63d,#f7931a);
+    border-radius:16px;padding:13px 30px;box-shadow:0 5px 0 var(--orange-d),0 10px 20px rgba(247,147,26,.3);overflow:hidden}
   .big:active{transform:translateY(3px);box-shadow:0 2px 0 var(--orange-d)}
-  .ghost{border:2px solid var(--line);background:var(--card);font:800 15px var(--f-round);color:var(--ink);border-radius:14px;padding:11px 20px;cursor:pointer;margin-top:12px}
-  .keys{font:600 12px/1.7 var(--f-body);color:var(--muted);margin-top:12px}
+  .big .bar{position:absolute;left:0;bottom:0;height:5px;background:rgba(255,255,255,.65);width:0}
+  .ghost{border:2px solid var(--line);background:var(--card);font:800 15px var(--f-round);color:var(--ink);border-radius:14px;padding:11px 18px;cursor:pointer}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .keys{font:600 12px/1.7 var(--f-body);color:var(--muted);margin-top:10px}
   kbd{font:700 11px var(--f-body);background:var(--card);border:1.5px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:0 6px;color:var(--ink)}
-  .lineup{display:flex;gap:4px;margin-top:10px}
+  .lineup{display:flex;gap:4px;margin-top:8px}
   .lineup figure{margin:0;text-align:center;font:800 11px var(--f-round);color:var(--muted)}
-  .lineup img{width:54px;height:54px;display:block}
-  .legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font:600 12px var(--f-body);color:var(--muted)}
-  .legend span{display:flex;align-items:center;gap:5px}
-  .legend canvas{width:26px;height:26px;background:none;border-radius:0}
-  .res{text-align:center;max-width:560px}
-  .res img{width:200px;height:200px;filter:drop-shadow(0 12px 14px rgba(0,0,0,.18));animation:hop .9s ease-in-out infinite}
-  @keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-18px) scale(1.03,.97)}}
-  .res h2{font:900 clamp(30px,5vw,46px)/1 var(--f-round);margin:6px 0 6px}
-  .res p{font:600 15px var(--f-body);color:var(--muted);margin:0 0 12px}
-  .score{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-  .score .pc{box-shadow:none}
-  @media (max-width:720px){
-    .menu{grid-template-columns:1fr;text-align:center;gap:6px}
-    .hero img{width:150px}
+  .lineup img{width:50px;height:50px;display:block}
+  .startrow{margin-top:12px}
+
+  .res{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;align-items:center;padding:clamp(16px,3vh,28px) clamp(16px,3vw,30px);width:min(640px,100%)}
+  .res .win{width:clamp(96px,22vh,170px);height:auto;grid-row:span 2;filter:drop-shadow(0 10px 12px rgba(0,0,0,.18));animation:hop .9s ease-in-out infinite}
+  @keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-12px) scale(1.03,.97)}}
+  .res h2{font:900 clamp(26px,min(5vw,6vh),42px)/1.05 var(--f-round);margin:0}
+  .res p{font:600 14.5px/1.4 var(--f-body);color:var(--muted);margin:0}
+  .res .full{grid-column:1/-1}
+  .score{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px}
+  .mini{display:flex;align-items:center;gap:6px;background:var(--seg);border-radius:999px;padding:3px 10px 3px 3px;font:800 12.5px var(--f-round)}
+  .mini.won{outline:2px solid var(--orange)}
+  .mini img{width:26px;height:26px;border-radius:50%;background:var(--peach);object-fit:cover;object-position:50% 20%}
+  .mini .coins{margin:0}
+  .res .row{margin-top:8px}
+
+  @media (max-width:760px){
+    .menu{grid-template-columns:1fr;text-align:center;gap:4px}
+    .hero img{width:min(120px,18vh)}
+    .tag{margin-inline:auto}
     .opt{justify-content:center}.opt label{width:auto}
-    .lineup,.legend{justify-content:center}
-    #hud{grid-template-columns:1fr;justify-items:center}
-    .side,.side.r{justify-content:center}
+    .lineup,.row{justify-content:center}
     .pc .st{display:none}
+    .res{grid-template-columns:1fr;text-align:center;justify-items:center}
+    .res .win{grid-row:auto}
+    .score{justify-content:center}
+  }
+  @media (max-width:560px){
+    .brand b{font-size:19px}.brand svg{width:30px;height:30px}.brand span{display:none}
+    .hnav{gap:4px}
+    .hnav .txt{display:none}
+    .pill.icon,.hnav a.pill{width:34px;height:32px;padding:0;display:grid;place-items:center;font-size:15px}
+    .pc{padding:2px;border-radius:12px;gap:4px}
+    .pc .nm{display:none}
+    .pc>div{padding-right:4px}
+    .pc img{width:30px;height:30px}
+    #timer{font-size:18px;min-width:70px;padding:8px 10px}
+    .tag{display:none}
+  }
+  @media (max-height:560px){
+    .pc .nm,.pc .st{display:none}
+    .pc{padding:2px;gap:4px}.pc>div{padding-right:4px}
+    header{padding:6px 6px 4px}
+    .tag,.lineup,.keys{display:none}
+    .hero img{width:min(150px,30vh)}
+    .title{font-size:clamp(28px,8vh,44px)}
+    .opt{margin:3px 0}
+    .big{padding:10px 24px;font-size:17px}
+    .res .win{width:clamp(70px,24vh,120px)}
   }
 
-  /* touch */
-  #touch{display:none;width:100%;max-width:560px;justify-content:space-between;align-items:center;margin-top:14px;padding:0 6px}
+  /* ---------- touch controls ---------- */
+  #touch{display:none;width:100%;max-width:520px;justify-content:space-between;align-items:center;margin-top:10px;padding:0 4px}
   #touch.show{display:flex}
-  .pad{display:grid;grid-template-columns:repeat(3,62px);grid-template-rows:repeat(3,62px);gap:5px}
-  .pad button{border:0;border-radius:16px;background:var(--card);box-shadow:0 4px 0 var(--line);font-size:22px;color:var(--ink);touch-action:none}
-  #tbomb{width:104px;height:104px;border-radius:50%;border:0;touch-action:none;color:#fff;font:900 40px var(--f-round);
+  .pad{display:grid;grid-template-columns:repeat(3,var(--tb));grid-template-rows:repeat(3,var(--tb));gap:5px;--tb:56px}
+  .pad button{border:0;border-radius:14px;background:var(--card);box-shadow:0 4px 0 var(--line);font-size:20px;color:var(--ink);touch-action:none}
+  .pad button.on{transform:translateY(2px);box-shadow:0 2px 0 var(--line);background:var(--seg)}
+  #tbomb{width:96px;height:96px;border-radius:50%;border:0;touch-action:none;color:#fff;font:900 38px var(--f-round);
     background:radial-gradient(circle at 35% 30%,#ffd48a,#f7931a 55%,#c9650a);box-shadow:0 6px 0 var(--orange-d)}
+  #tbomb.on{transform:translateY(3px);box-shadow:0 3px 0 var(--orange-d)}
+  @media (orientation:landscape){
+    #touch.show{position:fixed;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom));max-width:none;margin:0;
+      padding:0 calc(14px + env(safe-area-inset-left)) 0 calc(14px + env(safe-area-inset-right));pointer-events:none;z-index:20}
+    #touch.show>*{pointer-events:auto;opacity:.92}
+    .pad{--tb:min(52px,15vh)}
+    #tbomb{width:min(92px,26vh);height:min(92px,26vh)}
+  }
 
-  .how{width:100%;max-width:var(--gw);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}
+  .how{position:relative;z-index:1;width:min(var(--gw),100% - 24px);margin:22px auto 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
   .how div{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px}
   .how h3{font:800 16px var(--f-round);margin:0 0 4px}
   .how p{margin:0;font:500 13.5px/1.5 var(--f-body);color:var(--muted)}
   @media (max-width:720px){.how{grid-template-columns:1fr}}
-  footer{position:relative;z-index:1;text-align:center;font:600 12px var(--f-body);color:var(--muted);padding:6px 0 26px}
+  footer{position:relative;z-index:1;text-align:center;font:600 12px var(--f-body);color:var(--muted);padding:14px 0 26px}
 </style>
+<script>
+  // theme before first paint (shared with /games)
+  (function(){try{var t=localStorage.getItem('hamstr-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}})();
+</script>
 </head>
 <body>
 <div class="floaty" aria-hidden="true">
-  <i style="left:4%;top:18%;width:34px;height:34px"></i>
-  <i style="left:91%;top:12%;width:26px;height:26px;animation-delay:-4s"></i>
-  <i style="left:94%;top:62%;width:40px;height:40px;animation-delay:-7s"></i>
+  <i style="left:3%;top:18%;width:34px;height:34px"></i>
+  <i style="left:93%;top:12%;width:26px;height:26px;animation-delay:-4s"></i>
+  <i style="left:95%;top:62%;width:40px;height:40px;animation-delay:-7s"></i>
   <i style="left:2%;top:72%;width:22px;height:22px;animation-delay:-2s"></i>
-  <b style="left:9%;top:40%">✦</b><b style="left:88%;top:36%;animation-delay:-1.2s">✦</b>
-  <b style="left:12%;top:88%;color:#f7931a;animation-delay:-2s">✦</b><b style="left:84%;top:86%;animation-delay:-.6s">✦</b>
+  <b style="left:6%;top:40%">✦</b><b style="left:91%;top:36%;animation-delay:-1.2s">✦</b>
+  <b style="left:8%;top:88%;color:#f7931a;animation-delay:-2s">✦</b><b style="left:88%;top:86%;animation-delay:-.6s">✦</b>
 </div>
 
-<header>
-  <a class="brand" href="/games" aria-label="Hamstr Games Übersicht">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="8.5" cy="8" r="4.2" fill="#C9560C"/><circle cx="23.5" cy="8" r="4.2" fill="#C9560C"/><ellipse cx="16" cy="18.5" rx="13.5" ry="11.5" fill="#F5B83D"/><ellipse cx="7.2" cy="21.5" rx="5" ry="4.2" fill="#FFDB96"/><ellipse cx="24.8" cy="21.5" rx="5" ry="4.2" fill="#FFDB96"/><circle cx="12" cy="15.8" r="1.8" fill="#14110F"/><circle cx="20" cy="15.8" r="1.8" fill="#14110F"/><ellipse cx="16" cy="19.6" rx="1.7" ry="1.2" fill="#7A3A10"/></svg>
-    <b>hamstr</b><span>games</span>
-  </a>
-  <nav class="hnav">
-    <button class="pill" id="mute" type="button">🔊 Ton</button>
-    <a class="pill" href="/games">Alle Spiele</a>
-    <a class="pill" href="/">hamstr.online</a>
-  </nav>
-</header>
+<div class="stage" id="stage">
+  <header id="top">
+    <a class="brand" href="/games" aria-label="Hamstr Games Übersicht">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="8.5" cy="8" r="4.2" fill="#C9560C"/><circle cx="23.5" cy="8" r="4.2" fill="#C9560C"/><ellipse cx="16" cy="18.5" rx="13.5" ry="11.5" fill="#F5B83D"/><ellipse cx="7.2" cy="21.5" rx="5" ry="4.2" fill="#FFDB96"/><ellipse cx="24.8" cy="21.5" rx="5" ry="4.2" fill="#FFDB96"/><circle cx="12" cy="15.8" r="1.8" fill="#14110F"/><circle cx="20" cy="15.8" r="1.8" fill="#14110F"/><ellipse cx="16" cy="19.6" rx="1.7" ry="1.2" fill="#7A3A10"/></svg>
+      <b>hamstr</b><span>games</span>
+    </a>
+    <nav class="hnav">
+      <button class="pill icon" id="pauseBtn" type="button" aria-label="Pause" title="Pause (P)">⏸</button>
+      <button class="pill icon" id="mute" type="button" aria-label="Ton an/aus" title="Ton (M)">🔊</button>
+      <button class="pill icon" id="theme" type="button" aria-label="Hell/Dunkel umschalten" title="Hell/Dunkel">🌙</button>
+      <button class="pill icon" id="fs" type="button" aria-label="Vollbild" title="Vollbild (F)">⛶</button>
+      <a class="pill" href="/games"><span class="txt">Alle Spiele</span><span aria-hidden="true" class="ico">🎮</span></a>
+    </nav>
+  </header>
 
-<main>
   <div id="hud">
     <div class="side" id="hudL"></div>
     <div id="timer">2:00</div>
@@ -175,44 +232,6 @@
 
   <div id="frame">
     <canvas id="c" aria-label="Spielfeld"></canvas>
-
-    <div class="ov" id="menu">
-      <div class="menu">
-        <div class="hero"><img src="assets/hamstr-wink.png" alt="Hamstr-Maskottchen zwinkert"></div>
-        <div>
-          <h1 class="title">HODL <em>BOOM!</em></h1>
-          <p class="tag">Leg Bitcoin-Bomben, spreng die Fiat-Stapel und schnapp dir Upgrades. Der letzte Hamster im Bau gewinnt die Runde, wer zuerst 3 Runden holt, ist Champion.</p>
-          <div class="opt"><label>Spieler</label><div class="seg" id="selH"></div></div>
-          <div class="opt"><label>Bots</label><div class="seg" id="selB"></div></div>
-          <div class="opt"><label>Bot-Level</label><div class="seg" id="selD"></div></div>
-          <button class="big" id="start" type="button">Los geht's!</button>
-          <div class="keys" id="keyhelp"></div>
-          <div class="lineup" id="lineup"></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="ov hidden" id="result">
-      <div class="res">
-        <img id="resImg" alt="">
-        <h2 id="resTitle"></h2>
-        <p id="resSub"></p>
-        <div class="score" id="resScore"></div>
-        <button class="big" id="next" type="button">Nächste Runde</button>
-        <button class="ghost" id="toMenu" type="button">Menü</button>
-        <div class="keys"><kbd>Enter</kbd> weiter · <kbd>Esc</kbd> Menü</div>
-      </div>
-    </div>
-
-    <div class="ov hidden" id="pause">
-      <div class="res">
-        <img src="assets/yuki-happy.png" alt="" style="animation:none;width:150px;height:150px">
-        <h2>Pause</h2>
-        <p>Kurz Körner futtern.</p>
-        <button class="big" id="resume" type="button">Weiter</button>
-        <button class="ghost" id="toMenu2" type="button">Menü</button>
-      </div>
-    </div>
   </div>
 
   <div id="touch">
@@ -223,14 +242,58 @@
     </div>
     <button id="tbomb" data-k="TBomb" aria-label="Bombe legen">₿</button>
   </div>
+</div>
 
-  <section class="how">
-    <div><h3>Fiat sprengen</h3><p>Die grünen Geldstapel und Körnersäcke gehen kaputt. Darunter liegen oft Upgrades.</p></div>
-    <div><h3>Upgrades</h3><p><b>₿</b> mehr Bomben · <b>⚡</b> grössere Explosion · <b>Körner</b> schneller · <b>❄</b> Cold Wallet schützt einmal.</p></div>
-    <div><h3>Winter is coming</h3><p>Nach 2 Minuten fallen Eisblöcke von aussen nach innen. Dann wird's eng im Bau.</p></div>
-  </section>
-</main>
+<section class="how">
+  <div><h3>Fiat sprengen</h3><p>Die grünen Geldstapel und Körnersäcke gehen kaputt. Darunter liegen oft Upgrades.</p></div>
+  <div><h3>Upgrades</h3><p><b>₿</b> mehr Bomben · <b>⚡</b> grössere Explosion · <b>Körner</b> schneller · <b>❄</b> Cold Wallet schützt einmal.</p></div>
+  <div><h3>Winter is coming</h3><p>Nach 2 Minuten fallen Eisblöcke von aussen nach innen. Rot leuchtende Felder trifft gleich eine Bombe.</p></div>
+</section>
 <footer>HODL BOOM ist ein Spiel von <a href="/">hamstr.online</a>. Keine echten Sats im Spiel.</footer>
+
+<div class="ov" id="menu">
+  <div class="card menu">
+    <div class="hero"><img src="assets/hamstr-wink.png" alt="Hamstr-Maskottchen zwinkert"></div>
+    <div>
+      <h1 class="title">HODL <em>BOOM!</em></h1>
+      <p class="tag">Leg Bitcoin-Bomben, spreng die Fiat-Stapel und schnapp dir Upgrades. Der letzte Hamster im Bau gewinnt die Runde, wer zuerst 3 holt, ist Champion.</p>
+      <div class="opt"><label>Spieler</label><div class="seg" id="selH"></div></div>
+      <div class="opt"><label>Bots</label><div class="seg" id="selB"></div></div>
+      <div class="opt"><label>Bot-Level</label><div class="seg" id="selD"></div></div>
+      <div class="row startrow"><button class="big" id="start" type="button">Los geht's!</button></div>
+      <div class="keys" id="keyhelp"></div>
+      <div class="lineup" id="lineup"></div>
+    </div>
+  </div>
+</div>
+
+<div class="ov hidden" id="result">
+  <div class="card res">
+    <img class="win" id="resImg" alt="">
+    <h2 id="resTitle"></h2>
+    <p id="resSub"></p>
+    <div class="full">
+      <div class="score" id="resScore"></div>
+      <div class="row">
+        <button class="big" id="next" type="button"><span id="nextLbl">Nächste Runde</span><span class="bar" id="nextBar"></span></button>
+        <button class="ghost" id="toMenu" type="button">Menü</button>
+      </div>
+      <div class="keys"><kbd>Enter</kbd> / <kbd>Leertaste</kbd> weiter · <kbd>Esc</kbd> Menü</div>
+    </div>
+  </div>
+</div>
+
+<div class="ov hidden" id="pause">
+  <div class="card res">
+    <img class="win" src="assets/yuki-happy.png" alt="" style="animation:none">
+    <h2>Pause</h2>
+    <p>Kurz Körner futtern.</p>
+    <div class="full row">
+      <button class="big" id="resume" type="button">Weiter</button>
+      <button class="ghost" id="toMenu2" type="button">Menü</button>
+    </div>
+  </div>
+</div>
 
 <script>
 (() => {
@@ -245,7 +308,15 @@ const COLS = 15, ROWS = 13, T = 64, OY = 16;
 cv.width = COLS * T; cv.height = ROWS * T + OY;
 
 const EMPTY = 0, WALL = 1, CRATE = 2;
-const OUTLINE = '#3b2414';
+const PAL = {
+  light: { outline:'#3b2414', floorA:'#fff6ea', floorB:'#f3e1c8', edge:'#e9c79c', speck:'rgba(201,140,80,.18)', speck2:'rgba(255,255,255,.45)',
+           wallShadow:'rgba(59,36,20,.18)', border:['#a86d3e','#8a542b','#4a2a12'], pillar:['#6e4a3a','#53352a','#2c1a12'], dim:'rgba(255,248,238,.35)' },
+  dark:  { outline:'#0d0806', floorA:'#342a24', floorB:'#2a221d', edge:'#1a1411', speck:'rgba(255,190,130,.07)', speck2:'rgba(255,255,255,.05)',
+           wallShadow:'rgba(0,0,0,.4)', border:['#8a5a36','#6b4327','#2a170b'], pillar:['#626a8a','#4a5170','#23273a'], dim:'rgba(10,6,4,.45)' },
+};
+let THEME = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+let C = PAL[THEME];
+let OUTLINE = C.outline;
 const FUSE = 2.5, FLAME_T = 0.6, DROP_CHANCE = 0.42, ROUND_TIME = 120, WIN_TARGET = 3;
 const DIRS = { up:[0,-1], down:[0,1], left:[-1,0], right:[1,0] };
 const DLIST = [[0,-1],[0,1],[-1,0],[1,0]];
@@ -269,6 +340,11 @@ const CTRL_P1 = { up:['KeyW','TUp'], down:['KeyS','TDown'], left:['KeyA','TLeft'
 const CTRL_P2 = { up:['ArrowUp'], down:['ArrowDown'], left:['ArrowLeft'], right:['ArrowRight'], bomb:['Enter','NumpadEnter','ShiftRight'] };
 
 let selH = 1, selB = 3, selD = 'normal';
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+};
+{ const st = store.get('hodlboom-settings', {}); if (st.selH) selH = st.selH; if (st.selB !== undefined) selB = st.selB; if (st.selD) selD = st.selD; }
 let grid, crateKind, pupGrid, flameGrid, iceGrid, bombs, players, particles, explosions, drops;
 let state = 'menu';   // menu | intro | play | over
 let paused = false, time = 0, roundT = 0, introT = 0, shake = 0, hitstop = 0;
@@ -343,22 +419,25 @@ addEventListener('keydown', e => {
   audio();
   const k = e.code;
   if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(k) && state !== 'menu') e.preventDefault();
-  if (visible('result') && (k === 'Enter' || k === 'Space' || k === 'NumpadEnter')) { e.preventDefault(); UI('next').click(); return; }
-  if (visible('menu') && k === 'Enter') { e.preventDefault(); startMatch(); return; }
-  if (k === 'Escape') { if (state !== 'menu') showMenu(); return; }
-  if (k === 'KeyP' && (state === 'play' || state === 'intro')) { togglePause(); return; }
+  if (visible('result') && (k === 'Enter' || k === 'Space' || k === 'NumpadEnter')) { e.preventDefault(); nextRound(); return; }
+  if (visible('pause') && (k === 'Enter' || k === 'Space')) { e.preventDefault(); togglePause(); return; }
+  if (visible('menu') && (k === 'Enter' || k === 'NumpadEnter')) { e.preventDefault(); startMatch(); return; }
+  if (k === 'KeyF') { toggleFullscreen(); return; }
+  if (k === 'Escape') { if (state !== 'menu') { if (state === 'play' || state === 'intro') { if (!paused) togglePause(); } else showMenu(); } return; }
+  if (k === 'KeyP' || (k === 'Escape' && paused)) { if (state === 'play' || state === 'intro') togglePause(); return; }
   if (k === 'KeyM') { toggleMute(); return; }
   if (!keys[k]) { keyTime[k] = ++keyClock; pressed[k] = true; }
   keys[k] = true;
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; if (state === 'play' && !paused) togglePause(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play' && !paused) togglePause(); });
 
 if (matchMedia('(pointer: coarse)').matches) UI('touch').classList.add('show');
 document.querySelectorAll('#touch [data-k]').forEach(b => {
   const k = b.dataset.k;
-  const down = e => { e.preventDefault(); audio(); if (!keys[k]) { keyTime[k] = ++keyClock; pressed[k] = true; } keys[k] = true; };
-  const up = e => { e.preventDefault(); keys[k] = false; };
+  const down = e => { e.preventDefault(); audio(); if (!keys[k]) { keyTime[k] = ++keyClock; pressed[k] = true; } keys[k] = true; b.classList.add('on'); };
+  const up = e => { e.preventDefault(); keys[k] = false; b.classList.remove('on'); };
   b.addEventListener('pointerdown', down); b.addEventListener('pointerup', up);
   b.addEventListener('pointerleave', up); b.addEventListener('pointercancel', up);
 });
@@ -451,14 +530,14 @@ function block3d(g, top1, top2, front, edge) {
 let SPR = {};
 function buildSprites() {
   SPR.border = makeSprite(g => {
-    block3d(g, '#a86d3e', '#8a542b', '#4a2a12', 'rgba(255,220,180,.25)');
+    block3d(g, C.border[0], C.border[1], C.border[2], 'rgba(255,220,180,.25)');
     g.strokeStyle = 'rgba(59,36,20,.45)'; g.lineWidth = 2;
     for (const y of [22, 36, 50]) { g.beginPath(); g.moveTo(12, y); g.bezierCurveTo(26, y - 3, 38, y + 3, 52, y); g.stroke(); }
     g.fillStyle = 'rgba(59,36,20,.5)'; g.beginPath(); g.ellipse(T*0.68, 40, 5, 3.5, 0, 0, Math.PI*2); g.fill();
   });
   SPR.pillar = makeSprite(g => {
     // dark chocolate vault block with a gold coin emblem: reads clearly against the light floor
-    block3d(g, '#6e4a3a', '#53352a', '#2c1a12', 'rgba(255,210,150,.3)');
+    block3d(g, C.pillar[0], C.pillar[1], C.pillar[2], 'rgba(255,230,200,.3)');
     g.fillStyle = OUTLINE; g.beginPath(); g.arc(T/2, T/2, 15, 0, Math.PI*2); g.fill();
     const cg = g.createRadialGradient(T/2 - 4, T/2 - 5, 2, T/2, T/2, 13);
     cg.addColorStop(0, '#ffe08a'); cg.addColorStop(1, '#e8a32a');
@@ -534,23 +613,23 @@ function renderFloor() {
   floorCanvas.width = cv.width; floorCanvas.height = cv.height;
   const g = floorCanvas.getContext('2d');
   g.translate(0, OY);
-  g.fillStyle = '#e9c79c'; g.fillRect(0, -OY, cv.width, cv.height);
+  g.fillStyle = C.edge; g.fillRect(0, -OY, cv.width, cv.height);
   for (let y = 1; y < ROWS-1; y++) for (let x = 1; x < COLS-1; x++) {
     const px = x*T, py = y*T;
-    g.fillStyle = (x + y) % 2 ? '#fff6ea' : '#f3e1c8';
+    g.fillStyle = (x + y) % 2 ? C.floorA : C.floorB;
     g.fillRect(px, py, T, T);
     // soft bedding speckles (deterministic per tile)
     let s = (x * 73856093) ^ (y * 19349663);
     const r = () => ((s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
     for (let i = 0; i < 5; i++) {
-      g.fillStyle = r() < .5 ? 'rgba(201,140,80,.18)' : 'rgba(255,255,255,.45)';
+      g.fillStyle = r() < .5 ? C.speck : C.speck2;
       g.save(); g.translate(px + r()*T, py + r()*T); g.rotate(r()*3);
       rr(g, -5, -1.5, 10, 3, 1.5); g.fill(); g.restore();
     }
     if (r() < 0.07) { sparkle(g, px + 14 + r()*36, py + 14 + r()*36, 4, 'rgba(255,183,194,.7)'); }
   }
   // inner shadow along walls
-  g.fillStyle = 'rgba(59,36,20,.18)';
+  g.fillStyle = C.wallShadow;
   for (let y = 1; y < ROWS-1; y++) for (let x = 1; x < COLS-1; x++) {
     if (grid[y-1][x] === WALL) g.fillRect(x*T, y*T, T, 12);
     if (grid[y][x-1] === WALL) g.fillRect(x*T, y*T, 5, T);
@@ -832,6 +911,7 @@ function kill(p, crushed) {
   }
   hitstop = 0.12; shake = Math.min(16, shake + 8);
   sfx('die'); renderHud(true);
+  if (!p.bot && navigator.vibrate) navigator.vibrate(160);
 }
 
 function update(dt) {
@@ -1167,7 +1247,7 @@ function drawCountdown() {
   const f = v > 0 ? v - Math.floor(v) : (introT / 0.6);
   const s = 0.7 + (1 - Math.pow(1 - Math.min(1, (1 - f) * 3), 3)) * 0.5;
   ctx.save();
-  ctx.fillStyle = 'rgba(255,248,238,.35)'; ctx.fillRect(0, -OY, cv.width, cv.height);
+  ctx.fillStyle = C.dim; ctx.fillRect(0, -OY, cv.width, cv.height);
   ctx.translate(cv.width/2, (ROWS*T)/2);
   ctx.scale(s, s);
   ctx.font = `900 ${v > 0 ? 150 : 120}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -1215,24 +1295,30 @@ function renderMenu() {
   seg('selH', [[1,'1 Spieler'],[2,'2 Spieler']], selH, v => { selH = +v; renderMenu(); });
   seg('selB', [[0,'0'],[1,'1'],[2,'2'],[3,'3']], selB, v => { selB = +v; renderMenu(); }, v => selH + +v < 2 || selH + +v > 4);
   seg('selD', Object.entries(DIFF).map(([k, d]) => [k, d.label]), selD, v => { selD = v; renderMenu(); });
-  UI('keyhelp').innerHTML = selH === 1
+  UI('keyhelp').innerHTML = UI('touch').classList.contains('show') ? 'Laufen mit dem Steuerkreuz, Bombe mit dem <b style="color:#f7931a">₿</b>-Knopf.' : selH === 1
     ? 'Laufen <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> oder Pfeiltasten · Bombe <kbd>Leertaste</kbd> · Pause <kbd>P</kbd>'
     : '<b style="color:#f7931a">Hamstr</b> <kbd>WASD</kbd> + <kbd>Leertaste</kbd> · <b style="color:#8b6cf0">Sora</b> Pfeiltasten + <kbd>Enter</kbd>';
+  store.set('hodlboom-settings', { selH, selB, selD });
   const n = selH + selB;
   UI('lineup').innerHTML = ROSTER.slice(0, n).map((r, i) =>
     `<figure><img src="assets/${r.char}-idle.png" alt="${r.name}">${r.name}<br><span style="color:${r.color}">${i < selH ? (selH === 1 ? 'Du' : (i+1)+'P') : 'CPU'}</span></figure>`).join('');
 }
 
+function miniHTML(p, winner) {
+  const coins = Array.from({ length: WIN_TARGET }, (_, i) => `<i class="${i < wins[p.id] ? 'on' : ''}"></i>`).join('');
+  return `<span class="mini ${winner === p ? 'won' : ''}"><img src="assets/${p.char}-idle.png" alt="">${p.name}<span class="coins">${coins}</span></span>`;
+}
+let autoT = 0; const AUTO_NEXT = 6;
 function startMatch() { audio(); wins = [0,0,0,0]; nextRound(); }
 function nextRound() {
   if (players && players.some(p => wins[p.id] >= WIN_TARGET)) wins = [0,0,0,0];
   newRound();
   ['menu','result','pause'].forEach(id => UI(id).classList.add('hidden'));
-  paused = false;
+  paused = false; autoT = 0;
   document.activeElement && document.activeElement.blur && document.activeElement.blur();
 }
 function showMenu() {
-  state = 'menu'; paused = false;
+  state = 'menu'; paused = false; autoT = 0;
   UI('menu').classList.remove('hidden');
   UI('result').classList.add('hidden'); UI('pause').classList.add('hidden');
   renderMenu();
@@ -1251,19 +1337,45 @@ function showResult(winner, aliveCount) {
   } else {
     UI('resTitle').textContent = 'Rekt!'; UI('resSub').textContent = 'Du bist raus. Die CPU-Hamster machen die Runde unter sich aus.';
   }
-  UI('next').textContent = champ ? 'Neues Match' : 'Nächste Runde';
-  UI('resScore').innerHTML = players.map(p => cardHTML(p, false)).join('');
+  UI('nextLbl').textContent = champ ? 'Neues Match' : 'Nächste Runde';
+  autoT = champ ? 0 : AUTO_NEXT; UI('nextBar').style.width = '0';
+  UI('resScore').innerHTML = players.map(p => miniHTML(p, winner)).join('');
   UI('result').classList.remove('hidden');
   if (you) sfx('win');
   renderHud(true);
 }
 function togglePause() {
+  if (!paused && state !== 'play' && state !== 'intro') return;
   paused = !paused;
   UI('pause').classList.toggle('hidden', !paused);
+  if (!paused) for (const k in keys) keys[k] = false;
 }
 function toggleMute() {
   muted = !muted;
-  UI('mute').textContent = muted ? '🔇 Ton aus' : '🔊 Ton';
+  UI('mute').textContent = muted ? '🔇' : '🔊';
+  store.set('hodlboom-muted', muted);
+}
+function applyTheme(t) {
+  THEME = t; C = PAL[t]; OUTLINE = C.outline;
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem('hamstr-theme', t); } catch (e) {}
+  for (const k in OUTCACHE) delete OUTCACHE[k];
+  buildSprites(); if (grid) renderFloor();
+  UI('theme').textContent = t === 'dark' ? '☀️' : '🌙';
+}
+function toggleFullscreen() {
+  const d = document;
+  if (!d.fullscreenElement) (d.documentElement.requestFullscreen || d.documentElement.webkitRequestFullscreen || (() => {})).call(d.documentElement);
+  else (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+}
+// size the board so header + HUD + board (+ touch pad in portrait) always fit the screen: no scrolling while playing
+function fit() {
+  const touch = UI('touch'), portraitPad = touch.classList.contains('show') && innerHeight > innerWidth;
+  const reserve = portraitPad ? touch.offsetHeight + 12 : 0;
+  const availH = innerHeight - UI('top').offsetHeight - UI('hud').offsetHeight - 10 - 20 - reserve;
+  const availW = Math.min(document.documentElement.clientWidth - 24, 980);
+  const w = Math.max(260, Math.min(availW, availH * (cv.width / cv.height) + 16));
+  document.documentElement.style.setProperty('--gw', Math.floor(w) + 'px');
 }
 
 UI('start').addEventListener('click', startMatch);
@@ -1272,6 +1384,13 @@ UI('toMenu').addEventListener('click', showMenu);
 UI('toMenu2').addEventListener('click', showMenu);
 UI('resume').addEventListener('click', togglePause);
 UI('mute').addEventListener('click', e => { audio(); toggleMute(); e.currentTarget.blur(); });
+UI('theme').addEventListener('click', e => { applyTheme(THEME === 'dark' ? 'light' : 'dark'); e.currentTarget.blur(); });
+UI('pauseBtn').addEventListener('click', e => { togglePause(); e.currentTarget.blur(); });
+UI('fs').addEventListener('click', e => { toggleFullscreen(); e.currentTarget.blur(); });
+if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) UI('fs').style.display = 'none';
+addEventListener('resize', fit);
+addEventListener('orientationchange', () => setTimeout(fit, 200));
+document.addEventListener('fullscreenchange', () => setTimeout(fit, 50));
 
 // ======================================================================
 // Loop
@@ -1287,14 +1406,23 @@ function loop(ts) {
   }
   draw();
   if (state !== 'menu') { renderHud(false); renderTimer(); }
+  if (autoT > 0 && visible('result')) {
+    autoT -= Math.min(0.05, dt);
+    UI('nextBar').style.width = `${(1 - autoT / AUTO_NEXT) * 100}%`;
+    UI('nextLbl').textContent = `Nächste Runde (${Math.max(1, Math.ceil(autoT))})`;
+    if (autoT <= 0) nextRound();
+  }
   for (const k in pressed) delete pressed[k];
   requestAnimationFrame(loop);
 }
 
+muted = store.get('hodlboom-muted', false); UI('mute').textContent = muted ? '🔇' : '🔊';
+UI('theme').textContent = THEME === 'dark' ? '☀️' : '🌙';
 buildSprites();
 renderMenu();
 newRound(); state = 'menu';
-(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { buildSprites(); });
+fit();
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { buildSprites(); fit(); });
 requestAnimationFrame(loop);
 })();
 </script>
