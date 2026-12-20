@@ -62,6 +62,19 @@
   .hnav .ico{display:none}
   @media (max-width:560px){.hnav .ico{display:inline}}
   .pill.icon{width:36px;height:34px;padding:0;display:grid;place-items:center;font-size:16px}
+  .wallet{display:flex;align-items:center;gap:6px;font:900 14px var(--f-round);padding:6px 12px 6px 6px}
+  .wallet i,.payout i{border-radius:50%;display:grid;place-items:center;font-weight:900;font-family:var(--f-round);color:#fff;font-style:normal;
+    background:radial-gradient(circle at 35% 30%,#ffd48a,#f7931a 60%,#c9650a)}
+  .wallet i{width:22px;height:22px;font-size:12px}
+  .wallet.bump{animation:bump .5s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes bump{40%{transform:scale(1.18)}}
+  .payout{display:inline-flex;align-items:center;gap:8px;font:900 20px var(--f-round);background:var(--seg);border-radius:999px;padding:6px 16px 6px 6px;margin:4px 0 8px}
+  .payout i{width:30px;height:30px;font-size:15px}
+  .payout.neg{color:var(--muted)}
+  .hint{font:600 12px/1.5 var(--f-body);color:var(--muted);margin-top:2px;max-width:46ch}
+  #toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--cream);font:800 14px var(--f-round);
+    padding:10px 16px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:opacity .3s,transform .3s;pointer-events:none}
+  #toast.hidden{opacity:0;transform:translate(-50%,-10px)}
 
   #hud{width:max(var(--gw),min(720px,100%));max-width:100%;display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin:2px 0 8px}
   .side{display:flex;gap:6px;min-width:0}
@@ -168,6 +181,9 @@
     .hnav{gap:4px}
     .hnav .txt{display:none}
     .pill.icon,.hnav a.pill{width:34px;height:32px;padding:0;display:grid;place-items:center;font-size:15px}
+    .wallet{font-size:13px;padding:5px 9px 5px 5px}
+    #fs{display:none!important}
+    .hint{display:none}
     .pc{padding:2px;border-radius:12px;gap:4px}
     .pc .nm{display:none}
     .pc>div{padding-right:4px}
@@ -183,6 +199,7 @@
     .hero img{width:min(150px,30vh)}
     .title{font-size:clamp(28px,8vh,44px)}
     .opt{margin:3px 0}
+    .hint{display:none}
     .big{padding:10px 24px;font-size:17px}
     .res .win{width:clamp(70px,24vh,120px)}
   }
@@ -250,6 +267,7 @@
       <b>hamstr</b><span>games</span>
     </a>
     <nav class="hnav">
+      <span class="pill wallet" id="wallet" title="Deine Sats (Spielgeld, gilt für alle Hamstr Games)"><i>₿</i><span id="bal">0</span></span>
       <button class="pill icon" id="pauseBtn" type="button" aria-label="Pause" title="Pause (P)">⏸</button>
       <button class="pill icon" id="mute" type="button" aria-label="Ton an/aus" title="Ton (M)">🔊</button>
       <button class="pill icon" id="theme" type="button" aria-label="Hell/Dunkel umschalten" title="Hell/Dunkel">🌙</button>
@@ -282,7 +300,7 @@
   <div><h3>Upgrades</h3><p><b>₿</b> mehr Bomben · <b>⚡</b> grössere Explosion · <b>Körner</b> schneller · <b>❄</b> Cold Wallet schützt einmal.</p></div>
   <div><h3>Winter is coming</h3><p>Nach 2 Minuten fallen Eisblöcke von aussen nach innen. Rot leuchtende Felder trifft gleich eine Bombe.</p></div>
 </section>
-<footer>HODL BOOM ist ein Spiel von <a href="/">hamstr.online</a>. Keine echten Sats im Spiel.</footer>
+<footer>HODL BOOM ist ein Spiel von <a href="/">hamstr.online</a>. Sats im Spiel sind Spielgeld ohne echten Wert.</footer>
 
 <div class="ov" id="menu">
   <div class="card menu">
@@ -293,6 +311,8 @@
       <div class="opt"><label>Spieler</label><div class="seg" id="selH"></div></div>
       <div class="opt"><label>Bots</label><div class="seg" id="selB"></div></div>
       <div class="opt"><label>Bot-Level</label><div class="seg" id="selD"></div></div>
+      <div class="opt" id="optS"><label>Einsatz</label><div class="seg" id="selS"></div></div>
+      <div class="hint" id="stakeHint"></div>
       <div class="row startrow"><button class="big" id="start" type="button">Los geht's!</button>
         <button class="ghost online" id="goOnline" type="button">🔗 Mit Freunden spielen</button></div>
       <div class="keys" id="keyhelp"></div>
@@ -325,6 +345,7 @@
     <h2 id="resTitle"></h2>
     <p id="resSub"></p>
     <div class="full">
+      <div class="payout" id="payout"><i>₿</i><span id="payTxt"></span></div>
       <div class="score" id="resScore"></div>
       <div class="row">
         <button class="big" id="next" type="button"><span id="nextLbl">Nächste Runde</span><span class="bar" id="nextBar"></span></button>
@@ -334,6 +355,8 @@
     </div>
   </div>
 </div>
+
+<div id="toast" class="hidden"></div>
 
 <div class="ov hidden" id="pause">
   <div class="card res">
@@ -396,7 +419,46 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
 };
-{ const st = store.get('hodlboom-settings', {}); if (st.selH) selH = st.selH; if (st.selB !== undefined) selB = st.selB; if (st.selD) selD = st.selD; }
+let selS = 25;
+{ const st = store.get('hodlboom-settings', {}); if (st.selH) selH = st.selH; if (st.selB !== undefined) selB = st.selB; if (st.selD) selD = st.selD; if (st.selS !== undefined) selS = st.selS; }
+
+// ======================================================================
+// Sats: play money, one wallet shared by all Hamstr games (localStorage)
+// Solo: stake per match, the champion takes the pot. Everyone with their own
+// device (solo, online) earns a few sats per round won and per crate.
+// ======================================================================
+const STAKES = [0, 25, 100, 250], SATS_ROUND = 10, SATS_CRATE = 1;
+const wallet = {
+  key: 'hamstr-sats',
+  load() {
+    const today = new Date().toISOString().slice(0, 10);
+    let w = store.get(this.key, null), bonus = 0;
+    if (!w) { w = { bal: 500, day: today, total: 0 }; bonus = -1; }
+    else if (w.day !== today) { bonus = w.bal < 1000 ? 150 : 50; w.bal += bonus; w.day = today; }
+    store.set(this.key, w); this.w = w; this.render();
+    return bonus;
+  },
+  add(n) { this.w = store.get(this.key, this.w); this.w.bal = Math.max(0, this.w.bal + n); if (n > 0) this.w.total = (this.w.total || 0) + n; store.set(this.key, this.w); this.render(true); },
+  get bal() { return (store.get(this.key, this.w) || this.w).bal; },
+  render(bump) {
+    UI('bal').textContent = this.w.bal.toLocaleString('de-CH');
+    if (bump) { const el = UI('wallet'); el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+  },
+};
+function toast(msg, ms = 2600) {
+  const el = UI('toast'); el.textContent = msg; el.classList.remove('hidden');
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.add('hidden'), ms);
+}
+let stake = 0, pot = 0, roundSats = 0, ffwd = false;
+const soloGame = () => !net.on && selH === 1;
+// a match starts (first round, or the round after a champion): take the stake
+function beginMatch() {
+  stake = 0; pot = 0;
+  if (!soloGame() || !selS) return;
+  if (wallet.bal < selS) { toast('Zu wenig Sats für den Einsatz. Dieses Match ohne Einsatz.'); return; }
+  stake = selS; pot = stake * (selH + selB);
+  wallet.add(-stake);
+}
 let grid, crateKind, pupGrid, flameGrid, iceGrid, bombs, players, particles, explosions, drops;
 let state = 'menu';   // menu | intro | play | over
 let camX = 0;
@@ -415,6 +477,9 @@ const rnd = (a,b) => a + Math.random() * (b - a);
 const pick = a => a[Math.random() * a.length | 0];
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i],a[j]] = [a[j],a[i]]; } return a; };
 const UI = id => document.getElementById(id);
+{ const bonus = wallet.load();
+  if (bonus === -1) setTimeout(() => toast('Willkommen! 500 Sats Startguthaben (Spielgeld).'), 600);
+  else if (bonus > 0) setTimeout(() => toast(`Tagesbonus: +${bonus} Sats`), 600); }
 const visible = id => !UI(id).classList.contains('hidden');
 
 // ======================================================================
@@ -729,6 +794,7 @@ function renderFloor() {
 // ======================================================================
 function newRound() {
   buildMap();
+  roundSats = 0; ffwd = false;
   if (net.on) for (const id in net.inputs) net.inputs[id].seen = net.inputs[id].b || 0;
   bombs = []; particles = []; explosions = []; drops = [];
   time = 0; roundT = ROUND_TIME; shake = 0; hitstop = 0; introT = 2.6;
@@ -826,8 +892,10 @@ function explode(b) {
     }
   });
   explosions.push({ x:b.x, y:b.y, arms, t:FLAME_T, seed:Math.random()*10 });
+  const mine = soloGame() && b.owner && !b.owner.bot;
   for (const [x,y] of crates) {
     grid[y][x] = EMPTY;
+    if (mine) { roundSats += SATS_CRATE; addText((x+.5)*T, y*T + 4, `+${SATS_CRATE}`, '#f7931a'); }
     const kind = crateKind[y][x];
     debris((x+.5)*T, (y+.5)*T, kind);
     if (Math.random() < DROP_CHANCE) {
@@ -1097,7 +1165,12 @@ function update(dt) {
   if (state === 'play') {
     const alive = players.filter(p => p.alive);
     const humansAlive = alive.filter(p => !p.bot).length;
-    if (alive.length <= 1 || (players.some(p => !p.bot) && humansAlive === 0)) {
+    if (alive.length > 1 && players.some(p => !p.bot) && humansAlive === 0 && !ffwd) {
+      // every human is out: the bots play the round out in fast forward, so someone takes the point
+      ffwd = true;
+      if (!isGuest()) toast(net.on ? 'Alle Menschen sind raus. Die Bots machen es unter sich aus ⏩' : 'Du bist raus. Die Bots machen es unter sich aus ⏩', 2200);
+    }
+    if (alive.length <= 1) {
       state = 'over';
       const winner = alive.length === 1 ? alive[0] : null;
       if (winner) { wins[winner.id]++; winner.celebrate = true; }
@@ -1415,10 +1488,16 @@ function renderMenu() {
   seg('selH', [[1,'1 Spieler'],[2,'2 Spieler']], selH, v => { selH = +v; renderMenu(); });
   seg('selB', [[0,'0'],[1,'1'],[2,'2'],[3,'3']], selB, v => { selB = +v; renderMenu(); }, v => selH + +v < 2 || selH + +v > 4);
   seg('selD', Object.entries(DIFF).map(([k, d]) => [k, d.label]), selD, v => { selD = v; renderMenu(); });
+  const bal = wallet.bal;
+  if (selS > bal) selS = STAKES.filter(v => v <= bal).pop() || 0;
+  seg('selS', STAKES.map(v => [v, v ? `${v} Sats` : 'Ohne']), selS, v => { selS = +v; renderMenu(); }, v => selH > 1 || +v > bal);
+  UI('stakeHint').textContent = selH > 1 ? 'Einsätze gibt es nur allein gegen Bots oder online mit eigenem Gerät.'
+    : selS ? `Wer zuerst ${WIN_TARGET} Runden holt, ist Champion. Bist du das, holst du den Topf: ${selS * (selH + selB)} Sats. Dazu +${SATS_ROUND} pro Runde und +${SATS_CRATE} pro Fiat-Kiste.`
+    : `Ohne Einsatz. Trotzdem +${SATS_ROUND} Sats pro gewonnener Runde und +${SATS_CRATE} pro Fiat-Kiste.`;
   UI('keyhelp').innerHTML = UI('touch').classList.contains('show') ? 'Laufen mit dem Steuerkreuz, Bombe mit dem <b style="color:#f7931a">₿</b>-Knopf.' : selH === 1
     ? 'Laufen <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> oder Pfeiltasten · Bombe <kbd>Leertaste</kbd> · Pause <kbd>P</kbd>'
     : '<b style="color:#f7931a">Hamstr</b> <kbd>WASD</kbd> + <kbd>Leertaste</kbd> · <b style="color:#8b6cf0">Sora</b> Pfeiltasten + <kbd>Enter</kbd>';
-  store.set('hodlboom-settings', { selH, selB, selD });
+  store.set('hodlboom-settings', { selH, selB, selD, selS });
   const n = selH + selB;
   UI('lineup').innerHTML = ROSTER.slice(0, n).map((r, i) =>
     `<figure><img src="assets/${r.char}-idle.png" alt="${r.name}">${r.name}<br><span style="color:${r.color}">${i < selH ? (selH === 1 ? 'Du' : (i+1)+'P') : 'CPU'}</span></figure>`).join('');
@@ -1429,10 +1508,10 @@ function miniHTML(p, winner) {
   return `<span class="mini ${winner === p ? 'won' : ''}"><img src="assets/${p.char}-idle.png" alt="">${p.name}<span class="coins">${coins}</span></span>`;
 }
 let autoT = 0; const AUTO_NEXT = 6;
-function startMatch() { if (net.on) return; audio(); wins = [0,0,0,0]; nextRound(); }
+function startMatch() { if (net.on) return; audio(); wins = [0,0,0,0]; beginMatch(); nextRound(); }
 function nextRound() {
   if (isGuest()) return;
-  if (players && players.some(p => wins[p.id] >= WIN_TARGET)) wins = [0,0,0,0];
+  if (players && players.some(p => wins[p.id] >= WIN_TARGET)) { wins = [0,0,0,0]; beginMatch(); }
   newRound();
   ['menu','result','pause'].forEach(id => UI(id).classList.add('hidden'));
   paused = false; autoT = 0;
@@ -1458,13 +1537,26 @@ function showResult(winner, aliveCount) {
   } else {
     UI('resTitle').textContent = 'Rekt!'; UI('resSub').textContent = net.on ? 'Alle Menschen sind raus. Die CPU-Hamster gewinnen diese Runde.' : 'Du bist raus. Die CPU-Hamster machen die Runde unter sich aus.';
   }
-  UI('nextLbl').textContent = isGuest() ? 'Gastgeber startet gleich …' : champ ? 'Neues Match' : 'Nächste Runde';
+  // sats for this round (only for players on their own device: solo or online)
+  const paid = soloGame() || net.on;
+  let pay = 0;
+  if (paid) {
+    pay = roundSats + (you ? SATS_ROUND : 0) + (champ && you && soloGame() ? pot : 0);
+    if (pay > 0) wallet.add(pay);
+    const lost = champ && !you && stake > 0;
+    UI('payTxt').textContent = pay > 0 ? `+${pay} Sats${champ && you && pot ? ` (Topf ${pot})` : ''}` : lost ? `−${stake} Sats Einsatz` : '0 Sats';
+    UI('payout').classList.toggle('neg', pay <= 0);
+    if (champ) { stake = 0; pot = 0; }
+  }
+  UI('payout').style.display = paid ? '' : 'none';
+  UI('nextLbl').textContent = isGuest() ? 'Gastgeber startet gleich …' : champ ? (soloGame() && selS ? `Neues Match (${selS} Sats)` : 'Neues Match') : 'Nächste Runde';
   UI('next').disabled = isGuest();
   UI('toMenu').textContent = net.on ? 'Verlassen' : 'Menü';
   autoT = champ || isGuest() ? 0 : AUTO_NEXT; UI('nextBar').style.width = '0';
   UI('resScore').innerHTML = players.map(p => miniHTML(p, winner)).join('');
   UI('result').classList.remove('hidden');
   if (you) sfx('win');
+  if (pay > 0) setTimeout(() => sfx('pick'), 250);
   renderHud(true);
 }
 function togglePause() {
@@ -1647,7 +1739,7 @@ function renderLobby() {
   UI('leaveRoom').textContent = dead ? 'Zum Menü' : 'Verlassen';
   if (host) {
     seg('selFill', [[1,'Plätze auffüllen'],[0,'Keine Bots']], net.fill ? 1 : 0, v => { net.fill = v === '1'; hostBroadcastLobby(); });
-    seg('selD2', Object.entries(DIFF).map(([k, d]) => [k, d.label]), selD, v => { selD = v; store.set('hodlboom-settings', { selH, selB, selD }); renderLobby(); });
+    seg('selD2', Object.entries(DIFF).map(([k, d]) => [k, d.label]), selD, v => { selD = v; store.set('hodlboom-settings', { selH, selB, selD, selS }); renderLobby(); });
     const enough = net.peers.size >= 2 || net.fill;
     UI('onlineStart').disabled = !enough;
     lobbyStatus(enough ? (net.peers.size > 1 ? `${net.peers.size} Hamster im Bau. Bereit?` : 'Noch keine Freunde da. Du kannst auch schon gegen Bots starten.') : 'Warte auf Freunde oder schalte Bots ein.');
@@ -1823,7 +1915,7 @@ function loop(ts) {
     if (hitstop > 0) { hitstop -= dt; dt *= 0.15; }
     if (state === 'menu') { time += dt; }
     else if (isGuest()) guestStep(dt);
-    else update(dt);
+    else { update(dt); if (ffwd && state === 'play') { update(dt); update(dt); } }
   }
   if (net.on) netTick(dt);
   draw();
