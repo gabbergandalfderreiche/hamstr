@@ -171,21 +171,38 @@
   }
 
   /* ---------- touch controls ---------- */
-  #touch{display:none;width:100%;max-width:520px;justify-content:space-between;align-items:center;margin-top:10px;padding:0 4px}
+  #touch{display:none;width:100%;max-width:520px;justify-content:space-between;align-items:center;margin-top:12px;padding:0 10px}
   #touch.show{display:flex}
-  .pad{display:grid;grid-template-columns:repeat(3,var(--tb));grid-template-rows:repeat(3,var(--tb));gap:5px;--tb:56px}
-  .pad button{border:0;border-radius:14px;background:var(--card);box-shadow:0 4px 0 var(--line);font-size:20px;color:var(--ink);touch-action:none}
-  .pad button.on{transform:translateY(2px);box-shadow:0 2px 0 var(--line);background:var(--seg)}
-  #tbomb{width:96px;height:96px;border-radius:50%;border:0;touch-action:none;color:#fff;font:900 38px var(--f-round);
-    background:radial-gradient(circle at 35% 30%,#ffd48a,#f7931a 55%,#c9650a);box-shadow:0 6px 0 var(--orange-d)}
-  #tbomb.on{transform:translateY(3px);box-shadow:0 3px 0 var(--orange-d)}
+  #stick{--st:172px;position:relative;width:var(--st);height:var(--st);border-radius:50%;touch-action:none;flex:none;
+    background:radial-gradient(circle at 50% 50%, var(--card) 0 38%, var(--seg) 39% 66%, var(--card) 67% 100%);
+    box-shadow:0 6px 0 var(--line),inset 0 0 0 3px var(--line),0 10px 24px rgba(40,20,5,.18)}
+  #stick::before{content:"";position:absolute;inset:16%;border-radius:50%;border:2px dashed var(--line)}
+  #stick .ar{position:absolute;width:16px;height:16px;border:solid var(--muted);border-width:5px 0 0 5px;border-radius:3px;opacity:.55;transition:all .08s}
+  #stick .u{top:7%;left:50%;transform:translateX(-50%) rotate(45deg)}
+  #stick .d{bottom:7%;left:50%;transform:translateX(-50%) rotate(225deg)}
+  #stick .l{left:7%;top:50%;transform:translateY(-50%) rotate(-45deg)}
+  #stick .r{right:7%;top:50%;transform:translateY(-50%) rotate(135deg)}
+  #stick .ar.on{border-color:var(--orange);opacity:1;filter:drop-shadow(0 0 6px rgba(247,147,26,.9))}
+  #knob{position:absolute;left:29%;top:29%;width:42%;height:42%;border-radius:50%;display:grid;place-items:center;pointer-events:none;
+    background:radial-gradient(circle at 35% 30%,#ffd48a,#f7931a 60%,#c9650a);box-shadow:0 5px 0 #a85f08,0 8px 16px rgba(0,0,0,.25);transition:transform .07s ease-out}
+  #knob img{width:86%;margin-top:6%}
+  #tbomb{--bb:124px;position:relative;width:var(--bb);height:var(--bb);border-radius:50%;border:0;touch-action:none;color:#fff;flex:none;
+    background:radial-gradient(circle at 35% 30%,#ffe1a8,#f7931a 55%,#c9650a);box-shadow:0 7px 0 var(--orange-d),0 0 0 5px rgba(255,255,255,.5) inset,0 12px 26px rgba(201,101,10,.4);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+  #tbomb b{font:900 calc(var(--bb) * .42) var(--f-round);transform:rotate(-10deg);text-shadow:0 3px 0 rgba(122,60,5,.5)}
+  #tbomb small{font:900 calc(var(--bb) * .12) var(--f-round);letter-spacing:.12em;margin-top:2px;opacity:.9}
+  #tbomb::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:3px solid rgba(247,147,26,.45);animation:ring 1.6s ease-out infinite}
+  @keyframes ring{from{transform:scale(.92);opacity:1}to{transform:scale(1.12);opacity:0}}
+  #tbomb.on{transform:translateY(4px) scale(.97);box-shadow:0 3px 0 var(--orange-d),0 0 0 5px rgba(255,255,255,.5) inset}
+  @media (max-height:700px) and (orientation:portrait){ #stick{--st:150px} #tbomb{--bb:108px} }
   @media (orientation:landscape){
     #touch.show{position:fixed;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom));max-width:none;margin:0;
       padding:0 calc(14px + env(safe-area-inset-left)) 0 calc(14px + env(safe-area-inset-right));pointer-events:none;z-index:20}
     #touch.show>*{pointer-events:auto;opacity:.92}
-    .pad{--tb:min(52px,15vh)}
-    #tbomb{width:min(92px,26vh);height:min(92px,26vh)}
+    #stick{--st:min(160px,42vh)}
+    #tbomb{--bb:min(112px,30vh)}
   }
+  @media (max-width:560px){ #frame{padding:4px;border-radius:16px} #frame::before{display:none} canvas{border-radius:12px} .stage{padding-inline:6px} }
 
   .how{position:relative;z-index:1;width:min(var(--gw),100% - 24px);margin:22px auto 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
   .how div{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px}
@@ -235,12 +252,11 @@
   </div>
 
   <div id="touch">
-    <div class="pad">
-      <span></span><button data-k="TUp" aria-label="hoch">▲</button><span></span>
-      <button data-k="TLeft" aria-label="links">◀</button><span></span><button data-k="TRight" aria-label="rechts">▶</button>
-      <span></span><button data-k="TDown" aria-label="runter">▼</button><span></span>
+    <div id="stick" aria-label="Joystick: in eine Richtung ziehen">
+      <i class="ar u"></i><i class="ar d"></i><i class="ar l"></i><i class="ar r"></i>
+      <div id="knob"><img src="assets/hamstr-idle.png" alt=""></div>
     </div>
-    <button id="tbomb" data-k="TBomb" aria-label="Bombe legen">₿</button>
+    <button id="tbomb" data-k="TBomb" aria-label="Bombe legen"><b>₿</b><small>BOOM</small></button>
   </div>
 </div>
 
@@ -347,6 +363,7 @@ const store = {
 { const st = store.get('hodlboom-settings', {}); if (st.selH) selH = st.selH; if (st.selB !== undefined) selB = st.selB; if (st.selD) selD = st.selD; }
 let grid, crateKind, pupGrid, flameGrid, iceGrid, bombs, players, particles, explosions, drops;
 let state = 'menu';   // menu | intro | play | over
+let camX = 0;
 let paused = false, time = 0, roundT = 0, introT = 0, shake = 0, hitstop = 0;
 let suddenDeath = false, sdQueue = [], sdTimer = 0;
 let wins = [0,0,0,0];
@@ -434,6 +451,35 @@ addEventListener('blur', () => { for (const k in keys) keys[k] = false; if (stat
 document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play' && !paused) togglePause(); });
 
 if (matchMedia('(pointer: coarse)').matches) UI('touch').classList.add('show');
+// joystick: drag from the centre; the strongest axis wins, with a small dead zone
+{
+  const stick = UI('stick'), knob = UI('knob'), arrows = { TUp:'.u', TDown:'.d', TLeft:'.l', TRight:'.r' };
+  let pid = null, cur = null;
+  const setDir = d => {
+    if (d === cur) return;
+    if (d && navigator.vibrate && 'ontouchstart' in window) navigator.vibrate(8);
+    cur = d;
+    for (const k in arrows) {
+      const on = k === d;
+      if (on && !keys[k]) { keyTime[k] = ++keyClock; pressed[k] = true; }
+      keys[k] = on;
+      stick.querySelector(arrows[k]).classList.toggle('on', on);
+    }
+  };
+  const move = e => {
+    const r = stick.getBoundingClientRect(), R = r.width * 0.3;
+    let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+    const dist = Math.hypot(dx, dy);
+    if (dist > R) { dx *= R / dist; dy *= R / dist; }
+    knob.style.transform = `translate(${dx}px,${dy}px)`;
+    if (dist < R * 0.28) setDir(null);
+    else setDir(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'TRight' : 'TLeft') : (dy > 0 ? 'TDown' : 'TUp'));
+  };
+  const end = e => { if (e.pointerId !== pid) return; pid = null; knob.style.transform = ''; setDir(null); };
+  stick.addEventListener('pointerdown', e => { e.preventDefault(); audio(); pid = e.pointerId; stick.setPointerCapture(pid); move(e); });
+  stick.addEventListener('pointermove', e => { if (e.pointerId === pid) move(e); });
+  stick.addEventListener('pointerup', end); stick.addEventListener('pointercancel', end);
+}
 document.querySelectorAll('#touch [data-k]').forEach(b => {
   const k = b.dataset.k;
   const down = e => { e.preventDefault(); audio(); if (!keys[k]) { keyTime[k] = ++keyClock; pressed[k] = true; } keys[k] = true; b.classList.add('on'); };
@@ -610,10 +656,10 @@ function buildMap() {
 
 function renderFloor() {
   floorCanvas = document.createElement('canvas');
-  floorCanvas.width = cv.width; floorCanvas.height = cv.height;
+  floorCanvas.width = COLS * T; floorCanvas.height = cv.height;
   const g = floorCanvas.getContext('2d');
   g.translate(0, OY);
-  g.fillStyle = C.edge; g.fillRect(0, -OY, cv.width, cv.height);
+  g.fillStyle = C.edge; g.fillRect(0, -OY, COLS * T, cv.height);
   for (let y = 1; y < ROWS-1; y++) for (let x = 1; x < COLS-1; x++) {
     const px = x*T, py = y*T;
     g.fillStyle = (x + y) % 2 ? C.floorA : C.floorB;
@@ -792,7 +838,7 @@ function buildSpiral() {
 }
 function startSuddenDeath() {
   suddenDeath = true; sdQueue = buildSpiral(); sdTimer = 0;
-  addText(cv.width/2, cv.height/2 - 40, '❄ Winter is coming! ❄', '#3a8fd9');
+  addText(COLS * T / 2, cv.height/2 - 40, '❄ Winter is coming! ❄', '#3a8fd9');
 }
 function stepSuddenDeath(dt) {
   sdTimer -= dt;
@@ -911,7 +957,7 @@ function kill(p, crushed) {
   }
   hitstop = 0.12; shake = Math.min(16, shake + 8);
   sfx('die'); renderHud(true);
-  if (!p.bot && navigator.vibrate) navigator.vibrate(160);
+  if (!p.bot && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(160);
 }
 
 function update(dt) {
@@ -1002,6 +1048,14 @@ function draw() {
   ctx.save();
   ctx.setTransform(1,0,0,1,0,0);
   if (shake > 0) ctx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake);
+  // camera: on narrow phones the view shows fewer columns, bigger, and follows your hamster
+  const maxCam = COLS * T - cv.width;
+  if (maxCam > 0) {
+    const me = selH === 1 ? players.find(p => !p.bot && (p.alive || p.deadT < 1)) : null;
+    const target = me ? (renderPos(me).x + .5) * T - cv.width / 2 : maxCam / 2;
+    camX += (Math.max(0, Math.min(maxCam, target)) - camX) * Math.min(1, 0.12 + (state === 'intro' ? 1 : 0));
+  } else camX = 0;
+  ctx.translate(-Math.round(camX), 0);
   ctx.drawImage(floorCanvas, 0, 0);
   ctx.translate(0, OY);
 
@@ -1048,7 +1102,7 @@ function draw() {
 
   drawParticles();
   drawFlameTops();
-  if (state === 'intro') drawCountdown();
+  if (state === 'intro') { ctx.setTransform(1, 0, 0, 1, 0, OY); drawCountdown(); }
   ctx.restore();
 }
 
@@ -1370,11 +1424,20 @@ function toggleFullscreen() {
 }
 // size the board so header + HUD + board (+ touch pad in portrait) always fit the screen: no scrolling while playing
 function fit() {
-  const touch = UI('touch'), portraitPad = touch.classList.contains('show') && innerHeight > innerWidth;
+  const touch = UI('touch'), portrait = innerHeight > innerWidth, portraitPad = touch.classList.contains('show') && portrait;
   const reserve = portraitPad ? touch.offsetHeight + 12 : 0;
   const availH = innerHeight - UI('top').offsetHeight - UI('hud').offsetHeight - 10 - 20 - reserve;
-  const availW = Math.min(document.documentElement.clientWidth - 24, 980);
-  const w = Math.max(260, Math.min(availW, availH * (cv.width / cv.height) + 16));
+  const availW = Math.min(document.documentElement.clientWidth - (innerWidth < 560 ? 12 : 24), 980);
+  const fs = getComputedStyle(UI('frame')), pad = parseFloat(fs.paddingLeft) * 2;
+  // narrow portrait screens: show at least 10 columns big instead of all 15 tiny ones (camera follows the player)
+  let cols = COLS;
+  if (portrait && innerWidth < 760) {
+    const tile = Math.min(availH / (ROWS + OY / T), (availW - pad) / 10);
+    cols = Math.max(10, Math.min(COLS, (availW - pad) / tile));
+  }
+  const cw = Math.round(cols * T);
+  if (cv.width !== cw) cv.width = cw;
+  const w = cols < COLS ? availW : Math.max(260, Math.min(availW, availH * (cv.width / cv.height) + pad));
   document.documentElement.style.setProperty('--gw', Math.floor(w) + 'px');
 }
 
