@@ -95,6 +95,53 @@ export default async function Home() {
 
         <LiveStats />
 
+        {/* Hamstr universe: the other Hamstr products. DeFi stays the main product of this page. */}
+        <section id="universe" className="border-b border-line">
+          <div className="mx-auto max-w-6xl px-4 py-12">
+            <h2 className="font-display text-3xl font-extrabold md:text-4xl">{u.title}</h2>
+            <p className="mt-2 text-muted">{u.sub}</p>
+            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <UniverseCard
+                href={appHref}
+                art={<Hamster size={72} mood="sparkle" title="" />}
+                badge={u.here}
+                title={u.defi.title}
+                text={u.defi.text}
+                cta={u.defi.cta}
+                current
+              />
+              <UniverseCard
+                href="https://price.hamstr.online"
+                external
+                art={<Hamster size={72} mood="happy" coin={false} title="" />}
+                badge={u.price.badge}
+                title={u.price.title}
+                text={u.price.text}
+                cta={u.price.cta}
+              />
+              <UniverseCard
+                href="/games"
+                art={<Hamster size={72} mood="wink" coin={false} title="" />}
+                badge={u.games.badge}
+                title={u.games.title}
+                text={u.games.text}
+                cta={u.games.cta}
+              />
+              <UniverseCard
+                href={`${BET_APP.url}/${locale}`}
+                external
+                // eslint-disable-next-line @next/next/no-img-element
+                art={<img src="/lion-leap.png" alt="" className="h-[72px] w-auto" draggable={false} />}
+                badge={l.bet.badge}
+                title={l.bet.title}
+                text={l.bet.text}
+                note={l.bet.note}
+                cta={l.bet.cta}
+              />
+            </div>
+          </div>
+        </section>
+
         {/* How it works */}
         <section id="how" className="mx-auto max-w-6xl px-4 py-16">
           <h2 className="font-display text-3xl font-extrabold md:text-4xl">{l.howTitle}</h2>
@@ -249,52 +296,6 @@ export default async function Home() {
             <Link href={appHref} className="btn btn-primary">
               {l.ctaPrimary}
             </Link>
-          </div>
-        </section>
-        {/* Hamstr universe: the other Hamstr products. DeFi stays the main product of this page. */}
-        <section id="universe" className="border-t border-line">
-          <div className="mx-auto max-w-6xl px-4 py-16">
-            <h2 className="font-display text-3xl font-extrabold md:text-4xl">{u.title}</h2>
-            <p className="mt-2 text-muted">{u.sub}</p>
-            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <UniverseCard
-                href={appHref}
-                art={<Hamster size={72} mood="sparkle" title="" />}
-                badge={u.here}
-                title={u.defi.title}
-                text={u.defi.text}
-                cta={u.defi.cta}
-                current
-              />
-              <UniverseCard
-                href="https://price.hamstr.online"
-                external
-                art={<Hamster size={72} mood="happy" coin={false} title="" />}
-                badge={u.price.badge}
-                title={u.price.title}
-                text={u.price.text}
-                cta={u.price.cta}
-              />
-              <UniverseCard
-                href="/games"
-                art={<Hamster size={72} mood="wink" coin={false} title="" />}
-                badge={u.games.badge}
-                title={u.games.title}
-                text={u.games.text}
-                cta={u.games.cta}
-              />
-              <UniverseCard
-                href={`${BET_APP.url}/${locale}`}
-                external
-                // eslint-disable-next-line @next/next/no-img-element
-                art={<img src="/lion-leap.png" alt="" className="h-[72px] w-auto" draggable={false} />}
-                badge={l.bet.badge}
-                title={l.bet.title}
-                text={l.bet.text}
-                note={l.bet.note}
-                cta={l.bet.cta}
-              />
-            </div>
           </div>
         </section>
 
