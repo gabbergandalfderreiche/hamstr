@@ -170,45 +170,53 @@
   .payout.neg{color:var(--muted)}
   .res .row{margin-top:8px}
 
-  .shop{width:min(860px,100%);display:flex;flex-direction:column;gap:10px;padding:clamp(14px,2.4vh,24px) clamp(14px,2.6vw,26px);overflow:auto}
-  .shead{display:flex;align-items:center;justify-content:space-between;gap:12px}
-  .shwho{display:flex;align-items:center;gap:12px;min-width:0}
-  .shwho img{width:62px;height:62px;border-radius:16px;background:var(--peach);object-fit:cover;object-position:50% 20%;flex:none;border:3px solid var(--orange)}
-  .shead h2{font:900 clamp(22px,min(4.4vw,5vh),32px)/1.05 var(--f-round);margin:0}
-  .rnd{font:800 12px var(--f-round);color:#fff;background:#d93a3a;border-radius:999px;padding:3px 10px;display:inline-block;margin-bottom:4px}
-  .tok{display:flex;align-items:center;gap:8px;font:900 24px var(--f-round);background:var(--seg);border-radius:999px;padding:5px 16px 5px 5px;flex:none}
-  .tok i,.it .pr i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:900 15px var(--f-round);color:#fff;font-style:normal;
-    background:radial-gradient(circle at 35% 30%,#d9c8ff,#8b5cf0 60%,#5b33b8);box-shadow:0 2px 0 #3d2380}
-  .tok i,.it .pr i{background:url(assets/atlas.webp) 0% 100% / 800% 500% no-repeat;color:transparent;box-shadow:none}
-  .wic{display:inline-block;width:24px;height:24px;vertical-align:-6px;margin-right:4px}
-  .it .ic{background-color:var(--seg)}
+  .shop{width:min(820px,100%);display:flex;flex-direction:column;gap:12px;padding:clamp(16px,2.6vh,26px) clamp(14px,2.8vw,28px);overflow:auto}
+  .shtop{display:flex;align-items:center;gap:14px}
+  .shtop img{width:64px;height:64px;border-radius:18px;background:var(--peach);object-fit:cover;object-position:50% 20%;border:3px solid var(--orange);flex:none}
+  .shhead{flex:1;min-width:0}
+  .shhead h2{font:900 clamp(26px,min(5vw,5.5vh),36px)/1.05 var(--f-round);margin:3px 0 2px}
+  .rnd{font:800 12px var(--f-round);color:#fff;background:#d93a3a;border-radius:999px;padding:3px 10px;display:inline-block}
+  .shres{font:600 14.5px/1.4 var(--f-body);color:var(--muted);margin:0}
+  .shres b{color:var(--ink)}
+  .tok{display:flex;align-items:center;gap:8px;font:900 28px var(--f-round);background:var(--seg);border-radius:999px;padding:6px 18px 6px 6px;flex:none}
+  .tok i,.it .buy i{display:block;border-radius:50%;background:url(assets/atlas.webp) 0% 100% / 800% 500% no-repeat}
+  .tok i{width:36px;height:36px}
   .tok.bump{animation:bump .4s cubic-bezier(.2,1.6,.4,1)}
-  .stand{display:flex;gap:6px;flex-wrap:wrap}
-  .stand div{display:flex;align-items:center;gap:6px;font:800 12.5px var(--f-round);background:var(--seg);border-radius:12px;padding:3px 10px 3px 3px}
-  .stand img{width:26px;height:26px;border-radius:8px;object-fit:cover;object-position:50% 20%;background:var(--card)}
-  .stand b{color:#e0a800}.stand em{font-style:normal;color:#7b52e0}
-  .shsec{font:900 15px var(--f-round);margin-top:2px}
-  .shsec small{font:700 11.5px var(--f-body);color:var(--muted);margin-left:6px}
-  .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 8px;padding-top:6px}
-  .it{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 9px;align-items:center;text-align:left;border:2px solid var(--line);background:var(--card);
-    border-radius:16px;padding:8px 10px 8px 8px;cursor:pointer;color:var(--ink);box-shadow:0 3px 0 var(--line);transition:transform .1s,border-color .15s}
+  .earn{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;font:600 13px/1.4 var(--f-body);color:var(--muted);background:var(--seg);border-radius:14px;padding:9px 14px}
+  .earn b{font:900 17px var(--f-round);color:#7b52e0}
+  .earn .new{flex-basis:100%;color:var(--ink);font-weight:700}
+  .tabs{display:flex;gap:4px;background:var(--seg);border-radius:14px;padding:4px;align-self:flex-start}
+  .tabs button{border:0;background:transparent;font:900 16px var(--f-round);color:var(--muted);border-radius:10px;padding:8px 22px;cursor:pointer}
+  .tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 0 var(--line)}
+  .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px 10px;padding-top:6px}
+  .it{position:relative;display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px 12px;align-items:center;text-align:left;border:2px solid var(--line);background:var(--card);
+    border-radius:18px;padding:10px 12px 10px 10px;cursor:pointer;color:var(--ink);box-shadow:0 3px 0 var(--line);transition:transform .1s,border-color .15s}
   .it:hover{border-color:var(--orange);transform:translateY(-1px)}
   .it:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
-  .it .ic{grid-row:span 2;width:44px;height:44px;border-radius:12px;background:var(--seg);display:grid;place-items:center;font-size:25px}
-  .it .nm{font:900 14px/1.1 var(--f-round);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .it .pr{display:flex;align-items:center;gap:5px;font:900 13px var(--f-round);color:#7b52e0}
-  .it .pr i{width:18px;height:18px;font-size:10px;box-shadow:none}
-  .it .pr span{color:var(--muted);font-weight:700}
-  .it .ds{grid-column:1/-1;font:600 11.5px/1.35 var(--f-body);color:var(--muted);margin-top:4px}
-  .it .own{position:absolute;top:-8px;right:6px;font:900 12px var(--f-round);background:var(--orange);color:#fff;border-radius:999px;padding:2px 8px;box-shadow:0 2px 0 var(--orange-d)}
-  .it.poor{opacity:.45;cursor:default;transform:none}
+  .it .ic{grid-row:span 2;width:62px;height:62px;border-radius:14px;background-color:var(--seg);display:grid;place-items:center;font-size:30px}
+  .it .nm{display:block;font:900 18px/1.1 var(--f-round)}
+  .it .ds{display:block;font:600 12.5px/1.35 var(--f-body);color:var(--muted);margin-top:3px}
+  .it .buy{justify-self:start;display:inline-flex;align-items:center;gap:6px;font:900 16px var(--f-round);color:#fff;background:linear-gradient(#9b74f0,#7b52e0);
+    border-radius:999px;padding:4px 13px 4px 4px;box-shadow:0 3px 0 #5b33b8}
+  .it .buy i{width:24px;height:24px}
+  .it .buy small{font:800 11.5px var(--f-body);opacity:.85}
+  .it.poor{opacity:.7}
+  .it.poor .buy,.it.lock .buy{background:var(--seg);color:var(--muted);box-shadow:none}
+  .it.lock{opacity:.5;filter:grayscale(.85);cursor:default;transform:none}
+  .it.lock .buy{padding:5px 12px;font-size:13px}
+  .it .own{position:absolute;top:-10px;right:10px;font:900 13px var(--f-round);background:var(--orange);color:#fff;border-radius:999px;padding:2px 9px;box-shadow:0 2px 0 var(--orange-d)}
   .it.flash{animation:bump .35s cubic-bezier(.2,1.6,.4,1)}
-  .sfoot{justify-content:space-between;margin-top:4px;position:sticky;bottom:-24px;background:var(--card);padding:8px 0 2px}
+  .ars{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font:800 13px var(--f-round);color:var(--muted)}
+  .ars .a{display:inline-flex;align-items:center;gap:4px;background:var(--seg);border-radius:999px;padding:3px 10px 3px 4px;color:var(--ink)}
+  .ars .wic{width:24px;height:24px;margin:0;vertical-align:0}
+  .sfoot{justify-content:space-between;margin-top:2px;position:sticky;bottom:-26px;background:var(--card);padding:10px 0 2px}
   #shUndo:disabled{opacity:.4;cursor:default}
   .stars{color:#e0a800;font-size:11px;margin-left:4px;letter-spacing:-1px}
-  @media (max-width:560px){ .items{grid-template-columns:1fr 1fr} .it .ds{display:none} .it .ic{width:36px;height:36px;font-size:21px} .it .nm{font-size:13px}
-    .shwho img{width:46px;height:46px} .tok{font-size:19px} .sfoot .big{flex:1} }
-  @media (max-height:560px){ .it .ds{display:none} .items{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))} .shwho img{width:44px;height:44px} }
+  .wic{display:inline-block;width:24px;height:24px;vertical-align:-6px;margin-right:4px}
+  @media (max-width:560px){ .items{grid-template-columns:1fr;gap:10px} .it{grid-template-columns:52px minmax(0,1fr);padding:8px 10px 8px 8px} .it .ic{width:52px;height:52px}
+    .it .nm{font-size:16.5px} .tok{font-size:22px;padding-right:14px} .tok i{width:28px;height:28px} .shtop{gap:10px} .shtop img{width:48px;height:48px}
+    .shhead h2{font-size:25px} .shres{font-size:13.5px} .sfoot .big{flex:1} .tabs{align-self:stretch} .tabs button{flex:1} }
+  @media (max-height:560px){ .it .ds{display:none} .items{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))} .earn{padding:6px 12px} .shtop img{width:44px;height:44px} }
   #toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--cream);font:800 14px var(--f-round);
     padding:10px 16px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:opacity .3s,transform .3s;pointer-events:none}
   #toast.hidden{opacity:0;transform:translate(-50%,-10px)}
@@ -389,18 +397,18 @@
 
 <div class="ov hidden" id="shop">
   <div class="card shop">
-    <div class="shead">
-      <div class="shwho"><img id="shImg" alt=""><div><div class="rnd" id="shRound"></div><h2 id="shTitle">Shop</h2></div></div>
-      <div class="tok" title="Tokens: gibt es pro Runde für Schaden, Abschüsse und Siege"><i>T</i><span id="shTok">0</span></div>
+    <div class="shtop">
+      <img id="shImg" alt="" hidden>
+      <div class="shhead"><div class="rnd" id="shRound"></div><h2 id="shTitle">Waffen-Shop</h2><p class="shres" id="shRes"></p></div>
+      <div class="tok" title="Tokens gibt es nach jeder Runde für Mitspielen, Schaden, Abschüsse und Siege"><i></i><span id="shTok">0</span></div>
     </div>
-    <div class="stand" id="shStand"></div>
-    <div class="shsec">Waffen <small>ein Klick = kaufen</small></div>
-    <div class="items" id="shW"></div>
-    <div class="shsec">Extras</div>
-    <div class="items" id="shX"></div>
+    <div class="earn" id="shEarn"></div>
+    <div class="tabs" id="shTabs"><button type="button" data-t="w" class="on">Waffen</button><button type="button" data-t="x">Extras</button></div>
+    <div class="items" id="shItems"></div>
+    <div class="ars" id="shArs"></div>
     <div class="row sfoot">
       <button class="ghost" id="shUndo" type="button">↶ Rückgängig</button>
-      <button class="big" id="shGo" type="button">Runde starten</button>
+      <button class="big" id="shGo" type="button">Weiter</button>
     </div>
   </div>
 </div>
@@ -497,7 +505,11 @@ const EXTRAS = [
   { id:'armor',   name:'Panzerung',   icon:'🧱', price:200, desc:'+20 maximales Leben, für das ganze Match.', have:t => t.maxHp > 100 ? t.maxHp + ' HP' : 0, can:t => t.maxHp < 160, buy:t => { t.maxHp += 20; }, undo:t => { t.maxHp -= 20; } },
   { id:'engine',  name:'Großer Tank', icon:'⛽', price:80,  desc:'+50 Sprit pro Zug, für das ganze Match.', have:t => t.fuelMax > FUEL ? t.fuelMax : 0, can:t => t.fuelMax < FUEL + 150, buy:t => { t.fuelMax += 50; }, undo:t => { t.fuelMax -= 50; } },
 ];
-const ROUNDS = [1, 3, 5], START_TOK = 300;
+const ROUNDS = [1, 3, 5], START_TOK = 0;
+// matches over several rounds: everybody starts with the basics, the shop opens after round 1
+// and unlocks bigger stuff round by round (tier n = available from the n-th shop on)
+const TIER = { shower:1, halving:1, roll:1, pump:1, repair:1, chute:1, shield:1, engine:1, whale:2, airdrop:2, rug:2, tele:2, armor:2, shield2:2, liq:3 };
+const START_MULTI = { sat:Infinity, shower:2, pump:1 };
 
 // ======================================================================
 // Wallet (play money, shared by all Hamstr games via localStorage)
@@ -747,15 +759,15 @@ function newMatch() {
     const free = [0,1,2,3].filter(i => !net.peers.has(i)).slice(0, nb);
     seats = [...humans.map(i => ({ r:ROSTER[i], i, bot:false })), ...free.map(i => ({ r:ROSTER[i], i, bot:true }))].sort((a, b) => a.i - b.i);
   } else seats = ROSTER.slice(0, selH + selB).map((r, i) => ({ r, i, bot: i >= selH }));
+  rounds = net.on ? 1 : selR; roundNo = 0;
   tanks = seats.map(({ r, i, bot }) => mkTank(r, i, bot, W / 2, net.on && !bot ? i : -1));
   // stakes: only solo vs bots (several players on one device would share one wallet)
   stake = selH === 1 && !net.on ? selS : 0;
   pot = 0; earned = 0;
   if (stake > 0) { wallet.add(-stake); pot = stake * tanks.length; }
-  rounds = net.on ? 1 : selR; roundNo = 0;
   ['menu','result','pause','lobby','shop'].forEach(id => UI(id).classList.add('hidden'));
   paused = false;
-  if (rounds > 1) openShop(null); else startRound();
+  startRound();
 }
 // one round: new terrain, everybody repaired, inventory and upgrades stay
 function startRound() {
@@ -784,7 +796,7 @@ function startRound() {
 function endRound(winner) {
   state = 'over'; cur = null; renderCtrl();
   if (winner) winner.wins++;
-  for (const t of tanks) { t.gain = 100 + t.rDmg * 2 + t.rKills * 150 + (t === winner ? 250 : 0); t.tokens += t.gain; }
+  for (const t of tanks) { t.gp = [100, t.rDmg * 2, t.rKills * 150, t === winner ? 250 : 0]; t.gain = t.gp.reduce((a, b) => a + b, 0); t.tokens += t.gain; }
   if (roundNo >= rounds) {
     const best = tanks.slice().sort((a, b) => b.wins - a.wins || b.tDmg - a.tDmg)[0];
     return endMatch(best && best.wins ? best : winner);
@@ -795,7 +807,7 @@ function endRound(winner) {
 function mkTank(r, i, bot, x, peer) {
   return { id:i, char:r.char, name:r.name, color:r.color, bot, peer, x, y:groundAt(x), vy:0, falling:false, fallFrom:0,
     hp:100, shownHp:100, maxHp:100, alive:true, angle: x < W / 2 ? 50 : 130, power:60, fuel:FUEL, fuelMax:FUEL, wsel:'sat',
-    ammo: Object.fromEntries(WEAPONS.map(w => [w.id, w.n])), dmgDealt:0,
+    ammo: Object.fromEntries(WEAPONS.map(w => [w.id, rounds > 1 ? (START_MULTI[w.id] || 0) : w.n])), dmgDealt:0,
     tokens:START_TOK, wins:0, tDmg:0, rDmg:0, rKills:0, shield:0, shieldNext:0, chutes:0, chute:false, lastBy:null, gain:0, hurtT:0, deadT:0, tag: bot ? 'CPU' : (selH === 1 ? 'DU' : `${i+1}P`) };
 }
 
@@ -1542,14 +1554,16 @@ function renderMenu() {
   const n = selH + selB;
   UI('stakeHint').textContent = selH > 1 ? 'Einsätze gibt es nur im Solo-Spiel gegen Bots.' :
     (selS ? `Gewinnst du, holst du den Topf: ${selS * n} Sats. Treffer bringen extra Sats.` : 'Ohne Einsatz, aber Treffer bringen trotzdem ein paar Sats.') +
-    (selR > 1 ? ' Vor jeder Runde kaufst du im Shop mit Tokens neue Waffen und Extras.' : '');
+    (selR > 1 ? ' Runde 1 startet mit Standard-Waffen. Danach öffnet der Shop, mit jeder Runde wird mehr freigeschaltet.' : '');
   store.set('tanks-settings', { selH, selB, selD, selS, selR });
 }
 
 // ---------------------------------------------------------------- shop
-const SHOP = [...WEAPONS.filter(w => w.price).map(w => ({ ...w, kind:'w' })), ...EXTRAS.map(x => ({ ...x, kind:'x' }))];
+const SHOP = [...WEAPONS.filter(w => w.price).map(w => ({ ...w, kind:'w', tier:TIER[w.id] || 1 })), ...EXTRAS.map(x => ({ ...x, kind:'x', tier:TIER[x.id] || 1 }))];
 const SMAP = Object.fromEntries(SHOP.map(it => [it.id, it]));
-const canBuy = (t, it) => t.tokens >= it.price && (it.kind === 'w' || it.can(t));
+const shopTier = () => Math.min(3, roundNo);           // the n-th shop unlocks tier n
+const unlocked = it => it.tier <= shopTier();
+const canBuy = (t, it) => unlocked(it) && t.tokens >= it.price && (it.kind === 'w' || it.can(t));
 function buy(t, it) {
   if (!canBuy(t, it)) return false;
   t.tokens -= it.price;
@@ -1561,8 +1575,7 @@ function botShop(t) {
   const keep = selD === 'hard' ? 0.05 : selD === 'easy' ? 0.4 : 0.2;   // easy bots hoard, hard bots spend
   for (let i = 0; i < 40 && t.tokens > 40; i++) { const it = SMAP[pick(wish)]; if (it.price <= t.tokens * (1 - keep)) buy(t, it); }
 }
-// the shop opens before every round (from round 2 also with the last round's result);
-// on one device the human players take turns, the bots shop on their own
+// between rounds: bots shop on their own, human players on this device take turns
 function openShop(winner) {
   state = 'shop'; cur = null; renderCtrl();
   tanks.filter(t => t.bot).forEach(botShop);
@@ -1571,47 +1584,65 @@ function openShop(winner) {
   ['result','pause'].forEach(id => UI(id).classList.add('hidden'));
   showShopFor(shopQ.shift());
 }
-let shopT = null, shopWinner = null;
+let shopT = null, shopWinner = null, shopTab = 'w';
 function showShopFor(t) {
-  shopT = t; shopUndo = [];
-  UI('shImg').src = `../hodl-boom/assets/${t.char}-${shopWinner === t ? 'wink' : 'happy'}.png`;
+  shopT = t; shopUndo = []; shopTab = 'w';
+  const solo = selH === 1, w = shopWinner, who = solo ? 'Du' : t.name;
+  UI('shImg').hidden = solo;
+  UI('shImg').src = `../hodl-boom/assets/${t.char}-${w === t ? 'wink' : 'happy'}.png`;
   UI('shImg').style.borderColor = t.color;
-  const next = roundNo + 1;
-  UI('shRound').textContent = next === rounds ? `Vor der letzten Runde (${next} von ${rounds})` : `Vor Runde ${next} von ${rounds}`;
-  UI('shTitle').textContent = selH > 1 ? `${t.name} kauft ein` : roundNo ? (shopWinner === t ? 'Runde gewonnen! Shop' : 'Waffen-Shop') : 'Waffen-Shop';
-  UI('shStand').innerHTML = roundNo ? tanks.map(o => `<div><img src="../hodl-boom/assets/${o.char}-idle.png" alt="">${o.name} <b>${'★'.repeat(o.wins) || '☆'}</b> <em>+${o.gain}</em></div>`).join('')
-    : `<div>Jede Runde gibt Tokens: Schaden ×2, Abschuss +150, Rundensieg +250.</div>`;
-  UI('shGo').textContent = shopQ.length ? `Weiter: ${shopQ[0].name}` : (roundNo ? 'Nächste Runde' : 'Los geht\'s!');
+  UI('shRound').textContent = `Runde ${roundNo} von ${rounds} vorbei`;
+  UI('shTitle').textContent = solo ? 'Waffen-Shop' : `${t.name} kauft ein`;
+  const res = !w ? 'Die Runde ging unentschieden aus.' : w === t ? `<b>${solo ? 'Du hast' : t.name + ' hat'} die Runde gewonnen!</b>` : `<b>${w.name}</b> hat die Runde gewonnen.`;
+  UI('shRes').innerHTML = `${res} ${solo ? 'Deine' : ''} Siege: <b>${'★'.repeat(t.wins) || '0'}</b>`;
+  const parts = [[t.gp[0], 'fürs Mitspielen'], [t.gp[1], 'für Schaden'], [t.gp[2], 'für Abschüsse'], [t.gp[3], 'für den Sieg']].filter(p => p[0] > 0);
+  const fresh = SHOP.filter(it => it.tier === shopTier()).map(it => it.name);
+  UI('shEarn').innerHTML = `<b>+${t.gain} Tokens</b><span>${parts.map(p => `${p[0]} ${p[1]}`).join(' · ')}</span>` +
+    (shopTier() === 1 ? `<span class="new">Der Shop ist offen. Was du kaufst, hast du ab der nächsten Runde dabei.</span>`
+      : fresh.length && roundNo === shopTier() ? `<span class="new">Neu freigeschaltet: ${fresh.join(', ')}</span>` : '');
+  UI('shGo').textContent = shopQ.length ? `Weiter: ${shopQ[0].name}` : `Runde ${roundNo + 1} starten`;
   renderShop();
   UI('shop').classList.remove('hidden');
   UI('shop').querySelector('.card').scrollTop = 0;
 }
 function itemHTML(t, it) {
-  const n = it.kind === 'w' ? t.ammo[it.id] || 0 : it.have(t);
-  return `<button type="button" class="it ${canBuy(t, it) ? '' : 'poor'}" data-id="${it.id}" title="${it.desc}">
-    <span class="ic" style="${icoCss(it.id)}">${CELL[it.id] ? '' : it.icon}</span><span class="nm">${it.name}</span>
-    <span class="pr"><i>T</i>${it.price}${it.kind === 'w' && it.pack > 1 ? `<span>· ${it.pack}×</span>` : ''}</span>
-    <span class="ds">${it.desc}</span>${n ? `<span class="own">${it.kind === 'w' ? n + '×' : n}</span>` : ''}</button>`;
+  const lock = !unlocked(it), n = it.kind === 'w' ? t.ammo[it.id] || 0 : it.have(t), poor = !lock && !canBuy(t, it);
+  const price = lock ? `🔒 ab Runde ${it.tier + 1}` : `<i></i>${it.price}${it.kind === 'w' && it.pack > 1 ? ` <small>für ${it.pack} Schuss</small>` : ''}`;
+  return `<button type="button" class="it ${lock ? 'lock' : ''} ${poor ? 'poor' : ''}" data-id="${it.id}">
+    <span class="ic" style="${icoCss(it.id)}">${CELL[it.id] ? '' : it.icon}</span>
+    <span class="tx"><span class="nm">${it.name}</span><span class="ds">${it.desc}</span></span>
+    <span class="buy">${price}</span>${n ? `<span class="own">${it.kind === 'w' ? 'hast ' + n : n}</span>` : ''}</button>`;
+}
+function arsenalHTML(t) {
+  const w = WEAPONS.filter(x => t.ammo[x.id]).map(x => `<span class="a"><span class="wic" style="${icoCss(x.id)}"></span>${t.ammo[x.id] === Infinity ? '∞' : t.ammo[x.id]}</span>`);
+  const x = [];
+  if (t.shieldNext) x.push(`<span class="a"><span class="wic" style="${icoCss('shield')}"></span>${t.shieldNext}</span>`);
+  if (t.chutes) x.push(`<span class="a"><span class="wic" style="${icoCss('chute')}"></span>${t.chutes}</span>`);
+  if (t.maxHp > 100) x.push(`<span class="a"><span class="wic" style="${icoCss('armor')}"></span>${t.maxHp} HP</span>`);
+  if (t.fuelMax > FUEL) x.push(`<span class="a"><span class="wic" style="${icoCss('engine')}"></span>${t.fuelMax}</span>`);
+  return `Dabei in Runde ${roundNo + 1}: ` + [...w, ...x].join('');
 }
 function renderShop() {
   const t = shopT;
   UI('shTok').textContent = t.tokens;
-  UI('shW').innerHTML = SHOP.filter(it => it.kind === 'w').map(it => itemHTML(t, it)).join('');
-  UI('shX').innerHTML = SHOP.filter(it => it.kind === 'x').map(it => itemHTML(t, it)).join('');
+  const list = SHOP.filter(it => it.kind === shopTab && it.tier < rounds).sort((a, b) => (unlocked(b) - unlocked(a)) || a.tier - b.tier || a.price - b.price);
+  UI('shItems').innerHTML = list.map(it => itemHTML(t, it)).join('');
+  UI('shArs').innerHTML = arsenalHTML(t);
+  UI('shTabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t === shopTab));
   UI('shUndo').disabled = !shopUndo.length;
 }
-function shopClick(e) {
+UI('shTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !shopT) return; audio(); sfx('click'); shopTab = b.dataset.t; renderShop(); });
+UI('shItems').addEventListener('click', e => {
   const b = e.target.closest('.it'); if (!b || !shopT) return;
   audio();
   const it = SMAP[b.dataset.id];
+  if (!unlocked(it)) { sfx('hit'); toast(`${it.name} gibt es ab Runde ${it.tier + 1}.`, 1400); return; }
   if (!buy(shopT, it)) { sfx('hit'); toast(shopT.tokens < it.price ? 'Zu wenig Tokens.' : 'Mehr geht davon nicht.', 1200); return; }
   shopUndo.push(it.id); sfx('buy');
   renderShop();
-  const nb = document.querySelector(`.it[data-id="${it.id}"]`); if (nb) { nb.classList.add('flash'); }
+  const nb = UI('shItems').querySelector(`.it[data-id="${it.id}"]`); if (nb) nb.classList.add('flash');
   const tk = UI('shTok').parentElement; tk.classList.remove('bump'); void tk.offsetWidth; tk.classList.add('bump');
-}
-UI('shW').addEventListener('click', shopClick);
-UI('shX').addEventListener('click', shopClick);
+});
 UI('shUndo').addEventListener('click', () => {
   const id = shopUndo.pop(); if (!id) return;
   const it = SMAP[id], t = shopT;
@@ -1913,6 +1944,7 @@ function hostSendRound(to) {
 function applyRound(m) {
   setWorld([m.W, m.H]);
   for (let i = 0; i < W; i++) heights[i] = m.hm[i];
+  rounds = 1; roundNo = 1;
   tanks = m.tl.map(([id, b, peer]) => mkTank(ROSTER[id], id, !!b, W / 2, peer));
   order = m.order; shots = []; particles = []; blasts = []; earned = 0; stake = 0; pot = 0; turnN = -1; cur = null;
   terrainDirty = true; renderTerrain();
