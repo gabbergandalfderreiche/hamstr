@@ -327,6 +327,13 @@ function toast(msg, ms = 2600) {
 // ======================================================================
 const CHARS = ['hamstr', 'sora', 'kuro', 'yuki'];
 const IMG = {};
+// customer sprite atlas (hamsters in three moods + hats); rects are [x, y, w, h]
+const SHEET = new Image(); SHEET.src = 'assets/customers.webp';
+const SPR = {"hamstr-wait":[4,19,247,218],"sora-wait":[262,21,244,213],"kuro-wait":[519,22,242,211],"yuki-wait":[775,22,242,211],"hamstr-happy":[1,271,254,226],"sora-happy":[261,274,245,220],"kuro-happy":[516,276,247,216],"yuki-happy":[772,276,247,216],"hamstr-angry":[0,527,256,226],"sora-angry":[260,528,247,223],"kuro-angry":[516,530,248,220],"yuki-angry":[772,530,248,220],"cap":[11,814,233,164],"crown":[277,812,214,167],"hood":[775,773,241,246]};
+function sprite(k, x, y, w) {
+  const r = SPR[k]; if (!r || !SHEET.complete || !SHEET.naturalWidth) return false;
+  ctx.drawImage(SHEET, r[0], r[1], r[2], r[3], x - w / 2, y, w, w * r[3] / r[2]); return true;
+}
 for (const c of CHARS) for (const p of ['idle', 'happy', 'wink']) { const im = new Image(); im.src = `../hodl-boom/assets/${c}-${p}.png`; IMG[`${c}-${p}`] = im; }
 
 const STORY = [
@@ -1347,34 +1354,54 @@ function drawCustomer(c) {
   const s = L.custS * (c.kind === 'norm' ? 1 : 1.15), bounce = Math.sin(c.bounce * Math.PI) * 14;
   const walk = c.state !== 'wait' ? Math.abs(Math.sin(time * 12)) * 8 : Math.sin(time * 2 + c.id * 9) * 2;
   const shake = c.shakeT > 0 || c.mood === 'angry' ? Math.sin(time * 50) * (c.shakeT > 0 ? 6 : 1.5) : 0;
-  const x = c.x + shake, y = L.counter - s * 0.92 - bounce - walk;
-  const im = IMG[`${c.char}-${c.state === 'out' && c.mood === 'happy' ? 'wink' : 'idle'}`];
-  if (im && im.complete && im.naturalWidth) {
-    ctx.save();
-    if (c.mood === 'angry') { ctx.shadowColor = 'rgba(229,57,53,.9)'; ctx.shadowBlur = 20; }
-    ctx.drawImage(im, x - s / 2, y, s, s);
-    ctx.restore();
+  const x = c.x + shake, y = L.counter - s * 0.86 - bounce - walk;
+  // mood: grumpy when patience runs low, eating a burger when leaving happy
+  const low = c.state === 'wait' && c.pat / c.patMax < 0.28;
+  const mood = c.mood === 'angry' || low ? 'angry' : c.state === 'out' && c.mood === 'happy' ? 'happy' : 'wait';
+  const sw = s * 1.02;
+  if (c.acc === 'hood' && SPR.hood && SHEET.complete && SHEET.naturalWidth) {
+    // only the top of the hood, as a frame behind the head (no strings)
+    const r = SPR.hood, hw = s * 1.3, part = 0.62;
+    ctx.drawImage(SHEET, r[0], r[1], r[2], r[3] * part, x - hw / 2, y - s * 0.14, hw, hw * r[3] * part / r[2]);
   }
-  const hx = x, hy = y + s * 0.2;
+  let drawn = false;
+  ctx.save();
+  if (mood === 'angry' && c.mood === 'angry') { ctx.shadowColor = 'rgba(229,57,53,.85)'; ctx.shadowBlur = 18; }
+  drawn = sprite(`${c.char}-${mood}`, x, y, sw * (SPR[`${c.char}-${mood}`] ? SPR[`${c.char}-${mood}`][2] / 247 : 1));
+  ctx.restore();
+  if (!drawn) {
+    const im = IMG[`${c.char}-${c.state === 'out' && c.mood === 'happy' ? 'wink' : 'idle'}`];
+    if (im && im.complete && im.naturalWidth) ctx.drawImage(im, x - s / 2, y + s * 0.03, s, s);
+  }
+  const hx = x, hy = y + s * 0.27;
   ctx.save(); ctx.strokeStyle = INK; ctx.lineWidth = 3;
-  if (c.acc === 'cap') {
+  if (c.acc === 'cap' && drawn) {
+    sprite('cap', hx + s * 0.02, y - s * 0.12, s * 0.6);
+  } else if (c.acc === 'crown' && drawn) {
+    sprite('crown', hx, y - s * 0.17, s * 0.44);
+  } else if (c.acc === 'hood') {
+    // hood is drawn behind the hamster above
+  } else if (c.acc === 'cap') {
     ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(hx, hy + 4, s * .3, s * .14, 0, Math.PI, 0); ctx.fill();
     ctx.fillStyle = '#f7931a'; ctx.beginPath(); ctx.ellipse(hx, hy + 2, s * .27, s * .12, 0, Math.PI, 0); ctx.fill();
     ctx.fillStyle = INK; rr(ctx, hx - s * .02, hy - 1, s * .36, s * .05, 6); ctx.fill();
     ctx.fillStyle = '#fff'; ctx.font = `900 ${s * .09}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('₿', hx, hy - s * .04);
   } else if (c.acc === 'beanie') {
-    ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(hx, hy + 6, s * .29, s * .17, 0, Math.PI, 0); ctx.fill();
-    ctx.fillStyle = '#8b6cf0'; ctx.beginPath(); ctx.ellipse(hx, hy + 4, s * .26, s * .15, 0, Math.PI, 0); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(hx, hy - s * .13, s * .04, 0, 7); ctx.fill();
+    const hy = y + s * 0.22;
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(hx, hy + 6, s * .4, s * .24, 0, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = '#8b6cf0'; ctx.beginPath(); ctx.ellipse(hx, hy + 3, s * .37, s * .21, 0, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = '#6a4fd0'; rr(ctx, hx - s * .4, hy - s * .02, s * .8, s * .08, 8); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(hx, hy - s * .2, s * .055, 0, 7); ctx.fill(); ctx.stroke();
   } else if (c.acc === 'shades' || c.acc === 'laser') {
-    const ey = y + s * .47;
+    const ey = y + s * .44;
     if (c.acc === 'laser') {
       ctx.globalCompositeOperation = 'lighter';
-      for (const d of [-1, 1]) { const g = ctx.createLinearGradient(hx + d * s * .12, ey, hx + d * s * .7, ey - s * .5); g.addColorStop(0, 'rgba(255,40,40,.9)'); g.addColorStop(1, 'rgba(255,40,40,0)'); ctx.strokeStyle = g; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(hx + d * s * .12, ey); ctx.lineTo(hx + d * s * .7, ey - s * .5); ctx.stroke(); }
+      for (const d of [-1, 1]) { const g = ctx.createLinearGradient(hx + d * s * .16, ey, hx + d * s * .7, ey - s * .5); g.addColorStop(0, 'rgba(255,40,40,.9)'); g.addColorStop(1, 'rgba(255,40,40,0)'); ctx.strokeStyle = g; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(hx + d * s * .16, ey); ctx.lineTo(hx + d * s * .7, ey - s * .5); ctx.stroke(); }
       ctx.globalCompositeOperation = 'source-over';
-      ctx.fillStyle = '#ff3b3b'; for (const d of [-1, 1]) { ctx.beginPath(); ctx.arc(hx + d * s * .12, ey, s * .035, 0, 7); ctx.fill(); }
+      ctx.fillStyle = '#ff3b3b'; for (const d of [-1, 1]) { ctx.beginPath(); ctx.arc(hx + d * s * .16, ey, s * .04, 0, 7); ctx.fill(); }
     } else {
-      ctx.fillStyle = '#14110f'; rr(ctx, hx - s * .24, ey - s * .05, s * .2, s * .1, 8); ctx.fill(); rr(ctx, hx + s * .04, ey - s * .05, s * .2, s * .1, 8); ctx.fill(); ctx.fillRect(hx - s * .05, ey - s * .02, s * .1, s * .02);
+      ctx.fillStyle = '#14110f'; rr(ctx, hx - s * .3, ey - s * .07, s * .26, s * .14, 10); ctx.fill(); rr(ctx, hx + s * .04, ey - s * .07, s * .26, s * .14, 10); ctx.fill(); ctx.fillRect(hx - s * .06, ey - s * .03, s * .12, s * .03);
+      ctx.fillStyle = 'rgba(255,255,255,.35)'; rr(ctx, hx - s * .26, ey - s * .05, s * .08, s * .03, 3); ctx.fill(); rr(ctx, hx + s * .08, ey - s * .05, s * .08, s * .03, 3); ctx.fill();
     }
   } else if (c.acc === 'crown') {
     ctx.fillStyle = '#ffd36b'; ctx.beginPath(); ctx.moveTo(hx - s * .18, hy + 2); ctx.lineTo(hx - s * .2, hy - s * .14); ctx.lineTo(hx - s * .08, hy - s * .05); ctx.lineTo(hx, hy - s * .18); ctx.lineTo(hx + s * .08, hy - s * .05); ctx.lineTo(hx + s * .2, hy - s * .14); ctx.lineTo(hx + s * .18, hy + 2); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -1395,9 +1422,11 @@ function drawCustomer(c) {
   }
   if (c.state !== 'wait') return;
   // order bubble
-  const n = c.order.length, sc = mode === 'port' ? 1.25 : mode === 'wide' ? .85 : 1, cols = mode === 'port' ? Math.min(n, 2) : n, rows = Math.ceil(n / cols);
+  const n = c.order.length, cols = mode === 'port' ? Math.min(n, 2) : n, rows = Math.ceil(n / cols);
   const iw = 80, ih = 70, bw = cols * iw + 16, bh = rows * ih + 18;
-  const left = clamp(x - bw * sc / 2, 6, W - bw * sc - 6), topY = Math.max(mode === 'wide' ? 30 : 38, y - (bh + 12) * sc);
+  const minTop = mode === 'wide' ? 30 : 38, hatTop = y - s * (c.acc === 'crown' ? .17 : c.acc === 'cap' ? .1 : c.acc === 'hood' ? .12 : 0);
+  const sc = clamp((hatTop - minTop) / (bh + 12), .72, mode === 'port' ? 1.25 : mode === 'wide' ? .85 : 1);
+  const left = clamp(x - bw * sc / 2, 6, W - bw * sc - 6), topY = Math.max(minTop, hatTop - (bh + 12) * sc);
   const tail = (x - left) / sc;
   ctx.save(); ctx.translate(left, topY); ctx.scale(sc, sc);
   ctx.fillStyle = INK; rr(ctx, -3, -3, bw + 6, bh + 6, 18); ctx.fill();
