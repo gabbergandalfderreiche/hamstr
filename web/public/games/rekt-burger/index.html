@@ -476,6 +476,21 @@ let money = 0, hearts = 3, timeLeft = 0, spawnT = 0, served = 0, lastTick = 99, 
 let progress = store.get('rektburger-progress', { unlocked: 1, stars: Array(DAYS.length).fill(0) });
 let selDay = Math.min(progress.unlocked, DAYS.length) - 1;
 let bgCv = document.createElement('canvas'), bgDirty = true;
+// painted backdrops per location (focus point fx/fy = what stays in view when cropped)
+const BGIMG = { gasse: { src: 'assets/bg-gasse.webp', fx: .52, fy: .42 } };
+for (const k in BGIMG) { const im = new Image(); im.onload = () => { bgDirty = true; }; im.src = BGIMG[k].src; BGIMG[k].im = im; }
+function photoBg(g, kind, top) {
+  const b = BGIMG[kind]; if (!b || !b.im.complete || !b.im.naturalWidth) return false;
+  const iw = b.im.naturalWidth, ih = b.im.naturalHeight, tk = mode === 'wide' ? 28 : 34; // area under the news ticker
+  const vh = top - tk, sc = Math.max(W / iw, vh / ih), dw = iw * sc, dh = ih * sc;
+  const dx = clamp(W / 2 - b.fx * dw, W - dw, 0), dy = tk + clamp(vh / 2 - b.fy * dh, vh - dh, 0);
+  g.drawImage(b.im, dx, dy, dw, dh);
+  // darken toward the counter so the customers stand out
+  const sh = g.createLinearGradient(0, top * .35, 0, top);
+  sh.addColorStop(0, 'rgba(10,6,14,0)'); sh.addColorStop(1, THEME === 'dark' ? 'rgba(10,6,14,.55)' : 'rgba(10,6,14,.38)');
+  g.fillStyle = sh; g.fillRect(0, 0, W, top);
+  return true;
+}
 resetKitchen();
 function resetKitchen() {
   grill = [null, null, null, null]; prep = [null, null, null]; fryer = { t: -1 }; fries = [false, false, false];
@@ -1104,7 +1119,9 @@ function renderBg() {
   let s = 7 + cfg.loc * 13; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
   const sk = g.createLinearGradient(0, 0, 0, top); const cols = SKY[kind][dark ? 'dark' : 'light'];
   sk.addColorStop(0, cols[0]); sk.addColorStop(1, cols[1]); g.fillStyle = sk; g.fillRect(0, 0, W, top);
-  if (kind === 'gasse') {
+  if (photoBg(g, kind, top)) {
+    // painted backdrop drawn
+  } else if (kind === 'gasse') {
     if (dark) for (let i = 0; i < 60; i++) { g.fillStyle = `rgba(255,240,220,${.2 + r() * .6})`; g.beginPath(); g.arc(r() * W, 40 + r() * top * .4, r() * 1.4 + .3, 0, 7); g.fill(); }
     let x = -20;
     while (x < W) {
