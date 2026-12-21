@@ -119,6 +119,12 @@
     max-width:min(820px,100%);max-height:calc(100dvh - 24px);overflow:hidden;animation:pop .28s cubic-bezier(.2,1.4,.4,1)}
   @keyframes pop{from{transform:scale(.9);opacity:0}}
   .menu{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:18px;align-items:center;padding:clamp(14px,3vh,30px)}
+  .card.menu{position:relative}
+  .exit{position:absolute;top:12px;left:14px;z-index:3;display:inline-flex;align-items:center;gap:6px;font:800 13.5px var(--f-round);color:var(--muted);
+    text-decoration:none;background:var(--seg);border-radius:999px;padding:6px 12px 6px 10px;transition:color .15s,transform .1s}
+  .exit:hover{color:var(--ink);transform:translateX(-2px)}
+  .exit kbd{font:700 10.5px var(--f-body);border:1px solid currentColor;border-radius:5px;padding:0 4px;opacity:.6}
+  @media (hover:none){ .exit kbd{display:none} }
   .hero{display:flex;justify-content:center}
   .hero img{width:min(100%,280px,34vh);filter:drop-shadow(0 14px 18px rgba(201,101,10,.3));animation:bob 2.4s ease-in-out infinite}
   @keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
@@ -176,6 +182,7 @@
 
   @media (max-width:760px){
     .menu{grid-template-columns:1fr;text-align:center;gap:4px}
+    .exit{position:static;justify-self:start;margin-bottom:2px}
     .hero img{width:min(120px,18vh)}
     .tag{margin-inline:auto}
     .opt{justify-content:center}.opt label{width:auto}
@@ -316,6 +323,7 @@
 
 <div class="ov" id="menu">
   <div class="card menu">
+    <a class="exit" href="/games" title="Zurück zur Spiele-Übersicht">← Alle Spiele <kbd>Esc</kbd></a>
     <div class="hero"><img src="assets/hamstr-wink.png" alt="Hamstr-Maskottchen zwinkert"></div>
     <div>
       <h1 class="title">HODL <em>BOOM!</em></h1>
@@ -378,6 +386,7 @@
     <div class="full row">
       <button class="big" id="resume" type="button">Weiter</button>
       <button class="ghost" id="toMenu2" type="button">Menü</button>
+      <button class="ghost" id="toHub" type="button">Alle Spiele</button>
     </div>
   </div>
 </div>
@@ -493,6 +502,13 @@ const UI = id => document.getElementById(id);
   if (bonus === -1) setTimeout(() => toast('Willkommen! 500 Sats Startguthaben (Spielgeld).'), 600);
   else if (bonus > 0) setTimeout(() => toast(`Tagesbonus: +${bonus} Sats`), 600); }
 const visible = id => !UI(id).classList.contains('hidden');
+// quick way back to the games hub: Esc on the start menu, a button in the menu and the pause screen
+UI('toHub').addEventListener('click', () => { location.href = '/games'; });
+addEventListener('keydown', e => {
+  if (e.code !== 'Escape' || !visible('menu') || e.target.closest?.('input,textarea,select')) return;
+  if ([...document.querySelectorAll('.ov')].some(o => o.id !== 'menu' && !o.classList.contains('hidden'))) return;
+  e.preventDefault(); location.href = '/games';
+});
 
 // ======================================================================
 // Images
