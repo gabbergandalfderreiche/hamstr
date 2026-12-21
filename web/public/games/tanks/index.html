@@ -355,12 +355,11 @@
     <div class="hero"><canvas id="heroCv" width="300" height="240" aria-hidden="true"></canvas></div>
     <div>
       <h1 class="title">TANK <em>THE DIP!</em></h1>
-      <p class="tag">Hamster in Panzern. Stell Winkel und Kraft ein, rechne den Wind mit und spreng den Boden unter den anderen weg. Wer als Letzter steht, holt den Topf.</p>
+      <p class="tag">Hamster in Panzern. Stell Winkel und Kraft ein, rechne den Wind mit und spreng den Boden unter den anderen weg. Wer als Letzter steht, gewinnt die Runde.</p>
       <div class="opt"><label>Spieler</label><div class="seg" id="selH"></div></div>
       <div class="opt"><label>Bots</label><div class="seg" id="selB"></div></div>
       <div class="opt"><label>Bot-Level</label><div class="seg" id="selD"></div></div>
-      <div class="opt"><label>Runden</label><div class="seg" id="selR"></div></div>
-      <div class="opt"><label>Einsatz</label><div class="seg" id="selS"></div></div>
+      <div class="opt" id="optS"><label>Einsatz</label><div class="seg" id="selS"></div></div>
       <div class="hint" id="stakeHint"></div>
       <div class="row startrow"><button class="big" id="start" type="button">Los geht's!</button>
         <button class="ghost online" id="goOnline" type="button">🔗 Mit Freunden spielen</button></div>
@@ -512,6 +511,8 @@ const WEAPONS = [
   { id:'repair',  name:'Reparatur',   icon:'🔧', r:0,  dmg:0,  n:1, price:110, pack:1, heal:35, desc:'+35 Leben. Kostet deinen Zug.' },
 ];
 const WMAP = Object.fromEntries(WEAPONS.map(w => [w.id, w]));
+// stakes (Einsatz) stay switched off until the betting version (testnet first); the code stays for later
+const BETTING = false;
 const STAKES = [0, 25, 100, 250];
 // extras: bought in the shop between rounds
 const EXTRAS = [
@@ -615,6 +616,8 @@ function sfx(type, k = 1) {
 // ======================================================================
 let selH = 1, selB = 2, selD = 'normal', selS = 25, selR = 3;
 { const st = store.get('tanks-settings', {}); if (st.selH) selH = st.selH; if (st.selB !== undefined) selB = st.selB; if (st.selD) selD = st.selD; if (st.selS !== undefined) selS = st.selS; if (st.selR) selR = st.selR; }
+if (!BETTING) selS = 0;
+selR = 3;   // fixed: three rounds with the shop in between (online plays one round)
 let state = 'menu';            // menu | aim | fly | settle | over
 let paused = false, time = 0, shake = 0;
 let heights = new Float32Array(W);
@@ -1565,12 +1568,12 @@ function renderMenu() {
   seg('selH', [[1,'1'],[2,'2'],[3,'3'],[4,'4']], selH, v => { selH = +v; renderMenu(); });
   seg('selB', [[0,'0'],[1,'1'],[2,'2'],[3,'3']], selB, v => { selB = +v; renderMenu(); }, v => selH + +v < 2 || selH + +v > 4);
   seg('selD', Object.entries(DIFF).map(([k, d]) => [k, d.label]), selD, v => { selD = v; renderMenu(); });
-  seg('selR', ROUNDS.map(r => [r, r === 1 ? '1 (ohne Shop)' : String(r)]), selR, v => { selR = +v; renderMenu(); });
   seg('selS', STAKES.map(s => [s, s ? `${s} Sats` : 'Ohne']), selS, v => { selS = +v; renderMenu(); }, v => selH > 1 || +v > bal);
   const n = selH + selB;
-  UI('stakeHint').textContent = selH > 1 ? 'Einsätze gibt es nur im Solo-Spiel gegen Bots.' :
-    (selS ? `Gewinnst du, holst du den Topf: ${selS * n} Sats. Treffer bringen extra Sats.` : 'Ohne Einsatz, aber Treffer bringen trotzdem ein paar Sats.') +
-    (selR > 1 ? ' Runde 1 startet mit Standard-Waffen. Danach öffnet der Shop, mit jeder Runde wird mehr freigeschaltet.' : '');
+  const shopTxt = `${selR} Runden: Runde 1 startet mit Standard-Waffen, danach öffnet der Shop und schaltet mit jeder Runde mehr frei.`;
+  UI('optS').style.display = BETTING ? '' : 'none';
+  UI('stakeHint').textContent = !BETTING ? shopTxt + ' Treffer bringen ein paar Sats.' : (selH > 1 ? 'Einsätze gibt es nur im Solo-Spiel gegen Bots.' :
+    (selS ? `Gewinnst du, holst du den Topf: ${selS * n} Sats. Treffer bringen extra Sats.` : 'Ohne Einsatz, aber Treffer bringen trotzdem ein paar Sats.')) + (BETTING ? ' ' + shopTxt : '');
   store.set('tanks-settings', { selH, selB, selD, selS, selR });
 }
 

@@ -440,8 +440,11 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
 };
+// stakes (Einsatz) stay switched off until the betting version (testnet first); the code stays for later
+const BETTING = false;
 let selS = 25;
 { const st = store.get('hodlboom-settings', {}); if (st.selH) selH = st.selH; if (st.selB !== undefined) selB = st.selB; if (st.selD) selD = st.selD; if (st.selS !== undefined) selS = st.selS; }
+if (!BETTING) selS = 0;
 
 // ======================================================================
 // Sats: play money, one wallet shared by all Hamstr games (localStorage)
@@ -1538,7 +1541,9 @@ function renderMenu() {
   const bal = wallet.bal;
   if (selS > bal) selS = STAKES.filter(v => v <= bal).pop() || 0;
   seg('selS', STAKES.map(v => [v, v ? `${v} Sats` : 'Ohne']), selS, v => { selS = +v; renderMenu(); }, v => selH > 1 || +v > bal);
-  UI('stakeHint').textContent = selH > 1 ? 'Einsätze gibt es nur allein gegen Bots oder online mit eigenem Gerät.'
+  UI('optS').style.display = BETTING ? '' : 'none';
+  UI('stakeHint').textContent = !BETTING ? `Wer zuerst ${WIN_TARGET} Runden holt, ist Champion. +${SATS_ROUND} Sats pro gewonnener Runde und +${SATS_CRATE} pro Fiat-Kiste.`
+    : selH > 1 ? 'Einsätze gibt es nur allein gegen Bots oder online mit eigenem Gerät.'
     : selS ? `Wer zuerst ${WIN_TARGET} Runden holt, ist Champion. Bist du das, holst du den Topf: ${selS * (selH + selB)} Sats. Dazu +${SATS_ROUND} pro Runde und +${SATS_CRATE} pro Fiat-Kiste.`
     : `Ohne Einsatz. Trotzdem +${SATS_ROUND} Sats pro gewonnener Runde und +${SATS_CRATE} pro Fiat-Kiste.`;
   UI('keyhelp').innerHTML = UI('touch').classList.contains('show') ? 'Laufen mit dem Joystick, Bombe mit dem <b style="color:#f7931a">₿</b>-Knopf.' : selH === 1
