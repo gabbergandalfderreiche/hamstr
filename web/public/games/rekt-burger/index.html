@@ -120,6 +120,12 @@
   .res h2{font:900 clamp(26px,min(5vw,6vh),42px)/1.05 var(--f-round);margin:0}
   .res p{font:600 14.5px/1.45 var(--f-body);color:var(--muted);margin:0}
   .res .full{grid-column:1/-1}
+  #intro{position:fixed;inset:0;z-index:90;background:#0d0a12;touch-action:none;cursor:pointer}
+  #intro.hidden{display:none}
+  #intro canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  #introSkip{position:absolute;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));z-index:2;border:2px solid rgba(255,255,255,.5);
+    background:rgba(12,8,16,.6);color:#fff;font:800 15px var(--f-round);border-radius:999px;padding:9px 16px;cursor:pointer;backdrop-filter:blur(4px)}
+  #introSkip:hover{background:rgba(12,8,16,.85)}
   .quote{font:800 15px/1.35 var(--f-round)!important;color:var(--ink)!important;background:var(--seg);border-radius:14px;padding:8px 12px;margin-top:6px!important}
   .stars{font-size:clamp(30px,6vh,44px);letter-spacing:4px;line-height:1;margin:2px 0}
   .stars i{font-style:normal;filter:grayscale(1);opacity:.3;display:inline-block}
@@ -127,12 +133,6 @@
   .payout{display:inline-flex;align-items:center;gap:8px;font:900 20px var(--f-round);background:var(--seg);border-radius:999px;padding:6px 16px 6px 6px;margin:8px 0 2px}
   .payout i{width:30px;height:30px;font-size:15px}
   .res .row{margin-top:8px}
-  .story{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 22px;align-items:center;padding:clamp(18px,3vh,30px);width:min(640px,100%)}
-  .story img{width:clamp(110px,24vh,190px);grid-row:span 3;filter:drop-shadow(0 10px 12px rgba(0,0,0,.2))}
-  .story .yr{font:900 14px var(--f-round);color:#fff;background:var(--red);border-radius:999px;padding:4px 12px;justify-self:start}
-  .story h2{font:900 clamp(24px,min(5vw,5.5vh),36px)/1.1 var(--f-round);margin:0}
-  .story p{font:600 15px/1.5 var(--f-body);color:var(--muted);margin:0}
-  .story .row{grid-column:1/-1;justify-content:space-between}
   .dots{display:flex;gap:6px}.dots i{width:9px;height:9px;border-radius:9px;background:var(--line)}.dots i.on{background:var(--red);width:22px}
   #toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--cream);font:800 14px var(--f-round);
     padding:10px 16px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:opacity .3s,transform .3s;pointer-events:none;max-width:92vw;text-align:center}
@@ -152,10 +152,7 @@
     .locs{grid-template-columns:repeat(2,minmax(0,1fr))}
     .res{grid-template-columns:1fr;text-align:center;justify-items:center}
     .res .win{grid-row:auto}
-    .story{grid-template-columns:1fr;text-align:center;justify-items:center}
-    .story img{grid-row:auto}
-    .story .yr{justify-self:center}
-    .how{grid-template-columns:1fr}
+          .how{grid-template-columns:1fr}
   }
   @media (max-width:560px){
     .brand b{font-size:19px}.brand svg{width:30px;height:30px}.brand span{display:none}
@@ -188,7 +185,7 @@
     .hero canvas{width:min(130px,28vh)}
     .title{font-size:clamp(28px,8vh,44px)}
     .big{padding:10px 24px;font-size:17px}
-    .res .win,.story img{width:clamp(70px,24vh,120px)}
+    .res .win{width:clamp(70px,24vh,120px)}
   }
 </style>
 <script>
@@ -240,21 +237,13 @@
       <h1 class="title">REKT <em>BURGER</em></h1>
       <p class="tag">Hamstr war Krypto-Millionär. Auf dem Papier. Nach dem Crash bleibt nur ein Job: Burger flippen, bis die Sats wieder stimmen.</p>
       <div class="locs" id="locs"></div>
-      <div class="row"><button class="big" id="start" type="button">Schicht starten</button><button class="ghost" id="storyBtn" type="button">Story</button></div>
+      <div class="row"><button class="big" id="start" type="button">Schicht starten</button><button class="ghost" id="storyBtn" type="button">▶ Intro</button></div>
       <div class="keys" id="howShort">Antippen oder ziehen: <b>Fleisch</b> auf den Grill, <b>Brötchen</b> aufs Brett, glühendes Patty antippen, <b>Belag</b> drauf, fertigen Burger antippen. <b>Sats</b> auf der Theke einsammeln!</div>
     </div>
   </div>
 </div>
 
-<div class="ov hidden" id="story">
-  <div class="card story">
-    <img id="stImg" alt="">
-    <span class="yr" id="stYr"></span>
-    <h2 id="stTitle"></h2>
-    <p id="stText"></p>
-    <div class="row"><div class="dots" id="stDots"></div><button class="big" id="stNext" type="button">Weiter</button></div>
-  </div>
-</div>
+<div class="hidden" id="intro" aria-label="Intro"><canvas id="introCv"></canvas><button id="introSkip" type="button">Überspringen ⏭</button></div>
 
 <div class="ov hidden" id="result">
   <div class="card res">
@@ -345,11 +334,6 @@ function sprite(k, x, y, w) {
 }
 for (const c of CHARS) for (const p of ['idle', 'happy', 'wink']) { const im = new Image(); im.src = `../hodl-boom/assets/${c}-${p}.png`; IMG[`${c}-${p}`] = im; }
 
-const STORY = [
-  { yr:'2021', img:'hamstr-happy', title:'Hamstr, der Krypto-Wal', text:'Lambo-Poster an der Wand, Laseraugen im Profilbild und ein Depot, das nur nach oben kannte. Auf dem Papier war Hamstr reich.' },
-  { yr:'Der Crash', img:'kuro-idle', title:'Alles rekt.', text:'Eine Kerze. Eine einzige, sehr lange, sehr rote Kerze. Danach war das Depot leer und das Lambo-Poster auf Kleinanzeigen.' },
-  { yr:'Heute', img:'hamstr-wink', title:'Neuer Job: Burger flippen', text:'Bei REKT BURGER gibt es Arbeit für alle, die es nicht geschafft haben. Jeder Burger bringt Sats. Vielleicht reicht es ja irgendwann wieder für den Mond.' },
-];
 const LOCS = [
   { name:'Bärenmarkt-Gasse', e:'🐻', bg:'gasse', news:['BTC fällt auf neues Jahrestief. Hamster verkauft Laptop.', 'Analyst: "Das ist der Boden." (Zum 14. Mal diese Woche)', 'Lambo-Händler meldet Rekord bei Rückgaben.', 'Experten raten: Einfach mal einen Burger essen.'] },
   { name:'Krypto-Konferenz', e:'🎤', bg:'konf', news:['Keynote: "Wir sind noch früh." Publikum nickt müde.', 'Neuer Coin verspricht 1000x. Gründer leider nicht erreichbar.', 'WAGMI-Panel wegen Burger-Pause verschoben.', 'Influencer verkauft Kurs: "Reich werden mit Kursen"'] },
@@ -514,7 +498,7 @@ function newShift(i) {
   tickerText = loc.news.slice().sort(() => Math.random() - .5).join('     +++     ');
   tickerX = 0;
   state = 'open'; shutter = 1; paused = false;
-  ['menu', 'result', 'pause', 'story'].forEach(id => UI(id).classList.add('hidden'));
+  ['menu', 'result', 'pause'].forEach(id => UI(id).classList.add('hidden'));
   UI('lvlChip').innerHTML = `Tag ${i + 1} <small>${loc.name}</small>`;
   UI('goalTxt').textContent = `/ ${cfg.goal}`;
   renderHud(true);
@@ -847,7 +831,6 @@ cv.addEventListener('pointercancel', e => endDrag(e, true));
 addEventListener('keydown', e => {
   audio();
   const k = e.code;
-  if (visible('story') && (k === 'Enter' || k === 'Space')) { e.preventDefault(); UI('stNext').click(); return; }
   if (visible('menu') && (k === 'Enter' || k === 'Space')) { e.preventDefault(); startSel(); return; }
   if (visible('result') && k === 'Enter') { e.preventDefault(); (UI('next').style.display !== 'none' ? UI('next') : UI('again')).click(); return; }
   if (visible('result') && k === 'Escape') { showMenu(); return; }
@@ -1599,27 +1582,280 @@ UI('locs').addEventListener('click', e => { const b = e.target.closest('.day'); 
 function startSel() { audio(); newShift(selDay); }
 function showMenu() {
   state = 'menu'; paused = false; resetKitchen(); shutter = 0;
-  ['result', 'pause', 'story'].forEach(id => UI(id).classList.add('hidden'));
+  ['result', 'pause'].forEach(id => UI(id).classList.add('hidden'));
   UI('menu').classList.remove('hidden');
   selDay = Math.min(progress.unlocked, DAYS.length) - 1;
   renderMenu();
 }
-let storyI = 0;
-function showStory(i) {
-  storyI = i; const s = STORY[i];
-  UI('stImg').src = `../hodl-boom/assets/${s.img}.png`;
-  UI('stImg').style.filter = i === 1 ? 'grayscale(.6) drop-shadow(0 10px 12px rgba(0,0,0,.2))' : '';
-  UI('stYr').textContent = s.yr; UI('stTitle').textContent = s.title; UI('stText').textContent = s.text;
-  UI('stDots').innerHTML = STORY.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('');
-  UI('stNext').textContent = i < STORY.length - 1 ? 'Weiter' : 'Zur Arbeit!';
-  UI('menu').classList.add('hidden'); UI('story').classList.remove('hidden');
+// ======================================================================
+// Intro cartoon (skippable): Hamstr gets thrown out of the crypto exchange
+// and ends up flipping burgers. Drawn live on its own canvas.
+// ======================================================================
+const INTRO_IMG = new Image(); INTRO_IMG.src = 'assets/intro.webp';
+const ISPR = { burger:[0,0,220,205], patty:[224,0,220,153], grill:[448,0,220,156], fries:[672,0,198,220], limo:[874,0,143,220] };
+const INTRO_LEN = 18;
+const CAPS = [
+  [2.7, 5.9, 'Hamstr. Krypto-Wal. Bis heute Morgen um 9:00.'],
+  [6.0, 8.9, 'Bärenmarkt. Rausgeflogen. 0 Sats, 0 Plan.'],
+  [9.9, 11.7, 'Moment … die zahlen in Burgern?'],
+];
+let intro = null;
+function playIntro() {
+  const ov = UI('intro'), cv = UI('introCv');
+  ov.classList.remove('hidden');
+  UI('menu').classList.add('hidden');
+  const rain = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random(), s: .6 + Math.random() * .8 }));
+  intro = { t: 0, last: performance.now(), cv, g: cv.getContext('2d'), rain, coins: [], fired: {}, done: false };
+  sizeIntro();
+  requestAnimationFrame(introFrame);
 }
-UI('stNext').addEventListener('click', () => {
-  audio(); sfx('pop');
-  if (storyI < STORY.length - 1) showStory(storyI + 1);
-  else { store.set('rektburger-story', 1); UI('story').classList.add('hidden'); UI('menu').classList.remove('hidden'); }
-});
-UI('storyBtn').addEventListener('click', () => { audio(); showStory(0); });
+function sizeIntro() {
+  if (!intro) return;
+  const d = Math.min(2, devicePixelRatio || 1);
+  intro.cv.width = Math.round(innerWidth * d); intro.cv.height = Math.round(innerHeight * d);
+}
+function endIntro() {
+  if (!intro) return;
+  intro = null; store.set('rektburger-story', 1);
+  UI('intro').classList.add('hidden');
+  if (state === 'menu') UI('menu').classList.remove('hidden');
+}
+UI('introSkip').addEventListener('click', e => { e.stopPropagation(); audio(); sfx('pop'); endIntro(); });
+UI('intro').addEventListener('pointerdown', () => { audio(); if (intro && intro.t > 12.6) endIntro(); });
+addEventListener('keydown', e => { if (intro && ['Escape', 'Space', 'Enter', 'NumpadEnter'].includes(e.code)) { e.preventDefault(); e.stopImmediatePropagation(); endIntro(); } }, true);
+addEventListener('resize', sizeIntro);
+
+function introFrame(now) {
+  if (!intro) return;
+  const I = intro, dt = Math.min(0.05, (now - I.last) / 1000); I.last = now; I.t += dt;
+  const once = (k, at, fn) => { if (I.t >= at && !I.fired[k]) { I.fired[k] = 1; fn(); } };
+  once('door', 0.7, () => sfx('shutter'));
+  once('whoosh', 1.5, () => { if (ac && !muted) noise(0.5, 400, 2400, 0.12); });
+  once('thud', 2.4, () => { I.shake = 14; if (ac && !muted) { tone('sine', 140, 50, 0.35, 0.3); noise(0.25, 300, 120, 0.2); }
+    for (let i = 0; i < 16; i++) I.coins.push({ x: 60, y: 150, vx: (Math.random() - .5) * 700, vy: -300 - Math.random() * 450, r: Math.random() * 6, l: 1.6 }); });
+  once('slam', 3.0, () => { I.shake = 6; if (ac && !muted) noise(0.2, 200, 90, 0.25); });
+  once('sad', 6.0, () => sfx('lose'));
+  once('neon', 8.6, () => { if (ac && !muted) { tone('sawtooth', 120, 120, 0.4, 0.03); tone('square', 60, 60, 0.4, 0.02); } });
+  once('bonk', 9.8, () => { I.shake = 8; if (ac && !muted) { tone('square', 700, 180, 0.18, 0.08); tone('sine', 300, 900, 0.25, 0.06, 0.12); } });
+  once('idea', 10.4, () => sfx('bell'));
+  once('wipe', 11.7, () => { if (ac && !muted) noise(0.5, 600, 3000, 0.1); });
+  once('title', 12.8, () => { I.shake = 16; sfx('win'); });
+  for (let k = 0; k < 4; k++) once('flip' + k, 13.3 + k * 1.1, () => sfx('sizzle'));
+  for (const c of I.coins) { c.vy += 1400 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.r += dt * 9; c.l -= dt; if (c.y > 222) { c.y = 222; c.vy *= -.35; c.vx *= .6; } }
+  I.coins = I.coins.filter(c => c.l > 0);
+  I.shake = Math.max(0, (I.shake || 0) - dt * 40);
+  drawIntro(I);
+  if (I.t >= INTRO_LEN) { endIntro(); return; }
+  requestAnimationFrame(introFrame);
+}
+
+const ease = x => x < 0 ? 0 : x > 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const span = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
+function iSprite(g, img, r, x, y, w, rot = 0, alpha = 1) {
+  if (!img.complete || !img.naturalWidth) return;
+  const h = w * r[3] / r[2];
+  g.save(); g.globalAlpha *= alpha; g.translate(x, y); if (rot) g.rotate(rot);
+  g.drawImage(img, r[0], r[1], r[2], r[3], -w / 2, -h / 2, w, h); g.restore();
+}
+function paperHat(g, x, y, w) {
+  // the chain's red paper hat, centered at x, bottom edge at y
+  const h = w * .42;
+  g.fillStyle = INK; g.beginPath(); g.moveTo(x - w / 2, y); g.lineTo(x - w * .36, y - h); g.lineTo(x + w * .36, y - h); g.lineTo(x + w / 2, y); g.closePath(); g.fill();
+  g.fillStyle = '#d7372f'; g.beginPath(); g.moveTo(x - w * .45, y - 3); g.lineTo(x - w * .33, y - h + 4); g.lineTo(x + w * .33, y - h + 4); g.lineTo(x + w * .45, y - 3); g.closePath(); g.fill();
+  g.fillStyle = '#fff'; g.font = `900 ${w * .2}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('REKT', x, y - h * .5);
+}
+function neonText(g, txt, x, y, size, col, on) {
+  g.save(); g.font = `900 ${size}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  if (on) { g.shadowColor = col; g.shadowBlur = size * .6; g.fillStyle = col; g.fillText(txt, x, y); g.shadowBlur = size * .2; }
+  g.fillStyle = on ? '#fff' : 'rgba(255,255,255,.12)'; g.fillText(txt, x, y); g.restore();
+}
+function drawIntro(I) {
+  const g = I.g, cw = I.cv.width, ch = I.cv.height, t = I.t;
+  const u = Math.min(cw / 1000, ch / 640);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#0d0a12'; g.fillRect(0, 0, cw, ch);
+  const sx = (Math.random() - .5) * (I.shake || 0) * u, sy = (Math.random() - .5) * (I.shake || 0) * u;
+  if (t < 11.7 + 0.5) drawStreet(I, g, cw, ch, u, t, sx, sy);
+  if (t >= 11.7) drawKitchenScene(I, g, cw, ch, u, t, sx, sy);
+  // wipe: red bands sweep across
+  if (t >= 11.5 && t < 12.6) {
+    const p = span(t, 11.5, 12.6);
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    for (let i = 0; i < 6; i++) {
+      const k = clamp(p * 2.2 - i * .12, 0, 2), x0 = k < 1 ? -cw + ease(k) * cw * 1.2 : (ease(k - 1)) * cw * 1.2;
+      g.fillStyle = i % 2 ? '#f7931a' : '#d7372f'; g.fillRect(x0 - cw * .1, i * ch / 6, cw * 1.1, ch / 6 + 2);
+    }
+  }
+  // fade in
+  if (t < .6) { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = `rgba(13,10,18,${1 - t / .6})`; g.fillRect(0, 0, cw, ch); }
+  // captions
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  for (const [a, b, txt] of CAPS) if (t >= a && t < b) caption(g, cw, ch, u, txt.slice(0, Math.floor((t - a) * 34)), Math.min(1, (b - t) * 4));
+  if (t > 14.6) {
+    const pul = .75 + Math.sin(t * 5) * .25, fs = Math.max(17 * cw / innerWidth, 26 * u);
+    g.globalAlpha = pul; g.font = `900 ${fs}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const hint = matchMedia('(pointer: coarse)').matches ? 'Tippen zum Weiter' : 'Klicken zum Weiter';
+    g.lineJoin = 'round'; g.lineWidth = fs * .3; g.strokeStyle = 'rgba(20,8,10,.85)'; g.strokeText(hint, cw / 2, ch - fs * 1.6);
+    g.fillStyle = '#fff'; g.fillText(hint, cw / 2, ch - fs * 1.6); g.globalAlpha = 1;
+  }
+}
+function caption(g, cw, ch, u, txt, a) {
+  if (!txt) return;
+  const px = cw / innerWidth, port = ch > cw, fs = Math.max((port ? 19 : 17) * px, 30 * u);
+  g.font = `900 ${fs}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const w = Math.min(cw * .92, g.measureText(txt).width + fs * 1.6), y = port ? ch * .78 : ch - fs * 2;
+  g.globalAlpha = a; g.fillStyle = 'rgba(12,8,16,.82)'; rr(g, cw / 2 - w / 2, y - fs * .95, w, fs * 1.9, fs * .5); g.fill();
+  g.fillStyle = '#fff'; g.fillText(txt, cw / 2, y + 1, w - fs); g.globalAlpha = 1;
+}
+function drawStreet(I, g, cw, ch, u, t, sx, sy) {
+  // backdrop: the painted alley, cover-fit, darkened
+  const bg = BGIMG.gasse && BGIMG.gasse.im;
+  if (bg && bg.complete && bg.naturalWidth) {
+    const sc = Math.max(cw / bg.naturalWidth, ch / bg.naturalHeight) * 1.05, dw = bg.naturalWidth * sc, dh = bg.naturalHeight * sc;
+    g.drawImage(bg, (cw - dw) / 2 + sx * .4, (ch - dh) / 2 + sy * .4, dw, dh);
+  }
+  g.fillStyle = 'rgba(8,4,14,.45)'; g.fillRect(0, 0, cw, ch);
+  // world: origin at screen centre, 1 unit = u px. Portrait phones zoom in and the camera follows the action.
+  const port = ch > cw * 1.1, su = port ? cw / 560 : u;
+  const camX = !port ? 0 : t < 1.4 ? -230 : t < 2.5 ? -230 + 290 * ease(span(t, 1.4, 2.5)) : t < 8.5 ? 60 : 60 + 120 * ease(span(t, 8.5, 9.2));
+  g.setTransform(su, 0, 0, su, cw / 2 - camX * su + sx, ch / 2 + sy);
+  // pavement
+  g.fillStyle = 'rgba(10,8,16,.75)'; g.fillRect(-2000, 230, 4000, 1000);
+  g.fillStyle = 'rgba(247,147,26,.35)'; g.fillRect(-2000, 228, 4000, 3);
+  // exchange building on the left
+  g.fillStyle = '#1b1626'; g.fillRect(-1400, -420, 1000 + 450, 650);
+  g.fillStyle = '#251d33'; for (let y = -400; y < 220; y += 36) g.fillRect(-1400, y, 1450, 3);
+  // sign
+  neonText(g, 'KRYPTO-BÖRSE', -300, -205, 44, '#3ad1ff', t > .3);
+  g.fillStyle = '#120c18'; rr(g, -420, -170, 240, 44, 10); g.fill();
+  neonText(g, `BTC ▼ ${t > 1 ? '-69' : '-12'}%`, -300, -148, 26, '#ff3b5c', Math.sin(t * 9) > -.6);
+  // door
+  const open = t < 3.0 ? ease(span(t, .7, 1.0)) : 1 - ease(span(t, 3.0, 3.15));
+  g.fillStyle = '#0a0710'; g.fillRect(-380, -110, 160, 340);
+  if (open > 0) { const lg = g.createLinearGradient(-380, 0, -220, 0); lg.addColorStop(0, '#ffe7a8'); lg.addColorStop(1, '#ffb347'); g.fillStyle = lg; g.fillRect(-380, -110, 160 * open, 340); }
+  g.fillStyle = '#3b2b4f'; g.fillRect(-380 + 160 * open, -110, 160 * (1 - open), 340);
+  g.strokeStyle = '#000'; g.lineWidth = 6; g.strokeRect(-380, -110, 160, 340);
+  if (t > 3.15) { // "closed for bulls" sign on the door
+    g.save(); g.translate(-300, -10); g.rotate(Math.sin(t * 3) * .05);
+    g.fillStyle = '#fff3d6'; rr(g, -62, -22, 124, 44, 6); g.fill(); g.strokeStyle = INK; g.lineWidth = 3; g.stroke();
+    g.fillStyle = INK; g.font = `900 17px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('NUR BÄREN', 0, 1); g.restore();
+  }
+  // bear arm in a suit sleeve (0.9 .. 2.9)
+  const armOut = t < 1.9 ? ease(span(t, .9, 1.3)) : 1 - ease(span(t, 2.3, 2.9));
+  if (armOut > 0) {
+    const ax = -300 + armOut * 150, swing = t > 1.3 && t < 1.6 ? -span(t, 1.3, 1.5) * .9 : t >= 1.6 ? -.9 + span(t, 1.6, 1.9) * .9 : 0;
+    g.save(); g.translate(-300, -10); g.rotate(swing);
+    g.fillStyle = '#1d2433'; g.fillRect(0, -22, ax + 300 - 10, 44);
+    g.fillStyle = '#fff'; g.fillRect(ax + 300 - 40, -24, 22, 48);
+    g.fillStyle = '#7a4a2a'; g.beginPath(); g.ellipse(ax + 300 + 10, 0, 34, 30, 0, 0, 7); g.fill();
+    g.strokeStyle = '#2a170b'; g.lineWidth = 4; g.stroke();
+    g.fillStyle = '#f3ead8'; for (let k = -1; k <= 1; k++) { g.beginPath(); g.moveTo(ax + 340, k * 14 - 5); g.lineTo(ax + 356, k * 14); g.lineTo(ax + 340, k * 14 + 5); g.fill(); }
+    g.restore();
+  }
+  // hamster: dangling (1.0-1.5), flying (1.5-2.4), sitting in the box after
+  const idle = IMG['hamstr-idle'];
+  if (t >= 1.0 && t < 1.5 && idle.complete) {
+    const k = ease(span(t, 1.0, 1.3)); g.save(); g.translate(-300 + k * 150 + 160, 40); g.rotate(Math.sin(t * 14) * .12); g.drawImage(idle, -80, -40, 160, 160); g.restore();
+  } else if (t >= 1.5 && t < 2.4 && idle.complete) {
+    const p = span(t, 1.5, 2.4), x = -140 + (60 - -140) * p, y = 60 + (130 - 60) * p - Math.sin(p * Math.PI) * 330;
+    g.save(); g.translate(x, y); g.rotate(p * Math.PI * 4); g.drawImage(idle, -85, -85, 170, 170); g.restore();
+  }
+  // cardboard box with his stuff (thrown 1.3 -> lands 2.2)
+  if (t >= 1.3) {
+    const p = span(t, 1.3, 2.2), bx = -200 + 260 * p, by = (t < 2.2 ? 60 + 110 * p - Math.sin(p * Math.PI) * 220 : 170), rot = t < 2.2 ? (1 - p) * 1.4 : 0;
+    // hamster sits inside after landing
+    if (t >= 2.4) {
+      const squash = t < 2.7 ? 1 - Math.sin(span(t, 2.4, 2.7) * Math.PI) * .18 : 1;
+      const mood = t < 6 ? 'wait' : t < 10.1 ? 'angry' : 'happy';
+      const r = SPR[`hamstr-${mood}`];
+      if (r && SHEET.complete) { const w = 240, h = w * r[3] / r[2] * squash; g.drawImage(SHEET, r[0], r[1], r[2], r[3], 60 - w / 2, 175 - h + 20, w, h); }
+      // dazed stars
+      if (t < 6) for (let k = 0; k < 3; k++) { const a = t * 4 + k * 2.1; star(g, 60 + Math.cos(a) * 90, 20 + Math.sin(a) * 22, 13); }
+      // personal rain cloud
+      if (t > 5 && t < 9.9) {
+        const ca = Math.min(1, (t - 5) * 2, (9.9 - t) * 3); g.globalAlpha = ca;
+        g.fillStyle = '#6b6f80'; for (const [dx, dy, r2] of [[-40, 0, 32], [0, -14, 40], [42, 0, 30], [0, 10, 34]]) { g.beginPath(); g.arc(60 + dx, -95 + dy, r2, 0, 7); g.fill(); }
+        g.strokeStyle = '#8fc8ff'; g.lineWidth = 3; for (let k = 0; k < 7; k++) { const dx = -60 + k * 20, dy = ((t * 400 + k * 37) % 120); g.beginPath(); g.moveTo(60 + dx, -60 + dy); g.lineTo(60 + dx - 4, -48 + dy); g.stroke(); }
+        g.globalAlpha = 1;
+      }
+    }
+    g.save(); g.translate(bx, by); g.rotate(rot);
+    g.fillStyle = '#c98b4b'; g.fillRect(-110, -30, 220, 92); g.strokeStyle = '#3b2412'; g.lineWidth = 5; g.strokeRect(-110, -30, 220, 92);
+    g.fillStyle = '#b5773a'; g.beginPath(); g.moveTo(-110, -30); g.lineTo(-140, -60); g.lineTo(-60, -60); g.lineTo(-40, -30); g.closePath(); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(110, -30); g.lineTo(140, -60); g.lineTo(60, -60); g.lineTo(40, -30); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = '#3b2412'; g.font = `900 22px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('MEIN ZEUG', 0, 18);
+    g.restore();
+  }
+  // coins bouncing out
+  for (const c of I.coins) { g.save(); g.globalAlpha = Math.min(1, c.l * 2); g.translate(c.x, c.y); g.scale(Math.cos(c.r), 1); g.fillStyle = '#f7b733'; g.beginPath(); g.arc(0, 0, 13, 0, 7); g.fill(); g.strokeStyle = '#8a5a08'; g.lineWidth = 3; g.stroke(); g.fillStyle = '#fff6dc'; g.font = `900 14px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('₿', 0, 1); g.restore(); }
+  // REKT BURGER "help wanted" neon on the right
+  if (t > 8.6) {
+    const flick = t < 9.3 ? Math.sin(t * 60) > 0 : true;
+    g.fillStyle = '#140d1c'; rr(g, 200, -228, 270, 140, 18); g.fill(); g.strokeStyle = '#d7372f'; g.lineWidth = 5; g.stroke();
+    neonText(g, 'REKT BURGER', 335, -185, 36, '#ff4d3d', flick);
+    neonText(g, 'AUSHILFE GESUCHT', 335, -128, 22, '#ffd36b', flick && t > 9.1);
+  }
+  // burger flies in and bonks him (9.0 -> 9.8), then he holds/eats it (happy sprite has one)
+  if (t > 9.0 && t < 9.95 && INTRO_IMG.complete) {
+    const p = span(t, 9.0, 9.8), x = 335 - 275 * p, y = -140 + 130 * p - Math.sin(p * Math.PI) * 120;
+    iSprite(g, INTRO_IMG, ISPR.burger, x, y, 110, p * 8);
+  }
+  // idea bulb
+  if (t > 10.4 && t < 11.8) {
+    const p = ease(span(t, 10.4, 10.7));
+    g.save(); g.translate(125, -80); g.scale(p, p);
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, 62, 0, 7); g.fill(); g.strokeStyle = INK; g.lineWidth = 4; g.stroke();
+    g.beginPath(); g.arc(-62, 70, 12, 0, 7); g.fill(); g.stroke(); g.beginPath(); g.arc(-92, 100, 7, 0, 7); g.fill(); g.stroke();
+    g.shadowColor = '#ffd36b'; g.shadowBlur = 30; g.fillStyle = '#ffe066'; g.beginPath(); g.arc(0, -8, 26, 0, 7); g.fill(); g.shadowBlur = 0;
+    g.fillStyle = '#9aa0aa'; g.fillRect(-12, 16, 24, 18); g.strokeStyle = INK; g.lineWidth = 3; g.strokeRect(-12, 16, 24, 18);
+    g.restore();
+  }
+  // rain over everything
+  g.setTransform(1, 0, 0, 1, 0, 0); g.strokeStyle = 'rgba(170,200,255,.35)'; g.lineWidth = Math.max(1, 1.5 * u);
+  for (const d of I.rain) { const y = ((d.y + t * 1.4 * d.s) % 1) * ch, x = d.x * cw - y * .12; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 6 * u, y + 26 * u * d.s); g.stroke(); }
+}
+function star(g, x, y, r) {
+  g.save(); g.translate(x, y); g.fillStyle = '#ffe066'; g.strokeStyle = INK; g.lineWidth = 2.5; g.beginPath();
+  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr2 = i % 2 ? r * .45 : r; g.lineTo(Math.cos(a) * rr2, Math.sin(a) * rr2); }
+  g.closePath(); g.fill(); g.stroke(); g.restore();
+}
+function drawKitchenScene(I, g, cw, ch, u, t, sx, sy) {
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  // rotating sunburst
+  g.save(); g.translate(cw / 2, ch * .45); g.rotate(t * .25);
+  g.fillStyle = '#d7372f'; g.fillRect(-cw * 2, -ch * 2, cw * 4, ch * 4);
+  g.fillStyle = '#e8572c'; for (let i = 0; i < 16; i++) { g.rotate(Math.PI / 8); g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.max(cw, ch) * 1.2, -90 * u); g.lineTo(Math.max(cw, ch) * 1.2, 90 * u); g.closePath(); if (i % 2) g.fill(); }
+  g.restore();
+  const port = ch > cw * 1.1, ku = port ? cw / 760 : u, hy = port ? 60 : 30;
+  g.setTransform(ku, 0, 0, ku, cw / 2 + sx, ch / 2 + sy);
+  // hamster with paper hat behind the grill
+  const r = SPR['hamstr-wait'];
+  if (r && SHEET.complete) { const w = 300, h = w * r[3] / r[2]; g.drawImage(SHEET, r[0], r[1], r[2], r[3], -w / 2, hy - h + 120, w, h); paperHat(g, -4, hy - h + 160, 170); }
+  // grill in front
+  iSprite(g, INTRO_IMG, ISPR.grill, 0, hy + 175, 340);
+  // flipping patty
+  const ph = (t - 13.3) / 1.1, k = ph - Math.floor(ph);
+  if (t > 13.3) { const y = hy + 105 - Math.sin(k * Math.PI) * 150; iSprite(g, INTRO_IMG, ISPR.patty, 95, y, 110, k * Math.PI * 2); }
+  // flames
+  for (let i = 0; i < 6; i++) { const fx = -120 + i * 48, fh = 30 + Math.sin(t * 12 + i * 2) * 12; g.fillStyle = i % 2 ? 'rgba(255,190,60,.85)' : 'rgba(255,110,40,.85)'; g.beginPath(); g.moveTo(fx - 14, hy + 140); g.quadraticCurveTo(fx, hy + 140 - fh * 2, fx + 14, hy + 140); g.fill(); }
+  // fries and drink as props
+  iSprite(g, INTRO_IMG, ISPR.fries, -300, hy + 150, 120, -.08);
+  iSprite(g, INTRO_IMG, ISPR.limo, 300, hy + 150, 90, .08);
+  // title slam
+  if (t > 12.8) {
+    const p = span(t, 12.8, 13.1), s = 3 - 2 * ease(p), ty = port ? -300 : -230;
+    g.save(); g.translate(0, ty); g.scale(s, s); g.rotate(-.04);
+    g.font = `900 84px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    g.lineWidth = 16; g.strokeStyle = INK; g.strokeText('REKT BURGER', 0, 0);
+    g.fillStyle = '#fff'; g.fillText('REKT BURGER', 0, 0);
+    g.restore();
+    if (t > 13.4) {
+      g.globalAlpha = span(t, 13.4, 13.8); g.font = `900 28px ${FONT}`; g.textAlign = 'center'; g.fillStyle = '#ffe9cf';
+      g.fillText('Vom Krypto-Wal zum Burger-Flipper', 0, ty + 70); g.globalAlpha = 1;
+    }
+  }
+}
+
+UI('storyBtn').addEventListener('click', () => { audio(); playIntro(); });
 function togglePause() {
   if (state !== 'play') return;
   paused = !paused; drag = null;
@@ -1689,7 +1925,7 @@ UI('theme').textContent = THEME === 'dark' ? '☀️' : '🌙';
   if (bonus === -1) setTimeout(() => toast('Willkommen! 500 Sats Startguthaben (Spielgeld).'), 600);
   else if (bonus > 0) setTimeout(() => toast(`Tagesbonus: +${bonus} Sats`), 600); }
 setWorld(); fit(); goalMarks(); renderHud(true); renderMenu();
-if (!store.get('rektburger-story', 0)) showStory(0);
+if (!store.get('rektburger-story', 0)) playIntro();
 IMG['hamstr-happy'].addEventListener('load', drawHero, { once: true });
 drawHero();
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { bgDirty = true; fit(); drawHero(); });
