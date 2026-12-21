@@ -9,6 +9,7 @@ import { TurboTeaser } from "@/components/turbo/TurboTeaser";
 import { BET_APP, TAX_TOOL } from "@/lib/partners";
 import { GermanFlag } from "@/components/GermanFlag";
 import { Transparency } from "@/components/Transparency";
+import { Universe } from "@/components/Universe";
 import { VAULTS } from "@/lib/vaults";
 import { localePath } from "@/i18n";
 import { getDictionary, getLocale } from "@/i18n/server";
@@ -95,52 +96,7 @@ export default async function Home() {
 
         <LiveStats />
 
-        {/* Hamstr universe: the other Hamstr products. DeFi stays the main product of this page. */}
-        <section id="universe" className="border-b border-line">
-          <div className="mx-auto max-w-6xl px-4 py-12">
-            <h2 className="font-display text-3xl font-extrabold md:text-4xl">{u.title}</h2>
-            <p className="mt-2 text-muted">{u.sub}</p>
-            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <UniverseCard
-                href={appHref}
-                art={<Hamster size={72} mood="sparkle" title="" />}
-                badge={u.here}
-                title={u.defi.title}
-                text={u.defi.text}
-                cta={u.defi.cta}
-                current
-              />
-              <UniverseCard
-                href="https://price.hamstr.online"
-                external
-                art={<Hamster size={72} mood="happy" coin={false} title="" />}
-                badge={u.price.badge}
-                title={u.price.title}
-                text={u.price.text}
-                cta={u.price.cta}
-              />
-              <UniverseCard
-                href="/games"
-                art={<Hamster size={72} mood="wink" coin={false} title="" />}
-                badge={u.games.badge}
-                title={u.games.title}
-                text={u.games.text}
-                cta={u.games.cta}
-              />
-              <UniverseCard
-                href={`${BET_APP.url}/${locale}`}
-                external
-                // eslint-disable-next-line @next/next/no-img-element
-                art={<img src="/lion-leap.png" alt="" className="h-[72px] w-auto" draggable={false} />}
-                badge={l.bet.badge}
-                title={l.bet.title}
-                text={l.bet.text}
-                note={l.bet.note}
-                cta={l.bet.cta}
-              />
-            </div>
-          </div>
-        </section>
+        <Universe u={u} bet={l.bet} appHref={appHref} betHref={`${BET_APP.url}/${locale}`} />
 
         {/* How it works */}
         <section id="how" className="mx-auto max-w-6xl px-4 py-16">
@@ -303,47 +259,5 @@ export default async function Home() {
 
       <LegalFooter />
     </div>
-  );
-}
-
-/** One product of the Hamstr universe. External links open in a new tab. */
-function UniverseCard({
-  href,
-  art,
-  badge,
-  title,
-  text,
-  note,
-  cta,
-  external,
-  current,
-}: {
-  href: string;
-  art: React.ReactNode;
-  badge: string;
-  title: string;
-  text: string;
-  note?: string;
-  cta: string;
-  external?: boolean;
-  current?: boolean;
-}) {
-  return (
-    <a
-      href={href}
-      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      className={`card group flex flex-col p-5 transition hover:border-btc ${current ? "card-highlight" : ""}`}
-    >
-      <div className="flex items-start justify-between gap-3">
-        <div className="transition group-hover:scale-105">{art}</div>
-        <span className="whitespace-nowrap rounded-full bg-surface-2 px-2.5 py-1 text-[11px] font-bold text-muted">{badge}</span>
-      </div>
-      <h3 className="font-display mt-3 text-lg font-extrabold">{title}</h3>
-      <p className="mt-1 flex-1 text-sm text-muted">{text}</p>
-      {note && <p className="mt-2 text-xs text-muted">{note}</p>}
-      <span className="mt-4 text-sm font-bold text-btc-ink">
-        {cta} {external ? "↗" : "→"}
-      </span>
-    </a>
   );
 }

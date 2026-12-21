@@ -70,21 +70,24 @@ export const en: Dictionary = {
     petHint: "Psst: tap me – or double-tap 👆",
     universe: {
       title: "The Hamstr universe",
-      sub: "More from Hamstr: save, compare, play.",
+      sub: "Four worlds, one hamster: save, compare, play, bet.",
       here: "You are here",
-      defi: { title: "Hamstr DeFi", text: "Park dollars or ETH, the interest turns into Bitcoin automatically.", cta: "Open the app" },
+      defi: { title: "Hamstr DeFi", text: "Park dollars or ETH, the interest turns into Bitcoin automatically.", cta: "Open the app", chips: ["Dollar Hamster", "ETH Hamster", "Turbo Hamster"] },
       price: {
         badge: "Switzerland",
         title: "Price comparison",
         text: "TVs and fashion from Digitec, Galaxus, Manor & co. – including second-hand and deals.",
         cta: "See prices",
+        chips: ["Digitec", "Galaxus", "Manor", "Second-hand"],
       },
       games: {
         badge: "Free · play money",
         title: "Hamstr Games",
         text: "HODL BOOM, Tank the Dip and Rekt Burger – right in the browser, with friends via link.",
         cta: "Play now",
+        chips: ["HODL BOOM", "Tank the Dip", "Rekt Burger"],
       },
+      betChips: ["1 vs 1", "No bookmaker", "Oracle"],
     },
     bet: {
       badge: "New · Testnet",

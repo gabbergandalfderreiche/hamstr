@@ -68,21 +68,24 @@ export const de = {
     petHint: "Psst: klick mich an – oder doppelt 👆",
     universe: {
       title: "Das Hamstr-Universum",
-      sub: "Mehr von Hamstr: sparen, vergleichen, spielen.",
+      sub: "Vier Welten, ein Hamster: sparen, vergleichen, spielen, wetten.",
       here: "Du bist hier",
-      defi: { title: "Hamstr DeFi", text: "Dollar oder ETH parken, die Zinsen werden automatisch zu Bitcoin.", cta: "Zur App" },
+      defi: { title: "Hamstr DeFi", text: "Dollar oder ETH parken, die Zinsen werden automatisch zu Bitcoin.", cta: "Zur App", chips: ["Dollar-Hamster", "ETH-Hamster", "Turbo-Hamster"] },
       price: {
         badge: "Schweiz",
         title: "Preisvergleich",
         text: "Fernseher und Mode von Digitec, Galaxus, Manor & Co. – inklusive Occasionen und Deals.",
         cta: "Zu den Preisen",
+        chips: ["Digitec", "Galaxus", "Manor", "Occasionen"],
       },
       games: {
         badge: "Gratis · Spielgeld",
         title: "Hamstr Games",
         text: "HODL BOOM, Tank the Dip und Rekt Burger – direkt im Browser, mit Freunden per Link.",
         cta: "Jetzt spielen",
+        chips: ["HODL BOOM", "Tank the Dip", "Rekt Burger"],
       },
+      betChips: ["1 gegen 1", "Kein Buchmacher", "Oracle"],
     },
     bet: {
       badge: "Neu · Testnet",
