@@ -307,6 +307,7 @@
   @media (max-width:430px){.brand b{display:none}}
   @media (max-width:360px){.pc{min-width:0;overflow:hidden}}
 </style>
+<script src="/games/i18n.js?v=2"></script>
 <script src="/games/look.js?v=3"></script>
 <script>
   // theme before first paint (shared with /games)
@@ -440,8 +441,31 @@
 </div>
 
 <script>
+// texts standing in the page: German -> English (shared ones live in i18n.js)
+HL.page({
+"Joystick: in eine Richtung ziehen": "Joystick: drag in a direction",
+"Bombe legen": "Drop bomb",
+"Fiat sprengen": "Blow up fiat",
+"Die grünen Geldstapel und Körnersäcke gehen kaputt. Darunter liegen oft Upgrades.": "The green cash stacks and seed sacks break. Upgrades often hide underneath.",
+"mehr Bomben ·": "more bombs ·",
+"größere Explosion ·": "bigger explosion ·",
+"Cold Wallet schützt einmal ·": "Cold wallet protects once ·",
+"Kick: gegen eine Bombe laufen ·": "Kick: walk into a bomb ·",
+"Wurf: auf der Bombe nochmal drücken.": "Throw: press again on top of the bomb.",
+"🏦 Tresor · 🌀 Portale beamen dich · ⚙️ Förderbänder schieben auch Bomben · ❄️ Eis lässt dich rutschen · 📉 Upgrades fallen vom Himmel.": "🏦 Vault · 🌀 Portals beam you around · ⚙️ Conveyors push bombs too · ❄️ Ice makes you slide · 📉 Upgrades fall from the sky.",
+"Läuft die Zeit ab, fallen Eisblöcke von aussen nach innen. Rot leuchtende Felder trifft gleich eine Bombe.": "When time runs out, ice blocks fall from the outside in. Tiles glowing red are about to be hit by a bomb.",
+"HODL BOOM ist ein Spiel von": "HODL BOOM is a game by",
+"Leg Bitcoin-Bomben, spreng die Fiat-Stapel und schnapp dir Upgrades. Der letzte Hamster im Bau gewinnt die Runde, wer zuerst 3 holt, ist Champion.": "Drop Bitcoin bombs, blow up the fiat stacks and grab upgrades. The last hamster in the burrow wins the round, first to 3 is champion.",
+"Nächste Runde": "Next round",
+"weiter ·": "next ·",
+"Kick: Lauf gegen eine Bombe.": "Kick: walk into a bomb.",
+"Wurf: Bombe legen, sofort nochmal drücken.": "Throw: drop a bomb, press again right away."
+});
+</script>
+<script>
 (() => {
 'use strict';
+const $L = HL.t;   // $L(German, English)
 
 // ======================================================================
 // Setup
@@ -466,23 +490,23 @@ const FUSE = 2.5, FLAME_T = 0.6, DROP_CHANCE = 0.42, ROUND_TIME = 120, WIN_TARGE
 // Maps. Tiles: # wall · . always free · ? maybe a crate · a/b portals (pairs) · ^v<> conveyor belts · ~ ice (maybe a crate)
 // ======================================================================
 const MAPS = {
-  tresor: { icon:'🏦', name:'Fiat-Tresor', twist:'Der Klassiker: viele Kisten, viele Upgrades', crates:.74,
+  tresor: { icon:'🏦', name:$L('Fiat-Tresor', 'Fiat Vault'), twist:$L('Der Klassiker: viele Kisten, viele Upgrades', 'The classic: lots of crates, lots of upgrades'), crates:.74,
     floor:{ light:'rgba(226,214,255,.42)', dark:'' }, rows:[
     '###############','#..?????????..#','#.#?#?#?#?#?#.#','#?????????????#','#?#?#?#?#?#?#?#','#?????????????#','#?#?#?#?#?#?#?#',
     '#?????????????#','#?#?#?#?#?#?#?#','#?????????????#','#.#?#?#?#?#?#.#','#..?????????..#','###############'] },
-  mempool: { icon:'🌀', name:'Mempool', twist:'Portale beamen dich zum Portal gleicher Farbe', crates:.66, time:95,
+  mempool: { icon:'🌀', name:'Mempool', twist:$L('Portale beamen dich zum Portal gleicher Farbe', 'Portals beam you to the portal of the same colour'), crates:.66, time:95,
     floor:{ light:'rgba(178,240,232,.5)', dark:'rgba(0,130,140,.24)' }, border:['#1fa7a0',.55], pillar:['#7a5cff',.75], rows:[
     '###############','#..???.a.???..#','#.#?#?###?#?#.#','#?????????????#','#?##?#???#?##?#','#.????###????.#','#b.???...???.b#',
     '#.????###????.#','#?##?#???#?##?#','#?????????????#','#.#?#?###?#?#.#','#..???.a.???..#','###############'] },
-  farm: { icon:'⚙️', name:'Mining-Farm', twist:'Förderbänder schieben Hamster und Bomben', crates:.7,
+  farm: { icon:'⚙️', name:$L('Mining-Farm', 'Mining Farm'), twist:$L('Förderbänder schieben Hamster und Bomben', 'Conveyor belts push hamsters and bombs'), crates:.7,
     floor:{ light:'rgba(214,222,236,.55)', dark:'rgba(70,95,130,.26)' }, border:['#5b6b85',.8], pillar:['#e8742a',.5], rows:[
     '###############','#..?????????..#','#.#?#?#?#?#?#.#','#?>>>>>>>>>>>?#','#?#?#?#?#?#?#?#','#????v???^????#','#?#?#v#?#^#?#?#',
     '#????v???^????#','#?#?#?#?#?#?#?#','#?<<<<<<<<<<<?#','#.#?#?#?#?#?#.#','#..?????????..#','###############'] },
-  cold: { icon:'❄️', name:'Cold Storage', twist:'Auf dem Eis rutschst du bis zum nächsten Halt', crates:.74, iceCrates:.3,
+  cold: { icon:'❄️', name:'Cold Storage', twist:$L('Auf dem Eis rutschst du bis zum nächsten Halt', 'On ice you slide until something stops you'), crates:.74, iceCrates:.3,
     floor:{ light:'rgba(214,238,255,.55)', dark:'rgba(60,120,190,.22)' }, border:['#6fb4e8',.75], pillar:['#8fd0ff',.8], rows:[
     '###############','#..?????????..#','#.#?#?#?#?#?#.#','#??~~~~~~~~~??#','#?#~#~~~~~#~#?#','#??~~~~#~~~~??#','#?#~~~###~~~#?#',
     '#??~~~~#~~~~??#','#?#~#~~~~~#~#?#','#??~~~~~~~~~??#','#.#?#?#?#?#?#.#','#..?????????..#','###############'] },
-  crash: { icon:'📉', name:'Flash Crash', twist:'Kaum Deckung, 2 Bomben, Upgrades regnen vom Himmel', crates:.9, bombs:2, range:3, rain:3.2, time:75,
+  crash: { icon:'📉', name:'Flash Crash', twist:$L('Kaum Deckung, 2 Bomben, Upgrades regnen vom Himmel', 'Hardly any cover, 2 bombs, upgrades rain from the sky'), crates:.9, bombs:2, range:3, rain:3.2, time:75,
     floor:{ light:'rgba(255,208,204,.5)', dark:'rgba(190,30,50,.2)' }, border:['#c23a4a',.65], pillar:['#e5394f',.7], rows:[
     '###############','#.............#','#.##.#...#.##.#','#.#....?....#.#','#....#...#....#','#.#.?..#..?.#.#','#...#.?#?.#...#',
     '#.#.?..#..?.#.#','#....#...#....#','#.#....?....#.#','#.##.#...#.##.#','#.............#','###############'] },
@@ -540,7 +564,7 @@ const wallet = {
   add(n) { this.w = store.get(this.key, this.w); this.w.bal = Math.max(0, this.w.bal + n); if (n > 0) this.w.total = (this.w.total || 0) + n; store.set(this.key, this.w); this.render(true); },
   get bal() { return (store.get(this.key, this.w) || this.w).bal; },
   render(bump) {
-    UI('bal').textContent = this.w.bal.toLocaleString('de-CH');
+    UI('bal').textContent = this.w.bal.toLocaleString(HL.loc);
     if (bump) { const el = UI('wallet'); el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
   },
 };
@@ -554,7 +578,7 @@ const soloGame = () => !net.on && selH === 1;
 function beginMatch() {
   stake = 0; pot = 0;
   if (!soloGame() || !selS) return;
-  if (wallet.bal < selS) { toast('Zu wenig Sats für den Einsatz. Dieses Match ohne Einsatz.'); return; }
+  if (wallet.bal < selS) { toast($L('Zu wenig Sats für den Einsatz. Dieses Match ohne Einsatz.', 'Not enough sats for the stake. This match has no stake.')); return; }
   stake = selS; pot = stake * (selH + selB);
   wallet.add(-stake);
 }
@@ -580,8 +604,8 @@ const pick = a => a[Math.random() * a.length | 0];
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i],a[j]] = [a[j],a[i]]; } return a; };
 const UI = id => document.getElementById(id);
 { const bonus = wallet.load();
-  if (bonus === -1) setTimeout(() => toast('Willkommen! 500 Sats Startguthaben (Spielgeld).'), 600);
-  else if (bonus > 0) setTimeout(() => toast(`Tagesbonus: +${bonus} Sats`), 600); }
+  if (bonus === -1) setTimeout(() => toast($L('Willkommen! 500 Sats Startguthaben (Spielgeld).', 'Welcome! 500 sats to start with (play money).')), 600);
+  else if (bonus > 0) setTimeout(() => toast($L(`Tagesbonus: +${bonus} Sats`, `Daily bonus: +${bonus} sats`)), 600); }
 const visible = id => !UI(id).classList.contains('hidden');
 // quick way back to the games hub: Esc on the start menu, a button in the menu and the pause screen
 UI('toHub').addEventListener('click', () => { location.href = '/games'; });
@@ -1037,7 +1061,7 @@ function newRound() {
   for (const { i, bot, remote } of seats) {
     const r = { ...who(i), spawn:ROSTER[i].spawn };
     players.push({ remote, look: bot ? null : lookOf(i),
-      id:i, char:r.char, name:r.name, color:r.color, tag: bot ? 'CPU' : (selH === 1 ? 'DU' : `${i+1}P`),
+      id:i, char:r.char, name:r.name, color:r.color, tag: bot ? 'CPU' : (selH === 1 ? $L('DU', 'YOU') : `${i+1}P`),
       x:r.spawn[0], y:r.spawn[1], tx:r.spawn[0], ty:r.spawn[1], prog:0, moving:false,
       dir:[0,1], face: r.spawn[0] > 7 ? -1 : 1, speed:4, maxBombs:MAP.bombs || 1, range:MAP.range || 2, shield:false, inv:0, push:false, kick:false, toss:false,
       alive:true, deadT:0, spawnT:0, walk:0, blink:0, blinkT:rnd(1.5,4), squash:0,
@@ -1193,7 +1217,7 @@ function placeBomb(p) {
 }
 
 const dropType = r => r < .27 ? 'bomb' : r < .54 ? 'range' : r < .71 ? 'speed' : r < .82 ? 'shield' : r < .92 ? 'kick' : 'throw';
-const PUP_LABEL = { kick:'Bomben-Kick!', throw:'Bomben-Wurf!', bomb:'+1 Bombe', range:'+1 Reichweite', speed:'Speed!', shield:'Cold Wallet!' };
+const PUP_LABEL = { kick:$L('Bomben-Kick!', 'Bomb kick!'), throw:$L('Bomben-Wurf!', 'Bomb throw!'), bomb:$L('+1 Bombe', '+1 bomb'), range:$L('+1 Reichweite', '+1 range'), speed:'Speed!', shield:'Cold Wallet!' };
 function pickup(p) {
   const cell = pupGrid[p.y][p.x];
   if (!cell) return;
@@ -1535,7 +1559,7 @@ function update(dt) {
     if (alive.length > 1 && players.some(p => !p.bot) && humansAlive === 0 && !ffwd) {
       // every human is out: the bots play the round out in fast forward, so someone takes the point
       ffwd = true;
-      if (!isGuest()) toast(net.on ? 'Alle Menschen sind raus. Die Bots machen es unter sich aus ⏩' : 'Du bist raus. Die Bots machen es unter sich aus ⏩', 2200);
+      if (!isGuest()) toast(net.on ? $L('Alle Menschen sind raus. Die Bots machen es unter sich aus ⏩', 'All humans are out. The bots settle it among themselves ⏩') : $L('Du bist raus. Die Bots machen es unter sich aus ⏩', 'You are out. The bots settle it among themselves ⏩'), 2200);
     }
     if (alive.length <= 1) {
       state = 'over';
@@ -1894,7 +1918,7 @@ function drawCountdown() {
 // HUD + overlays
 // ======================================================================
 let hudSig = '';
-const tagOf = p => p.bot ? 'CPU' : net.on ? (p.id === net.me ? 'DU' : 'FREUND') : p.tag;
+const tagOf = p => p.bot ? 'CPU' : net.on ? (p.id === net.me ? $L('DU', 'YOU') : $L('FREUND', 'FRIEND')) : p.tag;
 function cardHTML(p, withStats = true) {
   const coins = Array.from({ length: WIN_TARGET }, (_, i) => `<i class="${i < wins[p.id] ? 'on' : ''}"></i>`).join('');
   return `<div class="pc ${p.alive || state === 'menu' ? '' : 'dead'}" style="border-color:${p.color}55">
@@ -1912,7 +1936,7 @@ function powerHints() {
   for (const p of mine) for (const k of ['kick', 'toss']) {
     if (!p[k] || p['h_' + k]) continue;
     p['h_' + k] = true;
-    if (told[k]++ < 2) toast(k === 'kick' ? 'Kick: Lauf gegen eine Bombe!' : 'Wurf: Bombe 2× schnell drücken!', 3200);
+    if (told[k]++ < 2) toast(k === 'kick' ? $L('Kick: Lauf gegen eine Bombe!', 'Kick: walk into a bomb!') : $L('Wurf: Bombe 2× schnell drücken!', 'Throw: press bomb twice, fast!'), 3200);
   }
 }
 function renderHud(force) {
@@ -1945,27 +1969,27 @@ function mapSeg(id, redraw) {
 function renderMenu() {
   if (selH + selB < 2) selB = 2 - selH;
   if (selH + selB > 4) selB = 4 - selH;
-  seg('selH', [[1,'1 Spieler'],[2,'2 Spieler']], selH, v => { selH = +v; renderMenu(); });
+  seg('selH', [[1,$L('1 Spieler', '1 player')],[2,$L('2 Spieler', '2 players')]], selH, v => { selH = +v; renderMenu(); });
   seg('selB', [[0,'0'],[1,'1'],[2,'2'],[3,'3']], selB, v => { selB = +v; renderMenu(); }, v => selH + +v < 2 || selH + +v > 4);
   seg('selD', Object.entries(DIFF).map(([k, d]) => [k, d.label]), selD, v => { selD = v; renderMenu(); });
   mapSeg('selM', renderMenu);
-  UI('mapHint').textContent = selM === 'mix' ? 'Jede Runde eine andere Map.' : MAPS[selM].twist + '.';
+  UI('mapHint').textContent = selM === 'mix' ? $L('Jede Runde eine andere Map.', 'A different map every round.') : MAPS[selM].twist + '.';
   const bal = wallet.bal;
   if (selS > bal) selS = STAKES.filter(v => v <= bal).pop() || 0;
-  seg('selS', STAKES.map(v => [v, v ? `${v} Sats` : 'Ohne']), selS, v => { selS = +v; renderMenu(); }, v => selH > 1 || +v > bal);
+  seg('selS', STAKES.map(v => [v, v ? `${v} Sats` : $L('Ohne', 'None')]), selS, v => { selS = +v; renderMenu(); }, v => selH > 1 || +v > bal);
   UI('optS').style.display = BETTING ? '' : 'none';
-  UI('stakeHint').textContent = !BETTING ? `Wer zuerst ${WIN_TARGET} Runden holt, ist Champion. +${SATS_ROUND} Sats pro gewonnener Runde und +${SATS_CRATE} pro Fiat-Kiste.`
-    : selH > 1 ? 'Einsätze gibt es nur allein gegen Bots oder online mit eigenem Gerät.'
-    : selS ? `Wer zuerst ${WIN_TARGET} Runden holt, ist Champion. Bist du das, holst du den Topf: ${selS * (selH + selB)} Sats. Dazu +${SATS_ROUND} pro Runde und +${SATS_CRATE} pro Fiat-Kiste.`
-    : `Ohne Einsatz. Trotzdem +${SATS_ROUND} Sats pro gewonnener Runde und +${SATS_CRATE} pro Fiat-Kiste.`;
+  UI('stakeHint').textContent = !BETTING ? $L(`Wer zuerst ${WIN_TARGET} Runden holt, ist Champion. +${SATS_ROUND} Sats pro gewonnener Runde und +${SATS_CRATE} pro Fiat-Kiste.`, `First to win ${WIN_TARGET} rounds is champion. +${SATS_ROUND} sats per round won and +${SATS_CRATE} per fiat crate.`)
+    : selH > 1 ? $L('Einsätze gibt es nur allein gegen Bots oder online mit eigenem Gerät.', 'Stakes are only available solo against bots or online on your own device.')
+    : selS ? $L(`Wer zuerst ${WIN_TARGET} Runden holt, ist Champion. Bist du das, holst du den Topf: ${selS * (selH + selB)} Sats. Dazu +${SATS_ROUND} pro Runde und +${SATS_CRATE} pro Fiat-Kiste.`, `First to win ${WIN_TARGET} rounds is champion. If that is you, you take the pot: ${selS * (selH + selB)} sats. Plus +${SATS_ROUND} per round and +${SATS_CRATE} per fiat crate.`)
+    : $L(`Ohne Einsatz. Trotzdem +${SATS_ROUND} Sats pro gewonnener Runde und +${SATS_CRATE} pro Fiat-Kiste.`, `No stake. Still +${SATS_ROUND} sats per round won and +${SATS_CRATE} per fiat crate.`);
   const who = castOf([0,1,2,3].map(i => ({ i, bot: i >= selH })));
-  UI('keyhelp').innerHTML = UI('touch').classList.contains('show') ? 'Laufen mit dem Joystick, Bombe mit dem <b style="color:#f7931a">₿</b>-Knopf.' : selH === 1
-    ? 'Laufen <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> oder Pfeiltasten · Bombe <kbd>Leertaste</kbd> · Pause <kbd>P</kbd>'
-    : `<b style="color:${who(0).color}">${who(0).name}</b> <kbd>WASD</kbd> + <kbd>Leertaste</kbd> · <b style="color:${who(1).color}">${who(1).name}</b> Pfeiltasten + <kbd>Enter</kbd>`;
+  UI('keyhelp').innerHTML = UI('touch').classList.contains('show') ? $L('Laufen mit dem Joystick, Bombe mit dem <b style="color:#f7931a">₿</b>-Knopf.', 'Walk with the joystick, drop bombs with the <b style="color:#f7931a">₿</b> button.') : selH === 1
+    ? $L('Laufen <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> oder Pfeiltasten · Bombe <kbd>Leertaste</kbd> · Pause <kbd>P</kbd>', 'Walk <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrow keys · Bomb <kbd>Space</kbd> · Pause <kbd>P</kbd>')
+    : `<b style="color:${who(0).color}">${who(0).name}</b> ${$L(`<kbd>WASD</kbd> + <kbd>Leertaste</kbd>`, `<kbd>WASD</kbd> + <kbd>Space</kbd>`)} · <b style="color:${who(1).color}">${who(1).name}</b>${$L(` Pfeiltasten + <kbd>Enter</kbd>`, ` arrow keys + <kbd>Enter</kbd>`)}`;
   store.set('hodlboom-settings', { selH, selB, selD, selS, selM });
   const n = selH + selB;
   UI('lineup').innerHTML = ROSTER.slice(0, n).map((_, i) => who(i)).map((r, i) =>
-    `<figure><img ${HLook.attr({ ...(i ? null : HLook.mine()), c:r.char }, 'new')} alt="${r.name}">${r.name}<br><span style="color:${r.color}">${i < selH ? (selH === 1 ? 'Du' : (i+1)+'P') : 'CPU'}</span></figure>`).join('');
+    `<figure><img ${HLook.attr({ ...(i ? null : HLook.mine()), c:r.char }, 'new')} alt="${r.name}">${r.name}<br><span style="color:${r.color}">${i < selH ? (selH === 1 ? $L('Du', 'You') : (i+1)+'P') : 'CPU'}</span></figure>`).join('');
 }
 
 function miniHTML(p, winner) {
@@ -1994,13 +2018,13 @@ function showResult(winner, aliveCount) {
   const you = winner && (net.on ? winner.id === net.me : !winner.bot);
   HLook.put(UI('resImg'), winner ? { ...winner.look, c:winner.char } : { c:'kuro' }, winner ? 'cheer' : 'ko', !!winner);
   if (winner) {
-    UI('resTitle').innerHTML = champ ? `<span style="color:${winner.color}">${winner.name}</span> ist Champion!` : `<span style="color:${winner.color}">${winner.name}</span> holt die Runde!`;
-    UI('resSub').textContent = champ ? (you ? 'Diamond Paws. Du hast den ganzen Bau gestapelt. 💎' : winner.bot ? 'Die CPU hodlt besser. Revanche?' : `${winner.name} hodlt besser. Revanche?`)
-                                     : (you ? 'Stark gehodlt. Noch ' + (WIN_TARGET - wins[winner.id]) + ' bis zum Champion.' : winner.bot ? 'Die CPU war schneller. Nächste Runde!' : `${winner.name} war schneller. Nächste Runde!`);
+    UI('resTitle').innerHTML = champ ? `<span style="color:${winner.color}">${winner.name}</span>${$L(` ist Champion!`, ` is champion!`)}` : `<span style="color:${winner.color}">${winner.name}</span>${$L(` holt die Runde!`, ` takes the round!`)}`;
+    UI('resSub').textContent = champ ? (you ? $L('Diamond Paws. Du hast den ganzen Bau gestapelt. 💎', 'Diamond paws. You stacked the whole burrow. 💎') : winner.bot ? $L('Die CPU hodlt besser. Revanche?', 'The CPU hodls better. Rematch?') : $L(`${winner.name} hodlt besser. Revanche?`, `${winner.name} hodls better. Rematch?`))
+                                     : (you ? $L('Stark gehodlt. Noch ', 'Strong hodling. Rounds to go: ') + (WIN_TARGET - wins[winner.id]) + $L(' bis zum Champion.', '.') : winner.bot ? $L('Die CPU war schneller. Nächste Runde!', 'The CPU was faster. Next round!') : $L(`${winner.name} war schneller. Nächste Runde!`, `${winner.name} was faster. Next round!`));
   } else if (aliveCount === 0) {
-    UI('resTitle').textContent = 'Unentschieden!'; UI('resSub').textContent = 'Alle gleichzeitig weggesprengt. Keiner bekommt Körner.';
+    UI('resTitle').textContent = $L('Unentschieden!', 'Draw!'); UI('resSub').textContent = $L('Alle gleichzeitig weggesprengt. Keiner bekommt Körner.', 'Everyone blew up at once. Nobody gets the point.');
   } else {
-    UI('resTitle').textContent = 'Rekt!'; UI('resSub').textContent = net.on ? 'Alle Menschen sind raus. Die CPU-Hamster gewinnen diese Runde.' : 'Du bist raus. Die CPU-Hamster machen die Runde unter sich aus.';
+    UI('resTitle').textContent = 'Rekt!'; UI('resSub').textContent = net.on ? $L('Alle Menschen sind raus. Die CPU-Hamster gewinnen diese Runde.', 'All humans are out. The CPU hamsters win this round.') : $L('Du bist raus. Die CPU-Hamster machen die Runde unter sich aus.', 'You are out. The CPU hamsters settle the round among themselves.');
   }
   // sats for this round (only for players on their own device: solo or online)
   const paid = soloGame() || net.on;
@@ -2009,14 +2033,14 @@ function showResult(winner, aliveCount) {
     pay = roundSats + (you ? SATS_ROUND : 0) + (champ && you && soloGame() ? pot : 0);
     if (pay > 0) wallet.add(pay);
     const lost = champ && !you && stake > 0;
-    UI('payTxt').textContent = pay > 0 ? `+${pay} Sats${champ && you && pot ? ` (Topf ${pot})` : ''}` : lost ? `−${stake} Sats Einsatz` : '0 Sats';
+    UI('payTxt').textContent = pay > 0 ? `+${pay} Sats${champ && you && pot ? `${$L(` (Topf ${pot})`, ` (pot ${pot})`)}` : ''}` : lost ? $L(`−${stake} Sats Einsatz`, `−${stake} sats stake`) : '0 Sats';
     UI('payout').classList.toggle('neg', pay <= 0);
     if (champ) { stake = 0; pot = 0; }
   }
   UI('payout').style.display = paid ? '' : 'none';
-  UI('nextLbl').textContent = isGuest() ? 'Gastgeber startet gleich …' : champ ? (soloGame() && selS ? `Neues Match (${selS} Sats)` : 'Neues Match') : 'Nächste Runde';
+  UI('nextLbl').textContent = isGuest() ? $L('Gastgeber startet gleich …', 'Host starts soon …') : champ ? (soloGame() && selS ? $L(`Neues Match (${selS} Sats)`, `New match (${selS} sats)`) : $L('Neues Match', 'New match')) : $L('Nächste Runde', 'Next round');
   UI('next').disabled = isGuest();
-  UI('toMenu').textContent = net.on ? 'Verlassen' : 'Menü';
+  UI('toMenu').textContent = net.on ? $L('Verlassen', 'Leave') : $L('Menü', 'Menu');
   autoT = champ || isGuest() ? 0 : AUTO_NEXT; UI('nextBar').style.width = '0';
   UI('resScore').innerHTML = players.map(p => miniHTML(p, winner)).join('');
   UI('result').classList.remove('hidden');
@@ -2109,13 +2133,13 @@ function joinRoom(code) {
   UI('lobby').classList.remove('hidden');
   UI('pauseBtn').style.display = 'none';
   state = 'menu'; autoT = 0;
-  lobbyStatus('Verbinde mit dem Raum …');
+  lobbyStatus($L('Verbinde mit dem Raum …', 'Connecting to the room …'));
   renderLobby();
   let ws;
-  try { ws = new WebSocket(`${NET_URL}/room/${code}`); } catch (e) { lostConnection('Verbindung nicht möglich.'); return; }
+  try { ws = new WebSocket(`${NET_URL}/room/${code}`); } catch (e) { lostConnection($L('Verbindung nicht möglich.', 'Could not connect.')); return; }
   net.ws = ws;
   ws.onmessage = e => { if (net.ws !== ws) return; let m; try { m = JSON.parse(e.data); } catch (err) { return; } onNet(m); };
-  ws.onclose = ev => { if (net.ws !== ws) return; net.ws = null; lostConnection(ev.code === 4000 ? 'Der Gastgeber hat das Spiel verlassen.' : 'Verbindung zum Raum verloren.'); };
+  ws.onclose = ev => { if (net.ws !== ws) return; net.ws = null; lostConnection(ev.code === 4000 ? $L('Der Gastgeber hat das Spiel verlassen.', 'The host has left the game.') : $L('Verbindung zum Raum verloren.', 'Lost connection to the room.')); };
 }
 
 function leaveRoom(silent) {
@@ -2146,11 +2170,11 @@ function onNet(m) {
     case 'welcome':
       net.me = m.id; net.host = m.host;
       if (net.host) { net.peers = new Set([m.id]); lobbyStatus(''); hostBroadcastLobby(); }
-      else { lobbyStatus('Verbunden. Warte, bis der Gastgeber startet …'); netSend({ t:'look', l: HLook.mine() }); }
+      else { lobbyStatus($L('Verbunden. Warte, bis der Gastgeber startet …', 'Connected. Waiting for the host to start …')); netSend({ t:'look', l: HLook.mine() }); }
       renderLobby();
       break;
-    case 'full': lostConnection('Der Raum ist schon voll, es passen 4 Hamster rein.'); break;
-    case 'hostleft': lostConnection('Der Gastgeber hat das Spiel verlassen.'); break;
+    case 'full': lostConnection($L('Der Raum ist schon voll, es passen 4 Hamster rein.', 'The room is full, it fits 4 hamsters.')); break;
+    case 'hostleft': lostConnection($L('Der Gastgeber hat das Spiel verlassen.', 'The host has left the game.')); break;
     // ---- host side
     case 'join':
       net.peers.add(m.id); net.inputs[m.id] = { d:'', b:0, seen:0 };
@@ -2160,7 +2184,7 @@ function onNet(m) {
     case 'leave': {
       net.peers.delete(m.id); delete net.inputs[m.id]; delete net.looks[m.id];
       const p = players && players.find(q => q.id === m.id && q.remote);
-      if (p && state !== 'menu') { p.remote = false; p.bot = true; p.think = 0.2; if (p.alive) addText((renderPos(p).x+.5)*T, renderPos(p).y*T, 'übernimmt die CPU', p.color); }
+      if (p && state !== 'menu') { p.remote = false; p.bot = true; p.think = 0.2; if (p.alive) addText((renderPos(p).x+.5)*T, renderPos(p).y*T, $L('übernimmt die CPU', 'CPU takes over'), p.color); }
       hostBroadcastLobby();
       break;
     }
@@ -2189,7 +2213,7 @@ function onNet(m) {
       showResult(players.find(p => p.id === m.w) || null, m.n);
       break;
     case 'auto':
-      if (!net.host && visible('result')) UI('nextLbl').textContent = `Nächste Runde in ${m.a} …`;
+      if (!net.host && visible('result')) UI('nextLbl').textContent = $L(`Nächste Runde in ${m.a} …`, `Next round in ${m.a} …`);
       break;
   }
 }
@@ -2197,27 +2221,27 @@ function onNet(m) {
 function renderLobby() {
   const dead = net.dead, host = net.host && !dead;
   UI('roomLink').textContent = roomUrl(net.code).replace(/^https?:\/\//, '');
-  UI('shareLink').textContent = navigator.share && matchMedia('(pointer: coarse)').matches ? 'Link teilen' : 'Link kopieren';
+  UI('shareLink').textContent = navigator.share && matchMedia('(pointer: coarse)').matches ? $L('Link teilen', 'Share link') : $L('Link kopieren', 'Copy link');
   UI('lobbySub').textContent = dead ? '' : host || net.me < 0
-    ? 'Schick deinen Freunden diesen Link. Wer ihn öffnet, landet direkt in deinem Bau. Bis zu 4 Hamster.'
-    : 'Du bist im Raum. Der Gastgeber startet das Spiel.';
+    ? $L('Schick deinen Freunden diesen Link. Wer ihn öffnet, landet direkt in deinem Bau. Bis zu 4 Hamster.', 'Send your friends this link. Whoever opens it lands right in your burrow. Up to 4 hamsters.')
+    : $L('Du bist im Raum. Der Gastgeber startet das Spiel.', 'You are in the room. The host starts the game.');
   const cast = castOf([0,1,2,3].map(i => ({ i, bot: !net.peers.has(i) })));
   UI('seats').innerHTML = [0,1,2,3].map(i => {
     const r = cast(i), human = net.peers.has(i), cpu = !human && net.fill;
-    const who = i === net.me ? 'Du' : human ? (i === 0 ? 'Gastgeber' : 'Freund') : cpu ? 'CPU' : 'frei';
+    const who = i === net.me ? $L('Du', 'You') : human ? (i === 0 ? $L('Gastgeber', 'Host') : $L('Freund', 'Friend')) : cpu ? 'CPU' : $L('frei', 'free');
     return `<div class="seat ${human ? 'on' : cpu ? '' : 'free'}" style="${human ? `border-color:${r.color}` : ''}"><img ${HLook.attr({ ...(human ? lookOf(i) : null), c:r.char }, human ? 'cheer' : 'new')} alt="">${r.name}<small style="color:${human ? r.color : 'inherit'}">${who}</small></div>`;
   }).join('');
   for (const el of [UI('seats'), UI('roomLink').parentElement]) el.style.display = dead ? 'none' : '';
   UI('hostOpts').style.display = host ? '' : 'none';
   UI('onlineStart').style.display = host ? '' : 'none';
-  UI('leaveRoom').textContent = dead ? 'Zum Menü' : 'Verlassen';
+  UI('leaveRoom').textContent = dead ? $L('Zum Menü', 'To the menu') : $L('Verlassen', 'Leave');
   if (host) {
-    seg('selFill', [[1,'Plätze auffüllen'],[0,'Keine Bots']], net.fill ? 1 : 0, v => { net.fill = v === '1'; hostBroadcastLobby(); });
+    seg('selFill', [[1,$L('Plätze auffüllen', 'Fill empty seats')],[0,$L('Keine Bots', 'No bots')]], net.fill ? 1 : 0, v => { net.fill = v === '1'; hostBroadcastLobby(); });
     seg('selD2', Object.entries(DIFF).map(([k, d]) => [k, d.label]), selD, v => { selD = v; store.set('hodlboom-settings', { selH, selB, selD, selS, selM }); renderLobby(); });
     mapSeg('selM2', renderLobby);
     const enough = net.peers.size >= 2 || net.fill;
     UI('onlineStart').disabled = !enough;
-    lobbyStatus(enough ? (net.peers.size > 1 ? `${net.peers.size} Hamster im Bau. Bereit?` : 'Noch keine Freunde da. Du kannst auch schon gegen Bots starten.') : 'Warte auf Freunde oder schalte Bots ein.');
+    lobbyStatus(enough ? (net.peers.size > 1 ? $L(`${net.peers.size} Hamster im Bau. Bereit?`, `${net.peers.size} hamsters in the burrow. Ready?`) : $L('Noch keine Freunde da. Du kannst auch schon gegen Bots starten.', 'No friends here yet. You can already start against bots.')) : $L('Warte auf Freunde oder schalte Bots ein.', 'Wait for friends or switch on bots.'));
   }
 }
 
@@ -2368,11 +2392,11 @@ function initOnline() {
   UI('shareLink').addEventListener('click', async e => {
     const btn = e.currentTarget, url = roomUrl(net.code);
     if (navigator.share && matchMedia('(pointer: coarse)').matches) {
-      try { await navigator.share({ title:'HODL BOOM', text:'Komm in meinen Hamsterbau und spiel HODL BOOM mit mir!', url }); return; }
+      try { await navigator.share({ title:'HODL BOOM', text:$L('Komm in meinen Hamsterbau und spiel HODL BOOM mit mir!', 'Come to my hamster burrow and play HODL BOOM with me!'), url }); return; }
       catch (err) { if (err.name === 'AbortError') return; }
     }
-    try { await navigator.clipboard.writeText(url); btn.textContent = 'Kopiert ✓'; setTimeout(renderLobby, 1600); }
-    catch (err) { prompt('Link kopieren:', url); }
+    try { await navigator.clipboard.writeText(url); btn.textContent = $L('Kopiert ✓', 'Copied ✓'); setTimeout(renderLobby, 1600); }
+    catch (err) { prompt($L('Link kopieren:', 'Copy link:'), url); }
   });
   UI('onlineStart').addEventListener('click', hostStart);
   UI('leaveRoom').addEventListener('click', () => leaveRoom(false));
@@ -2407,7 +2431,7 @@ function stepAuto(dt) {
   if (autoT > 0 && visible('result')) {
     autoT -= Math.min(0.05, dt);
     UI('nextBar').style.width = `${(1 - autoT / AUTO_NEXT) * 100}%`;
-    UI('nextLbl').textContent = `Nächste Runde (${Math.max(1, Math.ceil(autoT))})`;
+    UI('nextLbl').textContent = $L(`Nächste Runde (${Math.max(1, Math.ceil(autoT))})`, `Next round (${Math.max(1, Math.ceil(autoT))})`);
     if (autoT <= 0) nextRound();
     else if (net.on && net.host && Math.ceil(autoT) !== net.lastAuto) { net.lastAuto = Math.ceil(autoT); netSend({ t:'auto', a: net.lastAuto }); }
   }
@@ -2437,6 +2461,6 @@ initOnline();
 requestAnimationFrame(loop);
 })();
 </script>
-<script src="/games/purse.js?v=2" defer></script>
+<script src="/games/purse.js?v=3" defer></script>
 </body>
 </html>

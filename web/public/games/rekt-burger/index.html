@@ -198,6 +198,7 @@
   @media (max-width:365px){ .brand b{display:none} }
   @media (max-width:430px){.brand b{display:none}}
 </style>
+<script src="/games/i18n.js?v=2"></script>
 <script src="/games/look.js?v=3"></script>
 <script>
   (function(){try{var t=localStorage.getItem('hamstr-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}})();
@@ -292,8 +293,40 @@
 <div id="toast" class="hidden"></div>
 
 <script>
+// texts standing in the page: German -> English (shared ones live in i18n.js)
+HL.page({
+"Tag 1": "Day 1",
+"Bärenmarkt-Gasse": "Bear Market Alley",
+"Burger-Küche: Zutaten antippen oder zum Kunden ziehen": "Burger kitchen: tap ingredients or drag them to the customer",
+"Braten & bauen": "Grill & build",
+"Fleisch auf den Grill, Brötchen aufs Brett. Glüht das Patty, antippen: Es landet im Brötchen. Käse, Salat, Ketchup drauf.": "Meat on the grill, bun on the board. When the patty glows, tap it: it lands in the bun. Add cheese, lettuce, ketchup.",
+"Servieren": "Serve",
+"Fertigen Burger, Pommes oder Limo einfach antippen: Er geht an den Kunden, der genau das bestellt hat. Oder direkt zum Kunden ziehen.": "Just tap a finished burger, fries or soda: it goes to the customer who ordered exactly that. Or drag it straight to the customer.",
+"Kassieren": "Cash in",
+"Zufriedene Kunden lassen Sats auf der Theke liegen. Schnell antippen! Je schneller du warst, desto mehr Trinkgeld.": "Happy customers leave sats on the counter. Tap them quickly! The faster you were, the bigger the tip.",
+"Rekt Burger ist ein Spiel von": "Rekt Burger is a game by",
+". Satire, alle Figuren erfunden. Sats im Spiel sind Spielgeld ohne echten Wert.": ". Satire, all characters are made up. In-game sats are play money without real value.",
+"Hamstr war Krypto-Millionär. Auf dem Papier. Nach dem Crash bleibt nur ein Job: Burger flippen, bis die Sats wieder stimmen.": "Hamstr was a crypto millionaire. On paper. After the crash only one job is left: flipping burgers until the sats add up again.",
+"Schicht starten": "Start shift",
+"Antippen oder ziehen:": "Tap or drag:",
+"Fleisch": "Meat",
+"auf den Grill,": "on the grill,",
+"Brötchen": "bun",
+"aufs Brett, glühendes Patty antippen,": "on the board, tap the glowing patty,",
+"Belag": "toppings",
+"drauf, fertigen Burger antippen.": "on top, tap the finished burger. Collect the",
+"auf der Theke einsammeln!": "on the counter!",
+"Überspringen ⏭": "Skip ⏭",
+"Nächster Tag": "Next day",
+"Nochmal": "Again",
+"Karte": "Map",
+"Der Grill ist aus. Die Kunden checken solange ihre Charts.": "The grill is off. The customers are checking their charts."
+});
+</script>
+<script>
 (() => {
 'use strict';
+const $L = HL.t;   // $L(German, English)
 // ======================================================================
 // Helpers
 // ======================================================================
@@ -331,7 +364,7 @@ const wallet = {
   },
   add(n) { this.w = store.get(this.key, this.w); this.w.bal = Math.max(0, this.w.bal + n); if (n > 0) this.w.total = (this.w.total || 0) + n; store.set(this.key, this.w); this.render(true); },
   render(bump) {
-    UI('bal').textContent = this.w.bal.toLocaleString('de-CH');
+    UI('bal').textContent = this.w.bal.toLocaleString(HL.loc);
     if (bump) { const el = UI('wallet'); el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
   },
 };
@@ -355,46 +388,46 @@ function sprite(k, x, y, w) {
 for (const c of CHARS) for (const p of ['idle', 'happy', 'wink']) { const im = new Image(); im.src = `../hodl-boom/assets/${c}-${p}.png`; IMG[`${c}-${p}`] = im; }
 
 const LOCS = [
-  { name:'Bärenmarkt-Gasse', e:'🐻', bg:'gasse', news:['BTC fällt auf neues Jahrestief. Hamster verkauft Laptop.', 'Analyst: "Das ist der Boden." (Zum 14. Mal diese Woche)', 'Lambo-Händler meldet Rekord bei Rückgaben.', 'Experten raten: Einfach mal einen Burger essen.'] },
-  { name:'Krypto-Konferenz', e:'🎤', bg:'konf', news:['Keynote: "Wir sind noch früh." Publikum nickt müde.', 'Neuer Coin verspricht 1000x. Gründer leider nicht erreichbar.', 'WAGMI-Panel wegen Burger-Pause verschoben.', 'Influencer verkauft Kurs: "Reich werden mit Kursen"'] },
-  { name:'Mining-Farm', e:'⛏️', bg:'mine', news:['Hashrate auf Allzeithoch. Stromrechnung auch.', 'Miner heizt Wohnung mit ASIC. Nachbarn neidisch.', 'Difficulty steigt. Burger-Nachfrage auch.', 'Lüfter so laut, dass niemand den Crash hört.'] },
-  { name:'Mond-Filiale', e:'🌕', bg:'mond', news:['Erste Burger-Filiale auf dem Mond eröffnet. Endlich.', 'Wir sind auf dem Mond! Leider nur zum Arbeiten.', 'Satoshi angeblich gesichtet. Bestellt Doppelburger.', 'Schwerkraft niedrig, Preise hoch.'] },
+  { name:$L('Bärenmarkt-Gasse', 'Bear Market Alley'), e:'🐻', bg:'gasse', news:[$L('BTC fällt auf neues Jahrestief. Hamster verkauft Laptop.', 'BTC hits a new yearly low. Hamster sells laptop.'), $L('Analyst: "Das ist der Boden." (Zum 14. Mal diese Woche)', 'Analyst: "This is the bottom." (14th time this week)'), $L('Lambo-Händler meldet Rekord bei Rückgaben.', 'Lambo dealer reports record returns.'), $L('Experten raten: Einfach mal einen Burger essen.', 'Experts advise: just eat a burger.')] },
+  { name:$L('Krypto-Konferenz', 'Crypto Conference'), e:'🎤', bg:'konf', news:[$L('Keynote: "Wir sind noch früh." Publikum nickt müde.', 'Keynote: "We are still early." Audience nods wearily.'), $L('Neuer Coin verspricht 1000x. Gründer leider nicht erreichbar.', 'New coin promises 1000x. Founder sadly unreachable.'), $L('WAGMI-Panel wegen Burger-Pause verschoben.', 'WAGMI panel postponed for a burger break.'), $L('Influencer verkauft Kurs: "Reich werden mit Kursen"', 'Influencer sells course: "Get rich with courses"')] },
+  { name:$L('Mining-Farm', 'Mining Farm'), e:'⛏️', bg:'mine', news:[$L('Hashrate auf Allzeithoch. Stromrechnung auch.', 'Hashrate at all-time high. So is the power bill.'), $L('Miner heizt Wohnung mit ASIC. Nachbarn neidisch.', 'Miner heats flat with ASIC. Neighbours jealous.'), $L('Difficulty steigt. Burger-Nachfrage auch.', 'Difficulty rises. So does burger demand.'), $L('Lüfter so laut, dass niemand den Crash hört.', 'Fans so loud nobody hears the crash.')] },
+  { name:$L('Mond-Filiale', 'Moon Branch'), e:'🌕', bg:'mond', news:[$L('Erste Burger-Filiale auf dem Mond eröffnet. Endlich.', 'First burger branch opens on the moon. Finally.'), $L('Wir sind auf dem Mond! Leider nur zum Arbeiten.', 'We are on the moon! Sadly just for work.'), $L('Satoshi angeblich gesichtet. Bestellt Doppelburger.', 'Satoshi allegedly spotted. Orders a double burger.'), $L('Schwerkraft niedrig, Preise hoch.', 'Gravity low, prices high.')] },
 ];
 // tops: what can be on a burger; fries/drinks/dbl unlock sides and double patties
 const DAYS = [
-  { loc:0, tops:['ketchup'],                  fries:false, drinks:false, dbl:false, time:80,  goal:50,  pat:34, gap:[5.5,8],   max:2, whale:0,   vip:0,   neu:'Erster Arbeitstag! Fleisch auf den Grill, Brötchen aufs Brett, Ketchup drauf.' },
-  { loc:0, tops:['ketchup','cheese'],         fries:false, drinks:false, dbl:false, time:90,  goal:80,  pat:32, gap:[5,7.5],   max:3, whale:0,   vip:0,   neu:'Neu: Käse. Der Chef nennt es "Premium".' },
-  { loc:0, tops:['ketchup','cheese'],         fries:true,  drinks:false, dbl:false, time:95,  goal:105, pat:31, gap:[4.8,7.2], max:3, whale:0,   vip:0,   neu:'Neu: Pommes! Fritteuse antippen, dann die Tüte zum Kunden.' },
-  { loc:1, tops:['ketchup','cheese'],         fries:true,  drinks:true,  dbl:false, time:100, goal:130, pat:30, gap:[4.6,7],   max:3, whale:0,   vip:0,   neu:'Neu: Lightning-Limo. Becher zapfen und servieren.' },
-  { loc:1, tops:['ketchup','cheese','salad'], fries:true,  drinks:true,  dbl:false, time:100, goal:145, pat:29, gap:[4.5,6.8], max:3, whale:0,   vip:0,   neu:'Neu: Salat. Ja, auch Krypto-Bros essen Grünzeug.' },
-  { loc:1, tops:['ketchup','cheese','salad'], fries:true,  drinks:true,  dbl:true,  time:105, goal:135, pat:30, gap:[4.4,6.6], max:3, whale:.1,  vip:0,   neu:'Neu: Doppel-Burger. Zwei Pattys ins gleiche Brötchen. Und Wale kommen 🐋' },
-  { loc:2, tops:['ketchup','cheese','salad'], fries:true,  drinks:true,  dbl:true,  time:105, goal:145, pat:29, gap:[4.2,6.4], max:3, whale:.12, vip:0,   neu:'Die Miner haben Hunger. Und wenig Zeit.' },
-  { loc:2, tops:['ketchup','cheese','salad'], fries:true,  drinks:true,  dbl:true,  time:110, goal:155, pat:28, gap:[4,6.2],   max:3, whale:.13, vip:0,   neu:'Schichtwechsel auf der Farm. Alle gleichzeitig.' },
-  { loc:2, tops:['ketchup','cheese','salad'], fries:true,  drinks:true,  dbl:true,  time:110, goal:165, pat:27, gap:[3.8,6],   max:3, whale:.14, vip:0,   neu:'Halving-Party! Doppelte Gäste, halbe Geduld.' },
-  { loc:3, tops:['ketchup','cheese','salad'], fries:true,  drinks:true,  dbl:true,  time:115, goal:160, pat:27, gap:[3.7,5.8], max:3, whale:.15, vip:.05, neu:'Mond-Filiale! Gerüchte sagen, Satoshi isst hier.' },
-  { loc:3, tops:['ketchup','cheese','salad'], fries:true,  drinks:true,  dbl:true,  time:115, goal:180, pat:26, gap:[3.5,5.6], max:3, whale:.15, vip:.06, neu:'Die Raketen-Crew landet. Mit Hunger.' },
-  { loc:3, tops:['ketchup','cheese','salad'], fries:true,  drinks:true,  dbl:true,  time:120, goal:195, pat:25, gap:[3.3,5.4], max:3, whale:.16, vip:.08, neu:'Letzter Tag. Bullrun auf dem Mond!' },
+  { loc:0, tops:['ketchup'],                  fries:false, drinks:false, dbl:false, time:80,  goal:50,  pat:34, gap:[5.5,8],   max:2, whale:0,   vip:0,   neu:$L('Erster Arbeitstag! Fleisch auf den Grill, Brötchen aufs Brett, Ketchup drauf.', 'First day at work! Meat on the grill, bun on the board, add ketchup.') },
+  { loc:0, tops:['ketchup','cheese'],         fries:false, drinks:false, dbl:false, time:90,  goal:80,  pat:32, gap:[5,7.5],   max:3, whale:0,   vip:0,   neu:$L('Neu: Käse. Der Chef nennt es "Premium".', 'New: cheese. The boss calls it "premium".') },
+  { loc:0, tops:['ketchup','cheese'],         fries:true,  drinks:false, dbl:false, time:95,  goal:105, pat:31, gap:[4.8,7.2], max:3, whale:0,   vip:0,   neu:$L('Neu: Pommes! Fritteuse antippen, dann die Tüte zum Kunden.', 'New: fries! Tap the fryer, then the bag to the customer.') },
+  { loc:1, tops:['ketchup','cheese'],         fries:true,  drinks:true,  dbl:false, time:100, goal:130, pat:30, gap:[4.6,7],   max:3, whale:0,   vip:0,   neu:$L('Neu: Lightning-Limo. Becher zapfen und servieren.', 'New: Lightning soda. Pour a cup and serve it.') },
+  { loc:1, tops:['ketchup','cheese','salad'], fries:true,  drinks:true,  dbl:false, time:100, goal:145, pat:29, gap:[4.5,6.8], max:3, whale:0,   vip:0,   neu:$L('Neu: Salat. Ja, auch Krypto-Bros essen Grünzeug.', 'New: lettuce. Yes, even crypto bros eat greens.') },
+  { loc:1, tops:['ketchup','cheese','salad'], fries:true,  drinks:true,  dbl:true,  time:105, goal:135, pat:30, gap:[4.4,6.6], max:3, whale:.1,  vip:0,   neu:$L('Neu: Doppel-Burger. Zwei Pattys ins gleiche Brötchen. Und Wale kommen 🐋', 'New: double burger. Two patties in one bun. And whales are coming 🐋') },
+  { loc:2, tops:['ketchup','cheese','salad'], fries:true,  drinks:true,  dbl:true,  time:105, goal:145, pat:29, gap:[4.2,6.4], max:3, whale:.12, vip:0,   neu:$L('Die Miner haben Hunger. Und wenig Zeit.', 'The miners are hungry. And short on time.') },
+  { loc:2, tops:['ketchup','cheese','salad'], fries:true,  drinks:true,  dbl:true,  time:110, goal:155, pat:28, gap:[4,6.2],   max:3, whale:.13, vip:0,   neu:$L('Schichtwechsel auf der Farm. Alle gleichzeitig.', 'Shift change at the farm. Everyone at once.') },
+  { loc:2, tops:['ketchup','cheese','salad'], fries:true,  drinks:true,  dbl:true,  time:110, goal:165, pat:27, gap:[3.8,6],   max:3, whale:.14, vip:0,   neu:$L('Halving-Party! Doppelte Gäste, halbe Geduld.', 'Halving party! Double the guests, half the patience.') },
+  { loc:3, tops:['ketchup','cheese','salad'], fries:true,  drinks:true,  dbl:true,  time:115, goal:160, pat:27, gap:[3.7,5.8], max:3, whale:.15, vip:.05, neu:$L('Mond-Filiale! Gerüchte sagen, Satoshi isst hier.', 'Moon Branch! Rumour has it Satoshi eats here.') },
+  { loc:3, tops:['ketchup','cheese','salad'], fries:true,  drinks:true,  dbl:true,  time:115, goal:180, pat:26, gap:[3.5,5.6], max:3, whale:.15, vip:.06, neu:$L('Die Raketen-Crew landet. Mit Hunger.', 'The rocket crew is landing. Hungry.') },
+  { loc:3, tops:['ketchup','cheese','salad'], fries:true,  drinks:true,  dbl:true,  time:120, goal:195, pat:25, gap:[3.3,5.4], max:3, whale:.16, vip:.08, neu:$L('Letzter Tag. Bullrun auf dem Mond!', 'Last day. Bull run on the moon!') },
 ];
 const TOPS = {
   ketchup: { name:'Ketchup', color:'#e0302b' },
-  cheese:  { name:'Käse',    color:'#ffc93c' },
-  salad:   { name:'Salat',   color:'#5cbf4a' },
+  cheese:  { name:$L('Käse', 'Cheese'),    color:'#ffc93c' },
+  salad:   { name:$L('Salat', 'Lettuce'),   color:'#5cbf4a' },
 };
 const TOP_IDS = ['cheese', 'salad', 'ketchup'];
 const PRICE = { burger:5, top:1, dbl:3, fries:3, drink:3 };
 const COOK_OK = 5, COOK_BURN = 12, FRY_T = 3.6, FILL_T = 1.5, COIN_AUTO = 9;
 const ACCS = ['none', 'none', 'none', 'cap', 'cap', 'laser', 'beanie', 'shades', 'round', 'hearts', 'pixel', 'moustache', 'monocle', 'patch', 'ski', 'straw', 'builder', 'cowboy', 'flowers', 'headband', 'party'];
 const SAY = {
-  arrive: ['Einmal das Bärenmarkt-Menü.', 'Zahle in Sats, ok?', 'Wen Burger?', 'Rabatt für HODLer?', 'Bitte schnell, mein Hebel läuft.', 'Nicht dein Grill, nicht dein Burger.', 'Ich bin nur hier, bis mein Altcoin pumpt.', 'Gm! Hunger.', 'Ich hab bei 69k gekauft. Den Burger auch?'],
-  happy: ['WAGMI!', 'Bullisch!', 'LFG!', 'To the moon!', '10/10, würde wieder kaufen.', 'Besser als mein Portfolio.', 'Diamond Hands, Burger Hands!'],
-  angry: ['NGMI.', 'Rug Pull!', 'Langsamer als ein Block.', 'Ich geh zur Konkurrenz.', 'Das wird ein 1-Stern-Review.', 'Paper Hands Service!'],
-  wrong: ['Das ist nicht meins, Ser.', 'Fake Burger!', 'Falsche Wallet, Kollege.', 'Das hab ich nicht bestellt.'],
-  vip: ['…', 'Ich bin nicht Satoshi.', 'Interessant.'],
+  arrive: [$L('Einmal das Bärenmarkt-Menü.', 'One bear market menu, please.'), $L('Zahle in Sats, ok?', 'Paying in sats, ok?'), $L('Wen Burger?', 'Wen burger?'), $L('Rabatt für HODLer?', 'HODLer discount?'), $L('Bitte schnell, mein Hebel läuft.', 'Quick please, my leverage is running.'), $L('Nicht dein Grill, nicht dein Burger.', 'Not your grill, not your burger.'), $L('Ich bin nur hier, bis mein Altcoin pumpt.', 'I’m only here until my altcoin pumps.'), $L('Gm! Hunger.', 'Gm! Hungry.'), $L('Ich hab bei 69k gekauft. Den Burger auch?', 'I bought at 69k. The burger too?')],
+  happy: ['WAGMI!', $L('Bullisch!', 'Bullish!'), 'LFG!', 'To the moon!', $L('10/10, würde wieder kaufen.', '10/10, would buy again.'), $L('Besser als mein Portfolio.', 'Better than my portfolio.'), $L('Diamond Hands, Burger Hands!', 'Diamond hands, burger hands!')],
+  angry: ['NGMI.', $L('Rug Pull!', 'Rug pull!'), $L('Langsamer als ein Block.', 'Slower than a block.'), $L('Ich geh zur Konkurrenz.', 'I’m going to the competition.'), $L('Das wird ein 1-Stern-Review.', 'That’s a 1-star review.'), $L('Paper Hands Service!', 'Paper hands service!')],
+  wrong: [$L('Das ist nicht meins, Ser.', 'That’s not mine, ser.'), $L('Fake Burger!', 'Fake burger!'), $L('Falsche Wallet, Kollege.', 'Wrong wallet, buddy.'), $L('Das hab ich nicht bestellt.', 'I didn’t order that.')],
+  vip: ['…', $L('Ich bin nicht Satoshi.', 'I am not Satoshi.'), $L('Interessant.', 'Interesting.')],
 };
 const QUOTES = {
-  win: ['Der Chef: "Fast so gut wie 2021."', 'Der Chef: "Du bist nicht rekt. Heute nicht."', 'Kundenbewertung: "Bester Burger seit dem Genesis-Block."', 'Der Chef: "Ich erhöhe dein Gehalt. Um 1 Sat."'],
-  lose: ['Der Chef: "Das war ein Rug Pull, Hamstr."', 'Kundenbewertung: "Hab länger gewartet als auf die ETF-Zulassung."', 'Der Chef: "Morgen nochmal. Und weniger Charts checken."'],
-  fired: ['Der Chef: "Drei sauere Kunden. Du bist… gefeuert. Bis morgen."', 'Kundenbewertung: "NGMI. Alle drei."'],
+  win: [$L('Der Chef: "Fast so gut wie 2021."', 'The boss: "Almost as good as 2021."'), $L('Der Chef: "Du bist nicht rekt. Heute nicht."', 'The boss: "You are not rekt. Not today."'), $L('Kundenbewertung: "Bester Burger seit dem Genesis-Block."', 'Customer review: "Best burger since the genesis block."'), $L('Der Chef: "Ich erhöhe dein Gehalt. Um 1 Sat."', 'The boss: "I’m raising your salary. By 1 sat."')],
+  lose: [$L('Der Chef: "Das war ein Rug Pull, Hamstr."', 'The boss: "That was a rug pull, Hamstr."'), $L('Kundenbewertung: "Hab länger gewartet als auf die ETF-Zulassung."', 'Customer review: "Waited longer than for the ETF approval."'), $L('Der Chef: "Morgen nochmal. Und weniger Charts checken."', 'The boss: "Again tomorrow. And check fewer charts."')],
+  fired: [$L('Der Chef: "Drei sauere Kunden. Du bist… gefeuert. Bis morgen."', 'The boss: "Three angry customers. You’re… fired. Until tomorrow."'), $L('Kundenbewertung: "NGMI. Alle drei."', 'Customer review: "NGMI. All three."')],
 };
 
 // ======================================================================
@@ -519,7 +552,7 @@ function newShift(i) {
   tickerX = 0;
   state = 'open'; shutter = 1; paused = false;
   ['menu', 'result', 'pause'].forEach(id => UI(id).classList.add('hidden'));
-  UI('lvlChip').innerHTML = `Tag ${i + 1} <small>${loc.name}</small>`;
+  UI('lvlChip').innerHTML = $L(`Tag ${i + 1} <small>${loc.name}</small>`, `Day ${i + 1} <small>${loc.name}</small>`);
   UI('goalTxt').textContent = `/ ${cfg.goal}`;
   renderHud(true);
   setTimeout(() => sfx('shutter'), 350);
@@ -612,7 +645,7 @@ function autoServe(r) {
 }
 function dropOnCustomer(r, c) {
   if (c.order.some(o => fits(r, o))) { serveTo(r, c); return; }
-  if (!finished(r)) { say(c, r.k === 'prep' ? 'Ohne Fleisch?' : 'Läuft noch…', '#7a6656'); sfx('bad'); return; }
+  if (!finished(r)) { say(c, r.k === 'prep' ? $L('Ohne Fleisch?', 'No meat?') : $L('Läuft noch…', 'Still pouring…'), '#7a6656'); sfx('bad'); return; }
   c.pat = Math.max(0.5, c.pat - c.patMax * 0.15); c.shakeT = .4; combo = 0;
   talk(c, SAY.wrong, 1.6); sfx('bad');
 }
@@ -634,7 +667,7 @@ function collect(i, auto) {
   addMoney(co.amount);
   const x = L.custX[i], y = L.counter + 20;
   text(x, y - 40, `+${co.amount}`, '#f7931a', 1.1, 34);
-  if (co.tip > 0 && !auto) text(x, y - 80, `Trinkgeld ${co.tip}${co.combo >= 3 ? `  ·  ${co.combo}er Serie` : ''}`, '#3a8fd9', 1.3, 20);
+  if (co.tip > 0 && !auto) text(x, y - 80, `${$L('Trinkgeld', 'Tip')} ${co.tip}${co.combo >= 3 ? $L(`  ·  ${co.combo}er Serie`, `  ·  ${co.combo}× streak`) : ''}`, '#3a8fd9', 1.3, 20);
   for (let k = 0; k < 8; k++) particles.push({ k:'coin', x: x + rnd(-30, 30), y, vx: rnd(-140, 140), vy: rnd(-420, -220), g: 900, life: 0.8, max: 0.8, rot: rnd(0, 6), vr: rnd(-10, 10) });
   sfx('coin');
   const el = UI('money'); el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
@@ -646,12 +679,12 @@ function addMoney(n) { money = Math.max(0, money + n); renderHud(true); }
 // ======================================================================
 function tapPatty() {
   const i = grill.indexOf(null);
-  if (i < 0) { text(cx(L.patty), L.patty.y + 10, 'Grill ist voll', '#ffffff'); sfx('bad'); return; }
+  if (i < 0) { text(cx(L.patty), L.patty.y + 10, $L('Grill ist voll', 'Grill is full'), '#ffffff'); sfx('bad'); return; }
   grill[i] = { t: 0, wob: 0, flip: 0 }; sfx('sizzle');
 }
 function tapBun() {
   const i = prep.indexOf(null);
-  if (i < 0) { text(cx(L.bun), L.bun.y + 10, 'Brett ist voll', '#ffffff'); sfx('bad'); return; }
+  if (i < 0) { text(cx(L.bun), L.bun.y + 10, $L('Brett ist voll', 'Board is full'), '#ffffff'); sfx('bad'); return; }
   prep[i] = { p: 0, tops: [], pop: 1 };
   if (!sel || !getItem(sel)) sel = { k:'prep', i };
   sfx('place');
@@ -667,7 +700,7 @@ function tapGrill(i) {
   const g = grill[i];
   if (!g) { tapPatty(); return; }
   const st = cookState(g.t), r = L.grillSlots[i];
-  if (st === 'raw') { g.wob = 0.4; text(cx(r), r.y + 14, 'noch roh', '#ffb38a'); return; }
+  if (st === 'raw') { g.wob = 0.4; text(cx(r), r.y + 14, $L('noch roh', 'still raw'), '#ffb38a'); return; }
   if (st === 'burnt') { burnTrash(i); return; }
   const maxP = cfg.dbl ? 2 : 1;
   // empty buns first (the selected one if it is empty); a second patty only goes where a double is wanted
@@ -676,7 +709,7 @@ function tapGrill(i) {
     if (sel && sel.k === 'prep' && prep[sel.i] && prep[sel.i].p === 1 && neededDouble(prep[sel.i])) pi = sel.i;
     else pi = prep.findIndex(b => b && b.p === 1 && neededDouble(b));
   }
-  if (pi < 0) { g.wob = 0.4; text(cx(r), r.y + 14, 'erst ein Brötchen!', '#ffb38a'); sfx('bad'); return; }
+  if (pi < 0) { g.wob = 0.4; text(cx(r), r.y + 14, $L('erst ein Brötchen!', 'bun first!'), '#ffb38a'); sfx('bad'); return; }
   pattyInto(i, pi);
 }
 function neededDouble(b) { return cust.some(c => c && c.state === 'wait' && c.order.some(o => !o.done && o.t === 'burger' && o.p === 2)) && b.p === 1; }
@@ -703,7 +736,7 @@ function topTarget(t) {
 function applyTop(t, i) {
   const b = prep[i]; const r = L.prep[i];
   if (!b) return false;
-  if (b.tops.includes(t)) { text(cx(r), r.y + 14, 'hat schon', '#ffffff'); return false; }
+  if (b.tops.includes(t)) { text(cx(r), r.y + 14, $L('hat schon', 'already on'), '#ffffff'); return false; }
   b.tops = sortTops(b.tops.concat(t)); b.pop = 1;
   sel = { k:'prep', i };
   if (t === 'ketchup') { for (let k = 0; k < 7; k++) particles.push({ k:'drop', x: cx(r) + rnd(-30, 30), y: r.y + 50, vx: rnd(-50, 50), vy: rnd(-140, -40), g: 600, life: .4, max: .4, color: TOPS.ketchup.color, size: rnd(3, 6) }); sfx('squirt'); }
@@ -712,44 +745,44 @@ function applyTop(t, i) {
 }
 function tapTop(t) {
   const ti = TOP_IDS.indexOf(t);
-  if (!cfg.tops.includes(t)) { text(cx(L.tops[ti]), L.tops[ti].y + 20, 'kommt später', '#ffffff'); return; }
+  if (!cfg.tops.includes(t)) { text(cx(L.tops[ti]), L.tops[ti].y + 20, $L('kommt später', 'comes later'), '#ffffff'); return; }
   const i = topTarget(t);
-  if (i < 0) { text(cx(L.tops[ti]), L.tops[ti].y + 20, prep.some(Boolean) ? 'hat schon' : 'erst ein Brötchen', '#ffb38a'); sfx('bad'); return; }
+  if (i < 0) { text(cx(L.tops[ti]), L.tops[ti].y + 20, prep.some(Boolean) ? $L('hat schon', 'already on') : $L('erst ein Brötchen', 'bun first'), '#ffb38a'); sfx('bad'); return; }
   applyTop(t, i);
 }
 function tapFryer() {
-  if (!cfg.fries) { text(cx(L.fryer), L.fryer.y + 40, 'ab Tag 3', '#ffffff'); return; }
-  if (fryer.t >= 0) { text(cx(L.fryer), L.fryer.y + 40, 'frittiert noch …', '#ffffff'); return; }
-  if (fries.every(Boolean)) { text(cx(L.fryer), L.fryer.y + 40, 'Ablage ist voll', '#ffb38a'); sfx('bad'); return; }
+  if (!cfg.fries) { text(cx(L.fryer), L.fryer.y + 40, $L('ab Tag 3', 'from day 3'), '#ffffff'); return; }
+  if (fryer.t >= 0) { text(cx(L.fryer), L.fryer.y + 40, $L('frittiert noch …', 'still frying …'), '#ffffff'); return; }
+  if (fries.every(Boolean)) { text(cx(L.fryer), L.fryer.y + 40, $L('Ablage ist voll', 'tray is full'), '#ffb38a'); sfx('bad'); return; }
   fryer.t = 0; sfx('fry');
 }
 function tapFries(i) {
   if (!fries[i]) { tapFryer(); return; }
-  if (!autoServe({ k:'fries', i })) { text(cx(L.trayS[i]), L.trayS[i].y + 10, 'will keiner', '#ffffff'); sfx('bad'); }
+  if (!autoServe({ k:'fries', i })) { text(cx(L.trayS[i]), L.trayS[i].y + 10, $L('will keiner', 'nobody wants it'), '#ffffff'); sfx('bad'); }
 }
 function tapMachine() {
-  if (!cfg.drinks) { text(cx(L.machine), L.machine.y + 40, 'ab Tag 4', '#ffffff'); return; }
+  if (!cfg.drinks) { text(cx(L.machine), L.machine.y + 40, $L('ab Tag 4', 'from day 4'), '#ffffff'); return; }
   const i = cups.indexOf(null);
-  if (i < 0) { text(cx(L.machine), L.machine.y + 40, 'erst Becher abgeben', '#ffb38a'); sfx('bad'); return; }
+  if (i < 0) { text(cx(L.machine), L.machine.y + 40, $L('erst Becher abgeben', 'serve a cup first'), '#ffb38a'); sfx('bad'); return; }
   cups[i] = { fill: 0 }; sfx('pour');
 }
 function tapCup(i) {
   if (!cups[i]) { tapMachine(); return; }
-  if (cups[i].fill < 1) { text(cx(L.cups[i]), L.cups[i].y, 'läuft noch …', '#ffffff'); return; }
-  if (!autoServe({ k:'cup', i })) { text(cx(L.cups[i]), L.cups[i].y, 'will keiner', '#ffffff'); sfx('bad'); }
+  if (cups[i].fill < 1) { text(cx(L.cups[i]), L.cups[i].y, $L('läuft noch …', 'still pouring …'), '#ffffff'); return; }
+  if (!autoServe({ k:'cup', i })) { text(cx(L.cups[i]), L.cups[i].y, $L('will keiner', 'nobody wants it'), '#ffffff'); sfx('bad'); }
 }
 function trashRef(r) {
   const v = getItem(r); if (!v) return;
   if (r.k === 'grill') { if (cookState(v.t) === 'burnt') { burnTrash(r.i); return; } grill[r.i] = null; addMoney(-1); }
   else { const cost = r.k === 'prep' ? (v.p > 0 ? 1 : 0) : 1; removeItem(r); if (cost) addMoney(-cost); }
   combo = 0;
-  text(cx(L.trash), L.trash.y, 'weg damit', '#ff6b5e'); sfx('burn');
+  text(cx(L.trash), L.trash.y, $L('weg damit', 'into the bin'), '#ff6b5e'); sfx('burn');
 }
 function tapTrash() {
   if (sel && getItem(sel)) { trashRef(sel); sel = null; return; }
   const burnt = grill.findIndex(g => g && cookState(g.t) === 'burnt');
   if (burnt >= 0) { burnTrash(burnt); return; }
-  text(cx(L.trash), L.trash.y, 'Burger antippen, dann Müll', '#ffffff');
+  text(cx(L.trash), L.trash.y, $L('Burger antippen, dann Müll', 'tap a burger, then the bin'), '#ffffff');
 }
 
 // ======================================================================
@@ -788,7 +821,7 @@ function tap(h) {
       // serving by tapping the customer still works, but is not needed
       const s = sel && getItem(sel) ? sel : null;
       if (s && h.c.order.some(o => fits(s, o))) serveTo(s, h.c);
-      else talk(h.c, ['Ich warte, Ser.', 'Mein Burger?', 'Tick tock…'], 1.2);
+      else talk(h.c, [$L('Ich warte, Ser.', 'I’m waiting, ser.'), $L('Mein Burger?', 'My burger?'), 'Tick tock…'], 1.2);
       break;
     }
     case 'grill': tapGrill(h.i); break;
@@ -817,9 +850,9 @@ function drop(src, p) {
     const g = grill[src.i]; if (!g) return;
     if (h.k === 'prep' && prep[h.i]) {
       const st = cookState(g.t);
-      if (st === 'raw') { text(cx(L.prep[h.i]), L.prep[h.i].y + 14, 'noch roh', '#ffb38a'); sfx('bad'); return; }
+      if (st === 'raw') { text(cx(L.prep[h.i]), L.prep[h.i].y + 14, $L('noch roh', 'still raw'), '#ffb38a'); sfx('bad'); return; }
       if (st === 'burnt') { text(cx(L.prep[h.i]), L.prep[h.i].y + 14, 'verkohlt!', '#ff6b5e'); sfx('bad'); return; }
-      if (!pattyInto(src.i, h.i)) { text(cx(L.prep[h.i]), L.prep[h.i].y + 14, 'passt nicht mehr', '#ffffff'); sfx('bad'); }
+      if (!pattyInto(src.i, h.i)) { text(cx(L.prep[h.i]), L.prep[h.i].y + 14, $L('passt nicht mehr', 'no more fits'), '#ffffff'); sfx('bad'); }
     }
     return;
   }
@@ -896,7 +929,7 @@ function update(dt) {
     if (fryer.t >= FRY_T) {
       fryer.t = -1; let n = 0;
       for (let i = 0; i < 3; i++) if (!fries[i]) { fries[i] = true; n++; }
-      if (n) { sfx('pop'); text(cx(L.tray), L.tray.y + 10, `${n}× Pommes!`, '#ffd36b'); }
+      if (n) { sfx('pop'); text(cx(L.tray), L.tray.y + 10, $L(`${n}× Pommes!`, `${n}× fries!`), '#ffd36b'); }
     }
   }
   for (const c of cups) if (c && c.fill < 1) { c.fill = Math.min(1, c.fill + dt / FILL_T); if (c.fill >= 1) sfx('pop'); }
@@ -937,14 +970,14 @@ function showResult(stars, pass, fired, sats) {
   const last = day + 1 >= DAYS.length, locDone = pass && (day % 3 === 2);
   const lk = HLook.mine(); HLook.put(UI('resImg'), lk, pass ? 'cheer' : 'ko', !!pass);
   [...UI('resStars').children].forEach((el, i) => { el.classList.toggle('on', i < stars); el.style.animationDelay = `${0.15 + i * 0.2}s`; });
-  UI('resTitle').textContent = pass ? (last ? 'Mond erreicht! 🚀' : locDone ? 'Beförderung!' : stars === 3 ? 'Perfekte Schicht!' : stars === 2 ? 'Starke Schicht!' : 'Geschafft!') : fired ? 'Zu viele sauer!' : 'Knapp daneben!';
-  UI('resSub').textContent = fired ? 'Drei Kunden sind hungrig abgezogen. Tipp: Pattys vorbraten und Brötchen bereitlegen.'
-    : `${money} von ${cfg.goal} Sats Umsatz, ${served} Kunden bedient.` + (pass ? (last ? ' Hamstr ist zurück. Diesmal mit Burgern.' : locDone ? ` Weiter geht es: ${LOCS[cfg.loc + 1].name}.` : '') : ' Noch ein Versuch?');
+  UI('resTitle').textContent = pass ? (last ? $L('Mond erreicht! 🚀', 'Moon reached! 🚀') : locDone ? $L('Beförderung!', 'Promotion!') : stars === 3 ? $L('Perfekte Schicht!', 'Perfect shift!') : stars === 2 ? $L('Starke Schicht!', 'Great shift!') : $L('Geschafft!', 'Made it!')) : fired ? $L('Zu viele sauer!', 'Too many angry!') : $L('Knapp daneben!', 'So close!');
+  UI('resSub').textContent = fired ? $L('Drei Kunden sind hungrig abgezogen. Tipp: Pattys vorbraten und Brötchen bereitlegen.', 'Three customers left hungry. Tip: grill patties ahead and lay out buns.')
+    : $L(`${money} von ${cfg.goal} Sats Umsatz, ${served} Kunden bedient.`, `${money} of ${cfg.goal} sats earned, ${served} customers served.`) + (pass ? (last ? $L(' Hamstr ist zurück. Diesmal mit Burgern.', ' Hamstr is back. This time with burgers.') : locDone ? $L(` Weiter geht es: ${LOCS[cfg.loc + 1].name}.`, ` Next stop: ${LOCS[cfg.loc + 1].name}.`) : '') : $L(' Noch ein Versuch?', ' Try again?'));
   UI('resQuote').textContent = pick(pass ? QUOTES.win : fired ? QUOTES.fired : QUOTES.lose);
-  UI('payTxt').textContent = `+${sats} Sats in deine Kasse`;
+  UI('payTxt').textContent = $L(`+${sats} Sats in deine Kasse`, `+${sats} sats for your purse`);
   UI('payout').style.display = sats > 0 ? '' : 'none';
   UI('next').style.display = pass && !last ? '' : 'none';
-  UI('next').textContent = locDone ? 'Neue Filiale' : 'Nächster Tag';
+  UI('next').textContent = locDone ? $L('Neue Filiale', 'New branch') : $L('Nächster Tag', 'Next day');
   UI('again').className = pass && !last ? 'ghost' : 'big';
   UI('result').classList.remove('hidden');
   sfx(pass ? 'win' : 'lose');
@@ -1153,7 +1186,7 @@ function renderBg() {
     neonChart(g, W * .5 - 110, 60, 220, Math.min(110, top * .36));
   } else if (kind === 'konf') {
     for (let i = 0; i < 6; i++) { const lx = 80 + i * W / 6; const gr = g.createLinearGradient(lx, 0, lx + 40, top); gr.addColorStop(0, 'rgba(255,230,160,.35)'); gr.addColorStop(1, 'rgba(255,230,160,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(lx, 0); g.lineTo(lx + 30, 0); g.lineTo(lx + 110, top); g.lineTo(lx - 80, top); g.closePath(); g.fill(); }
-    const banners = ['WAGMI CON', 'HODL 2026', 'WIR SIND NOCH FRÜH'];
+    const banners = ['WAGMI CON', 'HODL 2026', $L('WIR SIND NOCH FRÜH', 'WE ARE STILL EARLY')];
     banners.forEach((t, i) => { const bx = 40 + i * W / 3, by = 54; g.fillStyle = INK; g.fillRect(bx + 10, by - 10, 4, 20); g.fillRect(bx + W / 3 - 94, by - 10, 4, 20); g.fillStyle = ['#f7931a', '#8b6cf0', '#e0302b'][i]; g.fillRect(bx, by, W / 3 - 80, 52); g.fillStyle = '#fff'; g.font = `900 ${mode === 'port' ? 22 : 24}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, bx + (W / 3 - 80) / 2, by + 27); });
     g.fillStyle = dark ? '#1c1530' : '#2c2048'; g.fillRect(0, top - 90, W, 90);
     for (let x = 30; x < W; x += 170) { g.fillStyle = ['#f7931a','#3a8fd9','#5cbf4a','#e0302b'][(x / 170 | 0) % 4]; g.fillRect(x, top - 80, 120, 14); g.fillStyle = dark ? '#2a2140' : '#3d2e60'; g.fillRect(x, top - 66, 120, 66); }
@@ -1232,14 +1265,14 @@ function drawCounter() {
   ctx.fillStyle = gr; ctx.fillRect(0, top, W, 40);
   ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.fillRect(0, top + 2, W, 5);
   ctx.fillStyle = '#ffe9cf'; ctx.font = `900 ${mode === 'port' ? 19 : 21}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  const txt = mode === 'port' ? 'REKT BURGER  ·  SEIT DEM CRASH' : 'REKT BURGER  ·  SEIT DEM CRASH  ·  WIR NEHMEN SATS (UND MITLEID)';
+  const txt = mode === 'port' ? $L('REKT BURGER  ·  SEIT DEM CRASH', 'REKT BURGER  ·  SINCE THE CRASH') : $L('REKT BURGER  ·  SEIT DEM CRASH  ·  WIR NEHMEN SATS (UND MITLEID)', 'REKT BURGER  ·  SINCE THE CRASH  ·  WE TAKE SATS (AND PITY)');
   ctx.globalAlpha = .9; ctx.fillText(txt, W / 2, top + 23); ctx.globalAlpha = 1;
   for (let i = 0; i < 3; i++) if (coins[i]) {
     const x = L.custX[i], hop = Math.abs(Math.sin(time * 5)) * 6;
     ctx.save(); ctx.translate(x, top + 22 - hop); ctx.scale(1.45, 1.45);
     drawCoins(0, 0, Math.min(3, 1 + (coins[i].amount / 8 | 0)), true);
     ctx.restore();
-    label(`+${coins[i].amount} antippen`, x, top - (mode === 'port' ? 26 : 18) - hop, '#ffd36b', mode === 'port' ? 22 : 15);
+    label($L(`+${coins[i].amount} antippen`, `tap +${coins[i].amount}`), x, top - (mode === 'port' ? 26 : 18) - hop, '#ffd36b', mode === 'port' ? 22 : 15);
   }
 }
 
@@ -1271,11 +1304,11 @@ function drawStations() {
   // raw patties (cooler drawer)
   steel(L.patty, '#3a8fd9', dark);
   for (let k = 0; k < 5; k++) { const px = L.patty.x + 44 + (k % 3) * (L.patty.w - 88) / 2, py = L.patty.y + 46 + Math.floor(k / 3) * 38 + (k % 2) * 6; drawPattyTop(px, py, 24, 0); }
-  label('Fleisch', cx(L.patty), L.patty.y + L.patty.h - 20);
+  label($L('Fleisch', 'Meat'), cx(L.patty), L.patty.y + L.patty.h - 20);
   // buns
   steel(L.bun, '#f7931a', dark);
   for (let k = 0; k < 3; k++) drawBurger(L.bun.x + L.bun.w / 2 + (k - 1) * 12, L.bun.y + 70 + k * 26, Math.min(120, L.bun.w - 60), { p: 0, tops: [] }, { lift: 4 });
-  label('Brötchen', cx(L.bun), L.bun.y + L.bun.h - 20);
+  label($L('Brötchen', 'Buns'), cx(L.bun), L.bun.y + L.bun.h - 20);
   // board
   const bd = L.board;
   ctx.fillStyle = 'rgba(0,0,0,.35)'; rr(ctx, bd.x, bd.y + 5, bd.w, bd.h, 16); ctx.fill();
@@ -1291,8 +1324,8 @@ function drawStations() {
       ctx.save(); ctx.translate(cx(r), r.y + r.h - 22); ctx.scale(s, s);
       drawBurger(0, 0, bw2, b, { lift: b.p ? 10 : 6 });
       ctx.restore();
-      if (!b.p) label('Fleisch?', cx(r), r.y + 16, '#ffd36b', 13);
-      else if (cust.some(c => c && c.state === 'wait' && c.order.some(o => fits({ k:'prep', i }, o)))) label('✓ fertig', cx(r), r.y + 16, '#9be8a6', 13);
+      if (!b.p) label($L('Fleisch?', 'Meat?'), cx(r), r.y + 16, '#ffd36b', 13);
+      else if (cust.some(c => c && c.state === 'wait' && c.order.some(o => fits({ k:'prep', i }, o)))) label($L('✓ fertig', '✓ ready'), cx(r), r.y + 16, '#9be8a6', 13);
     }
     if (sel && sel.k === 'prep' && sel.i === i) selGlow(r);
   });
@@ -1340,14 +1373,14 @@ function drawStations() {
     ctx.fillStyle = '#ffc93c'; rr(ctx, f.x + 16, f.y + 14, (f.w - 32) * k, 9, 5); ctx.fill();
   }
   ctx.restore();
-  label(fOn ? (down ? 'brutzelt…' : 'Pommes') : '🔒 ab Tag 3', cx(f), f.y + (down ? 42 : f.h * .26), fOn ? '#fff' : '#aaa');
+  label(fOn ? (down ? $L('brutzelt…', 'sizzling…') : $L('Pommes', 'Fries')) : $L('🔒 ab Tag 3', '🔒 from day 3'), cx(f), f.y + (down ? 42 : f.h * .26), fOn ? '#fff' : '#aaa');
   // fries tray
   steel(L.tray, '#ffc93c', dark);
   L.trayS.forEach((r, i) => {
     ctx.fillStyle = 'rgba(0,0,0,.12)'; rr(ctx, r.x + 2, r.y + 2, r.w - 4, r.h - 4, 10); ctx.fill();
     if (fries[i] && !(drag && drag.active && drag.src.k === 'fries' && drag.src.i === i)) drawFriesBox(cx(r), r.y + r.h - 22, Math.min(r.w * 1.25, r.h * .95));
   });
-  if (!fries.some(Boolean)) label(cfg.fries ? 'Pommes-Ablage' : '🔒', cx(L.tray), cy(L.tray), cfg.fries ? '#fff' : '#aaa', 13);
+  if (!fries.some(Boolean)) label(cfg.fries ? $L('Pommes-Ablage', 'Fries tray') : '🔒', cx(L.tray), cy(L.tray), cfg.fries ? '#fff' : '#aaa', 13);
   // drink machine
   const m = L.machine, dOn = cfg.drinks;
   ctx.fillStyle = 'rgba(0,0,0,.4)'; rr(ctx, m.x, m.y + 5, m.w, m.h, 16); ctx.fill();
@@ -1357,10 +1390,10 @@ function drawStations() {
   ctx.fillStyle = '#ffe66b'; ctx.beginPath(); ctx.arc(cx(m), m.y + m.h * .36, Math.min(34, m.h * .2), 0, 7); ctx.fill(); ctx.stroke();
   bolt(ctx, cx(m), m.y + m.h * .36, Math.min(44, m.h * .26), '#f7931a', INK);
   ctx.fillStyle = '#fff'; ctx.font = `900 ${mode === 'port' ? 22 : 18}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('LIGHTNING LIMO', cx(m), m.y + 22);
+  ctx.fillText($L('LIGHTNING LIMO', 'LIGHTNING SODA'), cx(m), m.y + 22);
   ctx.fillStyle = '#c8ccd2'; for (const d of [-1, 1]) { rr(ctx, cx(m) + d * m.w * .22 - 8, m.y + m.h - 34, 16, 24, 4); ctx.fill(); }
   ctx.restore();
-  label(dOn ? 'zapfen' : '🔒 ab Tag 4', cx(m), m.y + m.h * .68, dOn ? '#fff' : '#aaa', 13);
+  label(dOn ? $L('zapfen', 'pour') : $L('🔒 ab Tag 4', '🔒 from day 4'), cx(m), m.y + m.h * .68, dOn ? '#fff' : '#aaa', 13);
   // cups
   steel(L.cupsR, '#3a8fd9', dark);
   L.cups.forEach((r, i) => {
@@ -1376,7 +1409,7 @@ function drawStations() {
   ctx.fillStyle = INK; rr(ctx, t.x + 16, t.y + t.h / 2 - 14, 28, 30, 5); ctx.fill();
   ctx.fillStyle = '#a9b3bb'; rr(ctx, t.x + 19, t.y + t.h / 2 - 11, 22, 24, 4); ctx.fill();
   ctx.fillStyle = INK; rr(ctx, t.x + 12, t.y + t.h / 2 - 20, 36, 7, 3); ctx.fill();
-  ctx.fillStyle = dark ? '#fff' : INK; ctx.font = `900 15px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('Müll  −1', t.x + 58, t.y + t.h / 2 + 1);
+  ctx.fillStyle = dark ? '#fff' : INK; ctx.font = `900 15px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText($L('Müll  −1', 'Bin  −1'), t.x + 58, t.y + t.h / 2 + 1);
   if (drag && drag.active && drag.src.k !== 'top') { ctx.save(); ctx.strokeStyle = '#ff6b5e'; ctx.lineWidth = 4; ctx.setLineDash([8, 6]); rr(ctx, t.x - 3, t.y - 3, t.w + 6, t.h + 6, 18); ctx.stroke(); ctx.restore(); }
 }
 function drawCustomer(c) {
@@ -1521,17 +1554,17 @@ function drawDrag() {
 // first day: a pulsing hint on the next useful station
 function hintTarget() {
   if (day !== 0 || (progress.stars[0] || 0) > 0 || state !== 'play' || drag) return null;
-  for (let i = 0; i < 3; i++) if (coins[i]) return { r: R(L.custX[i] - 60, L.counter - 10, 120, 56), t: 'Sats einsammeln' };
+  for (let i = 0; i < 3; i++) if (coins[i]) return { r: R(L.custX[i] - 60, L.counter - 10, 120, 56), t: $L('Sats einsammeln', 'Collect sats') };
   const waiting = cust.filter(c => c && c.state === 'wait');
-  for (let i = 0; i < 3; i++) if (prep[i] && waiting.some(c => c.order.some(o => fits({ k:'prep', i }, o)))) return { r: L.prep[i], t: 'Burger antippen = servieren' };
-  if (!waiting.length) return grill.some(Boolean) ? null : { r: L.patty, t: 'Fleisch auf den Grill' };
+  for (let i = 0; i < 3; i++) if (prep[i] && waiting.some(c => c.order.some(o => fits({ k:'prep', i }, o)))) return { r: L.prep[i], t: $L('Burger antippen = servieren', 'Tap burger = serve') };
+  if (!waiting.length) return grill.some(Boolean) ? null : { r: L.patty, t: $L('Fleisch auf den Grill', 'Meat on the grill') };
   const okSlot = grill.findIndex(g => g && cookState(g.t) === 'ok');
-  if (!grill.some(Boolean) && !prep.some(b => b && b.p)) return { r: L.patty, t: 'Fleisch auf den Grill' };
-  if (!prep.some(Boolean)) return { r: L.bun, t: 'Brötchen aufs Brett' };
-  if (okSlot >= 0 && prep.some(b => b && !b.p)) return { r: L.grillSlots[okSlot], t: 'Patty ins Brötchen' };
+  if (!grill.some(Boolean) && !prep.some(b => b && b.p)) return { r: L.patty, t: $L('Fleisch auf den Grill', 'Meat on the grill') };
+  if (!prep.some(Boolean)) return { r: L.bun, t: $L('Brötchen aufs Brett', 'Bun on the board') };
+  if (okSlot >= 0 && prep.some(b => b && !b.p)) return { r: L.grillSlots[okSlot], t: $L('Patty ins Brötchen', 'Patty into the bun') };
   const want = waiting[0].order.find(o => !o.done && o.t === 'burger');
   const b = prep.find(b => b && b.p);
-  if (want && b) { const miss = want.tops.find(t => !b.tops.includes(t)); if (miss) return { r: L.tops[TOP_IDS.indexOf(miss)], t: TOPS[miss].name + ' drauf' }; }
+  if (want && b) { const miss = want.tops.find(t => !b.tops.includes(t)); if (miss) return { r: L.tops[TOP_IDS.indexOf(miss)], t: TOPS[miss].name + $L(' drauf', ' on top') }; }
   return null;
 }
 function drawHint() {
@@ -1552,9 +1585,9 @@ function drawShutter() {
   for (let sy = 0; sy < H; sy += 28) { const g = ctx.createLinearGradient(0, sy, 0, sy + 28); g.addColorStop(0, '#c5ccd3'); g.addColorStop(1, '#6f777f'); ctx.fillStyle = g; ctx.fillRect(0, sy + 2, W, 26); }
   ctx.fillStyle = '#d7372f'; rr(ctx, W / 2 - 230, H / 2 - 90, 460, 180, 24); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke();
   ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.font = `900 44px ${FONT}`; ctx.fillText(`Tag ${day + 1}`, W / 2, H / 2 - 38);
+  ctx.font = `900 44px ${FONT}`; ctx.fillText($L(`Tag ${day + 1}`, `Day ${day + 1}`), W / 2, H / 2 - 38);
   ctx.font = `800 22px ${FONT}`; ctx.fillText(loc.name, W / 2, H / 2 + 4);
-  ctx.font = `900 26px ${FONT}`; ctx.fillStyle = '#ffe66b'; ctx.fillText(`Ziel: ${cfg.goal} Sats`, W / 2, H / 2 + 46);
+  ctx.font = `900 26px ${FONT}`; ctx.fillStyle = '#ffe66b'; ctx.fillText($L(`Ziel: ${cfg.goal} Sats`, `Goal: ${cfg.goal} sats`), W / 2, H / 2 + 46);
   ctx.restore();
 }
 function draw() {
@@ -1600,7 +1633,7 @@ function renderMenu() {
     }).join('');
     return `<div class="loc ${locked ? 'lock' : ''}"><div class="e">${l.e}</div><b>${l.name}</b><div class="days">${days}</div></div>`;
   }).join('');
-  UI('start').textContent = `Tag ${selDay + 1} starten`;
+  UI('start').textContent = $L(`Tag ${selDay + 1} starten`, `Start day ${selDay + 1}`);
 }
 UI('locs').addEventListener('click', e => { const b = e.target.closest('.day'); if (!b || b.disabled) return; audio(); sfx('pop'); selDay = +b.dataset.i; renderMenu(); });
 function startSel() { audio(); newShift(selDay); }
@@ -1619,9 +1652,9 @@ const INTRO_IMG = new Image(); INTRO_IMG.src = 'assets/intro.webp';
 const ISPR = { burger:[0,0,220,205], patty:[224,0,220,153], grill:[448,0,220,156], fries:[672,0,198,220], limo:[874,0,143,220] };
 const INTRO_LEN = 18;
 const CAPS = [
-  [2.7, 5.9, 'Hamstr. Krypto-Wal. Bis heute Morgen um 9:00.'],
-  [6.0, 8.9, 'Bärenmarkt. Rausgeflogen. 0 Sats, 0 Plan.'],
-  [9.9, 11.7, 'Moment … die zahlen in Burgern?'],
+  [2.7, 5.9, $L('Hamstr. Krypto-Wal. Bis heute Morgen um 9:00.', 'Hamstr. Crypto whale. Until 9:00 this morning.')],
+  [6.0, 8.9, $L('Bärenmarkt. Rausgeflogen. 0 Sats, 0 Plan.', 'Bear market. Kicked out. 0 sats, 0 plan.')],
+  [9.9, 11.7, $L('Moment … die zahlen in Burgern?', 'Wait … they pay in burgers?')],
 ];
 let intro = null;
 function playIntro() {
@@ -1717,7 +1750,7 @@ function drawIntro(I) {
   if (t > 14.6) {
     const pul = .75 + Math.sin(t * 5) * .25, fs = Math.max(17 * cw / innerWidth, 26 * u);
     g.globalAlpha = pul; g.font = `900 ${fs}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-    const hint = matchMedia('(pointer: coarse)').matches ? 'Tippen zum Weiter' : 'Klicken zum Weiter';
+    const hint = matchMedia('(pointer: coarse)').matches ? $L('Tippen zum Weiter', 'Tap to continue') : $L('Klicken zum Weiter', 'Click to continue');
     g.lineJoin = 'round'; g.lineWidth = fs * .3; g.strokeStyle = 'rgba(20,8,10,.85)'; g.strokeText(hint, cw / 2, ch - fs * 1.6);
     g.fillStyle = '#fff'; g.fillText(hint, cw / 2, ch - fs * 1.6); g.globalAlpha = 1;
   }
@@ -1749,7 +1782,7 @@ function drawStreet(I, g, cw, ch, u, t, sx, sy) {
   g.fillStyle = '#1b1626'; g.fillRect(-1400, -420, 1000 + 450, 650);
   g.fillStyle = '#251d33'; for (let y = -400; y < 220; y += 36) g.fillRect(-1400, y, 1450, 3);
   // sign
-  neonText(g, 'KRYPTO-BÖRSE', -300, -205, 44, '#3ad1ff', t > .3);
+  neonText(g, $L('KRYPTO-BÖRSE', 'CRYPTO EXCHANGE'), -300, -205, 44, '#3ad1ff', t > .3);
   g.fillStyle = '#120c18'; rr(g, -420, -170, 240, 44, 10); g.fill();
   neonText(g, `BTC ▼ ${t > 1 ? '-69' : '-12'}%`, -300, -148, 26, '#ff3b5c', Math.sin(t * 9) > -.6);
   // door
@@ -1761,7 +1794,7 @@ function drawStreet(I, g, cw, ch, u, t, sx, sy) {
   if (t > 3.15) { // "closed for bulls" sign on the door
     g.save(); g.translate(-300, -10); g.rotate(Math.sin(t * 3) * .05);
     g.fillStyle = '#fff3d6'; rr(g, -62, -22, 124, 44, 6); g.fill(); g.strokeStyle = INK; g.lineWidth = 3; g.stroke();
-    g.fillStyle = INK; g.font = `900 17px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('NUR BÄREN', 0, 1); g.restore();
+    g.fillStyle = INK; g.font = `900 17px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText($L('NUR BÄREN', 'BEARS ONLY'), 0, 1); g.restore();
   }
   // bear arm in a suit sleeve (0.9 .. 2.9)
   const armOut = t < 1.9 ? ease(span(t, .9, 1.3)) : 1 - ease(span(t, 2.3, 2.9));
@@ -1806,7 +1839,7 @@ function drawStreet(I, g, cw, ch, u, t, sx, sy) {
     g.fillStyle = '#c98b4b'; g.fillRect(-110, -30, 220, 92); g.strokeStyle = '#3b2412'; g.lineWidth = 5; g.strokeRect(-110, -30, 220, 92);
     g.fillStyle = '#b5773a'; g.beginPath(); g.moveTo(-110, -30); g.lineTo(-140, -60); g.lineTo(-60, -60); g.lineTo(-40, -30); g.closePath(); g.fill(); g.stroke();
     g.beginPath(); g.moveTo(110, -30); g.lineTo(140, -60); g.lineTo(60, -60); g.lineTo(40, -30); g.closePath(); g.fill(); g.stroke();
-    g.fillStyle = '#3b2412'; g.font = `900 22px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('MEIN ZEUG', 0, 18);
+    g.fillStyle = '#3b2412'; g.font = `900 22px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText($L('MEIN ZEUG', 'MY STUFF'), 0, 18);
     g.restore();
   }
   // coins bouncing out
@@ -1816,7 +1849,7 @@ function drawStreet(I, g, cw, ch, u, t, sx, sy) {
     const flick = t < 9.3 ? Math.sin(t * 60) > 0 : true;
     g.fillStyle = '#140d1c'; rr(g, 200, -228, 270, 140, 18); g.fill(); g.strokeStyle = '#d7372f'; g.lineWidth = 5; g.stroke();
     neonText(g, 'REKT BURGER', 335, -185, 36, '#ff4d3d', flick);
-    neonText(g, 'AUSHILFE GESUCHT', 335, -128, 22, '#ffd36b', flick && t > 9.1);
+    neonText(g, $L('AUSHILFE GESUCHT', 'HELP WANTED'), 335, -128, 22, '#ffd36b', flick && t > 9.1);
   }
   // burger flies in and bonks him (9.0 -> 9.8), then he holds/eats it (happy sprite has one)
   if (t > 9.0 && t < 9.95 && INTRO_IMG.complete) {
@@ -1874,7 +1907,7 @@ function drawKitchenScene(I, g, cw, ch, u, t, sx, sy) {
     g.restore();
     if (t > 13.4) {
       g.globalAlpha = span(t, 13.4, 13.8); g.font = `900 28px ${FONT}`; g.textAlign = 'center'; g.fillStyle = '#ffe9cf';
-      g.fillText('Vom Krypto-Wal zum Burger-Flipper', 0, ty + 70); g.globalAlpha = 1;
+      g.fillText($L('Vom Krypto-Wal zum Burger-Flipper', 'From crypto whale to burger flipper'), 0, ty + 70); g.globalAlpha = 1;
     }
   }
 }
@@ -1946,8 +1979,8 @@ function loop(ts) {
 muted = store.get('hamstr-muted', false); UI('mute').textContent = muted ? '🔇' : '🔊';
 UI('theme').textContent = THEME === 'dark' ? '☀️' : '🌙';
 { const bonus = wallet.load();
-  if (bonus === -1) setTimeout(() => toast('Willkommen! 500 Sats Startguthaben (Spielgeld).'), 600);
-  else if (bonus > 0) setTimeout(() => toast(`Tagesbonus: +${bonus} Sats`), 600); }
+  if (bonus === -1) setTimeout(() => toast($L('Willkommen! 500 Sats Startguthaben (Spielgeld).', 'Welcome! 500 sats to start with (play money).')), 600);
+  else if (bonus > 0) setTimeout(() => toast($L(`Tagesbonus: +${bonus} Sats`, `Daily bonus: +${bonus} sats`)), 600); }
 setWorld(); fit(); goalMarks(); renderHud(true); renderMenu();
 if (!store.get('rektburger-story', 0)) playIntro();
 for (const c of CHARS) IMG[`${c}-happy`].addEventListener('load', drawHero, { once: true });
@@ -1957,6 +1990,6 @@ drawHero();
 requestAnimationFrame(loop);
 })();
 </script>
-<script src="/games/purse.js?v=2" defer></script>
+<script src="/games/purse.js?v=3" defer></script>
 </body>
 </html>

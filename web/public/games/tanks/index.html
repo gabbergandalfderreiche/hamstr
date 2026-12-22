@@ -367,7 +367,7 @@
       -webkit-mask:radial-gradient(closest-side,#0000 calc(100% - 10px),#000 calc(100% - 9px));mask:radial-gradient(closest-side,#0000 calc(100% - 10px),#000 calc(100% - 9px))}
     .arh{flex:0 0 40px;align-items:center;gap:1px}.arh span,.arh small{display:none!important}
     .arh b{font-size:0!important;text-align:center}
-    .arh b::before{content:"💣";font-size:19px;display:block;line-height:1.1}.arh b::after{content:"BOMBE";font-size:9px;letter-spacing:.03em}
+    .arh b::before{content:"💣";font-size:19px;display:block;line-height:1.1}.arh b::after{content:"BOMBE";font-size:9px;letter-spacing:.03em}:lang(en) .arh b::after{content:"BOMB"}
     #arList{gap:6px;align-items:center}
     #ctrl .bomb i{width:36px;height:36px;flex:none}#ctrl .bomb em{display:none;font-size:14px}#ctrl .bomb.on{transform:none}
     #ctrl .bomb:disabled{display:none}
@@ -378,6 +378,7 @@
   @media (pointer:coarse) and (min-width:561px) and (min-height:561px){ .cg button{width:52px;height:50px;font-size:22px} #fire{min-height:58px;padding:0 34px} }
   @media (max-width:430px){.brand b{display:none}}
 </style>
+<script src="/games/i18n.js?v=2"></script>
 <script src="/games/look.js?v=3"></script>
 <script>
   // theme before first paint (shared with /games)
@@ -521,8 +522,63 @@
 <div id="toast" class="hidden"></div>
 
 <script>
+// texts standing in the page: German -> English (shared ones live in i18n.js)
+HL.page({
+"Bereit?": "Ready?",
+"still": "calm",
+"Spielfeld: ziehen zum Zielen": "Playing field: drag to aim",
+"Bombe wählen": "Choose a bomb",
+"💣 Bombe wählen": "💣 Choose a bomb",
+"Rohr nach links": "Barrel left",
+"Rohr nach rechts": "Barrel right",
+"Winkel": "Angle",
+"nach links fahren": "drive left",
+"nach rechts fahren": "drive right",
+"Sprit": "Fuel",
+"weniger Kraft": "less power",
+"mehr Kraft": "more power",
+"Kraft": "Power",
+"Kraft 60": "Power 60",
+"Halten lädt die Kraft, loslassen feuert": "Hold to charge, release to fire",
+"FEUER": "FIRE",
+"Zielen & feuern": "Aim & fire",
+"Zieh auf dem Spielfeld vom Panzer weg: Richtung und Länge bestimmen Winkel und Kraft. Oder mit den Knöpfen und Pfeiltasten.": "Drag away from the tank on the field: direction and length set angle and power. Or use the buttons and arrow keys.",
+"Wind & Gelände": "Wind & terrain",
+"Fünf Maps, jede spielt sich anders. Jede Explosion reißt ein Loch in den Boden, und wer den Halt verliert, fällt. Zieht sich die Runde, zählen Treffer im Endspurt mehr.": "Five maps, each plays differently. Every explosion tears a hole in the ground, and whoever loses their footing falls. If a round drags on, hits count more in the final stretch.",
+"Bitcoin-Waffen": "Bitcoin weapons",
+"immer ·": "always ·",
+"Sat-Schauer": "Sat Shower",
+"fünf auf einmal ·": "five at once ·",
+"teilt sich in der Luft ·": "splits in mid-air ·",
+"Wal": "Whale",
+"der grosse Knall ·": "the big bang ·",
+"baut einen Hügel.": "builds a hill.",
+"Tank the Dip ist ein Spiel von": "Tank the Dip is a game by",
+"Hamster in Panzern. Stell Winkel und Kraft ein, rechne den Wind mit und spreng den Boden unter den anderen weg. Wer als Letzter steht, gewinnt die Runde.": "Hamsters in tanks. Set angle and power, factor in the wind and blast the ground away under the others. Last one standing wins the round.",
+"Runden": "Rounds",
+"Fahren": "Drive",
+"· Rohr": "· Barrel",
+"· Kraft": "· Power",
+"· Zielen": "· Aim",
+"· Bombe": "· Bomb",
+"oder": "or",
+"· Feuer": "· Fire",
+"halten = Kraft laden, loslassen = Schuss": "hold = charge, release = shoot",
+"Revanche": "Rematch",
+"Revanche ·": "rematch ·",
+"Waffen-Shop": "Weapon shop",
+"Tokens gibt es nach jeder Runde für Mitspielen, Schaden, Abschüsse und Siege": "You get tokens after every round for playing, damage, kills and wins",
+"Waffen": "Weapons",
+"↶ Rückgängig": "↶ Undo",
+"fahren,": "drive,",
+"zielen (oder übers Spielfeld ziehen).": "aim (or drag across the field).",
+"halten lädt die Kraft, loslassen schießt, wegziehen bricht ab. Kisten abschießen oder hineinfahren, da sind Waffen drin. Der Wind schiebt dein Geschoss. Ab der 4. Zugrunde zählen Treffer mehr.": "hold to charge, release to shoot, drag away to cancel. Shoot crates or drive into them, there are weapons inside. The wind pushes your shot. From turn 4 on, hits count more."
+});
+</script>
+<script>
 (() => {
 'use strict';
+const $L = HL.t;   // $L(German, English)
 // ======================================================================
 // Basics
 // ======================================================================
@@ -583,17 +639,17 @@ const DIFF = {
 };
 // n = start ammo; price/pack = shop (tokens per purchase, shots per purchase)
 const WEAPONS = [
-  { id:'sat',     name:'Sat',         icon:'₿', r:36, dmg:34, n:Infinity, desc:'Der Klassiker. Unbegrenzt.' },
-  { id:'shower',  name:'Sat-Schauer', icon:'✦', r:24, dmg:17, n:2, price:60,  pack:2, desc:'Fünf kleine Sats im Fächer.' },
-  { id:'halving', name:'Halving',     icon:'½', r:30, dmg:26, n:2, price:80,  pack:2, desc:'Teilt sich am höchsten Punkt in zwei.' },
-  { id:'roll',    name:'Rollmünze',   icon:'🪙', r:34, dmg:32, n:1, price:90,  pack:2, desc:'Rollt nach dem Aufprall bergab weiter.' },
-  { id:'whale',   name:'Wal',         icon:'🐋', r:74, dmg:60, n:1, price:200, pack:1, desc:'Großer Krater, viel Schaden.' },
-  { id:'airdrop', name:'Airdrop',     icon:'📦', r:0,  dmg:0,  n:0, price:220, pack:1, desc:'Markiert ein Ziel, fünf Bomben fallen vom Himmel.' },
-  { id:'liq',     name:'Liquidation', icon:'☢️', r:120, dmg:85, n:0, price:450, pack:1, desc:'Riesige Explosion. Nicht zu nah zielen!' },
-  { id:'rug',     name:'Rug Pull',    icon:'🕳️', r:80, dmg:0,  n:1, price:140, pack:1, rug:true, desc:'Zieht den Boden weg. Wer fällt, nimmt Schaden.' },
-  { id:'pump',    name:'Pump',        icon:'⛰', r:48, dmg:0,  n:2, price:50,  pack:2, build:true, desc:'Baut einen Hügel. Gut als Deckung.' },
-  { id:'tele',    name:'Teleport',    icon:'🌀', r:0,  dmg:0,  n:1, price:120, pack:1, tele:true, desc:'Du landest, wo das Geschoss einschlägt.' },
-  { id:'repair',  name:'Reparatur',   icon:'🔧', r:0,  dmg:0,  n:1, price:110, pack:1, heal:35, desc:'+35 Leben. Kostet deinen Zug.' },
+  { id:'sat',     name:'Sat',         icon:'₿', r:36, dmg:34, n:Infinity, desc:$L('Der Klassiker. Unbegrenzt.', 'The classic. Unlimited.') },
+  { id:'shower',  name:$L('Sat-Schauer', 'Sat Shower'), icon:'✦', r:24, dmg:17, n:2, price:60,  pack:2, desc:$L('Fünf kleine Sats im Fächer.', 'Five little sats in a fan.') },
+  { id:'halving', name:'Halving',     icon:'½', r:30, dmg:26, n:2, price:80,  pack:2, desc:$L('Teilt sich am höchsten Punkt in zwei.', 'Splits in two at its highest point.') },
+  { id:'roll',    name:$L('Rollmünze', 'Roller Coin'),   icon:'🪙', r:34, dmg:32, n:1, price:90,  pack:2, desc:$L('Rollt nach dem Aufprall bergab weiter.', 'Keeps rolling downhill after impact.') },
+  { id:'whale',   name:$L('Wal', 'Whale'),         icon:'🐋', r:74, dmg:60, n:1, price:200, pack:1, desc:$L('Großer Krater, viel Schaden.', 'Big crater, lots of damage.') },
+  { id:'airdrop', name:'Airdrop',     icon:'📦', r:0,  dmg:0,  n:0, price:220, pack:1, desc:$L('Markiert ein Ziel, fünf Bomben fallen vom Himmel.', 'Marks a target, five bombs fall from the sky.') },
+  { id:'liq',     name:'Liquidation', icon:'☢️', r:120, dmg:85, n:0, price:450, pack:1, desc:$L('Riesige Explosion. Nicht zu nah zielen!', 'Huge explosion. Don’t aim too close!') },
+  { id:'rug',     name:'Rug Pull',    icon:'🕳️', r:80, dmg:0,  n:1, price:140, pack:1, rug:true, desc:$L('Zieht den Boden weg. Wer fällt, nimmt Schaden.', 'Pulls the ground away. Falling hurts.') },
+  { id:'pump',    name:'Pump',        icon:'⛰', r:48, dmg:0,  n:2, price:50,  pack:2, build:true, desc:$L('Baut einen Hügel. Gut als Deckung.', 'Builds a hill. Good as cover.') },
+  { id:'tele',    name:'Teleport',    icon:'🌀', r:0,  dmg:0,  n:1, price:120, pack:1, tele:true, desc:$L('Du landest, wo das Geschoss einschlägt.', 'You land where the shot hits.') },
+  { id:'repair',  name:$L('Reparatur', 'Repair'),   icon:'🔧', r:0,  dmg:0,  n:1, price:110, pack:1, heal:35, desc:$L('+35 Leben. Kostet deinen Zug.', '+35 health. Uses up your turn.') },
 ];
 const WMAP = Object.fromEntries(WEAPONS.map(w => [w.id, w]));
 // stakes (Einsatz) stay switched off until the betting version (testnet first); the code stays for later
@@ -601,11 +657,11 @@ const BETTING = false;
 const STAKES = [0, 25, 100, 250];
 // extras: bought in the shop between rounds
 const EXTRAS = [
-  { id:'shield',  name:'Schild',      icon:'🛡️', price:120, desc:'Fängt in der nächsten Runde 40 Schaden ab.', have:t => t.shieldNext ? t.shieldNext + ' HP' : 0, can:t => t.shieldNext + 40 <= 200, buy:t => { t.shieldNext += 40; }, undo:t => { t.shieldNext -= 40; } },
-  { id:'shield2', name:'Mega-Schild', icon:'💠', price:220, desc:'Fängt in der nächsten Runde 90 Schaden ab.', have:() => 0, can:t => t.shieldNext + 90 <= 200, buy:t => { t.shieldNext += 90; }, undo:t => { t.shieldNext -= 90; } },
-  { id:'chute',   name:'Fallschirm',  icon:'🪂', price:40,  desc:'Kein Sturzschaden. Reicht für einen Sturz.', have:t => t.chutes, can:t => t.chutes < 9, buy:t => { t.chutes++; }, undo:t => { t.chutes--; } },
-  { id:'armor',   name:'Panzerung',   icon:'🧱', price:200, desc:'+20 maximales Leben, für das ganze Match.', have:t => t.maxHp > 100 ? t.maxHp + ' HP' : 0, can:t => t.maxHp < 160, buy:t => { t.maxHp += 20; }, undo:t => { t.maxHp -= 20; } },
-  { id:'engine',  name:'Großer Tank', icon:'⛽', price:80,  desc:'+50 Sprit pro Zug, für das ganze Match.', have:t => t.fuelMax > FUEL ? t.fuelMax : 0, can:t => t.fuelMax < FUEL + 150, buy:t => { t.fuelMax += 50; }, undo:t => { t.fuelMax -= 50; } },
+  { id:'shield',  name:$L('Schild', 'Shield'),      icon:'🛡️', price:120, desc:$L('Fängt in der nächsten Runde 40 Schaden ab.', 'Absorbs 40 damage in the next round.'), have:t => t.shieldNext ? t.shieldNext + ' HP' : 0, can:t => t.shieldNext + 40 <= 200, buy:t => { t.shieldNext += 40; }, undo:t => { t.shieldNext -= 40; } },
+  { id:'shield2', name:$L('Mega-Schild', 'Mega Shield'), icon:'💠', price:220, desc:$L('Fängt in der nächsten Runde 90 Schaden ab.', 'Absorbs 90 damage in the next round.'), have:() => 0, can:t => t.shieldNext + 90 <= 200, buy:t => { t.shieldNext += 90; }, undo:t => { t.shieldNext -= 90; } },
+  { id:'chute',   name:$L('Fallschirm', 'Parachute'),  icon:'🪂', price:40,  desc:$L('Kein Sturzschaden. Reicht für einen Sturz.', 'No fall damage. Good for one fall.'), have:t => t.chutes, can:t => t.chutes < 9, buy:t => { t.chutes++; }, undo:t => { t.chutes--; } },
+  { id:'armor',   name:$L('Panzerung', 'Armour'),   icon:'🧱', price:200, desc:$L('+20 maximales Leben, für das ganze Match.', '+20 max health for the whole match.'), have:t => t.maxHp > 100 ? t.maxHp + ' HP' : 0, can:t => t.maxHp < 160, buy:t => { t.maxHp += 20; }, undo:t => { t.maxHp -= 20; } },
+  { id:'engine',  name:$L('Großer Tank', 'Big Fuel Tank'), icon:'⛽', price:80,  desc:$L('+50 Sprit pro Zug, für das ganze Match.', '+50 fuel per turn for the whole match.'), have:t => t.fuelMax > FUEL ? t.fuelMax : 0, can:t => t.fuelMax < FUEL + 150, buy:t => { t.fuelMax += 50; }, undo:t => { t.fuelMax -= 50; } },
 ];
 const ROUNDS = [1, 3, 5], START_TOK = 0;
 // matches over several rounds: everybody starts with the basics, the shop opens after round 1
@@ -629,7 +685,7 @@ const wallet = {
   add(n) { this.w = store.get(this.key, this.w); this.w.bal = Math.max(0, this.w.bal + n); if (n > 0) this.w.total = (this.w.total || 0) + n; store.set(this.key, this.w); this.render(true); },
   get bal() { return (store.get(this.key, this.w) || this.w).bal; },
   render(bump) {
-    UI('bal').textContent = this.w.bal.toLocaleString('de-CH');
+    UI('bal').textContent = this.w.bal.toLocaleString(HL.loc);
     if (bump) { const el = UI('wallet'); el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
   },
 };
@@ -642,15 +698,15 @@ function toast(msg, ms = 2600) {
 // Maps: own look, own ground shape and one simple twist each
 // ======================================================================
 const MAPS = [
-  { id:'fuji',  name:'Kirschblüten-Tal', info:'Sanfte Hügel, klassischer Wind.', grav:420, wind:1, soft:1, fall:'petal', night:false,
+  { id:'fuji',  name:$L('Kirschblüten-Tal', 'Cherry Blossom Valley'), info:$L('Sanfte Hügel, klassischer Wind.', 'Gentle hills, classic wind.'), grav:420, wind:1, soft:1, fall:'petal', night:false,
     pal:{ dirt:['#b9784a','#965a38','#6d3f28','#472619'], crust:'#8fd16a', crustDark:'#4f9a45', speck:'rgba(255,230,210,.28)', outline:'#3b2414', smoke:'#fbeae0' } },
-  { id:'tokyo', focus:.55, name:'Tokio-Dächer', info:'Dächer auf verschiedenen Höhen, tiefe Schluchten.', grav:420, wind:1, soft:1, fall:null, night:true,
+  { id:'tokyo', focus:.55, name:$L('Tokio-Dächer', 'Tokyo Rooftops'), info:$L('Dächer auf verschiedenen Höhen, tiefe Schluchten.', 'Roofs at different heights, deep canyons.'), grav:420, wind:1, soft:1, fall:null, night:true,
     pal:{ dirt:['#4a3d78','#392f62','#2a2149','#191231'], crust:'#5fe6ff', crustDark:'#2776a8', speck:'rgba(255,214,120,.55)', outline:'#120b22', smoke:'#a99cc8' } },
-  { id:'farm', focus:.52,  name:'Mining-Farm', info:'Eis bricht leichter: größere Krater, starker Wind.', grav:420, wind:1.5, soft:1.25, fall:'snow', night:true,
+  { id:'farm', focus:.52,  name:$L('Mining-Farm', 'Mining Farm'), info:$L('Eis bricht leichter: größere Krater, starker Wind.', 'Ice breaks easily: bigger craters, strong wind.'), grav:420, wind:1.5, soft:1.25, fall:'snow', night:true,
     pal:{ dirt:['#7fa4ea','#5479cf','#3a59ab','#263d82'], crust:'#ffffff', crustDark:'#b7def5', speck:'rgba(255,255,255,.4)', outline:'#10263f', smoke:'#e8f6ff' } },
-  { id:'mond', focus:.62,  name:'To the Moon', info:'Wenig Schwerkraft, kein Wind. Vorsichtig dosieren!', grav:215, wind:0, soft:1, fall:null, night:true,
+  { id:'mond', focus:.62,  name:'To the Moon', info:$L('Wenig Schwerkraft, kein Wind. Vorsichtig dosieren!', 'Low gravity, no wind. Go easy on the power!'), grav:215, wind:0, soft:1, fall:null, night:true,
     pal:{ dirt:['#9a90bb','#756b9c','#51487c','#322b58'], crust:'#e9e6f6', crustDark:'#9a97b3', speck:'rgba(40,36,60,.28)', outline:'#1a1728', smoke:'#d5d2e4' } },
-  { id:'vulkan', focus:.52, name:'Liquidations-Vulkan', info:'Die Lava steigt! Wer zu tief steht, wird liquidiert.', grav:420, wind:1, soft:1, fall:'ember', night:true, lava:true,
+  { id:'vulkan', focus:.52, name:$L('Liquidations-Vulkan', 'Liquidation Volcano'), info:$L('Die Lava steigt! Wer zu tief steht, wird liquidiert.', 'The lava is rising! Stand too low and you get liquidated.'), grav:420, wind:1, soft:1, fall:'ember', night:true, lava:true,
     pal:{ dirt:['#5a3436','#432529','#2f181c','#1b0c10'], crust:'#ff8a34', crustDark:'#a83618', speck:'rgba(255,120,50,.5)', outline:'#14070a', smoke:'#8a6a66' } },
 ];
 const PAINTED = ['fuji', 'tokyo', 'vulkan', 'mond', 'farm'];   // id -> assets/map-<id>.webp
@@ -727,7 +783,7 @@ let tanks = [], order = [], turnI = 0, cur = null, wind = 0, turnT = 0, settleT 
 let shots = [], particles = [], blasts = [], crates = [];
 let lap = 1, lapLeft = 0, sinceCrate = 0, lavaY = 1e4, shownLava = 1e4, mapQ = [];
 const power2 = () => lap >= 6 ? 2 : lap >= 4 ? 1.5 : 1;     // final spurt: long rounds hurt more and more
-const lapToast = () => { if (lap === 4) toast('🔥 Endspurt! Alle Treffer zählen anderthalbfach.', 1900); else if (lap === 6) toast('💥 Doppelter Schaden!', 1700); else if (lap >= 8) toast('💸 Funding-Gebühr: alle verlieren 10 Leben', 1700); else if (MAP.lava && lap > 1) toast('🌋 Die Lava steigt!', 1300); };
+const lapToast = () => { if (lap === 4) toast($L('🔥 Endspurt! Alle Treffer zählen anderthalbfach.', '🔥 Final stretch! All hits count 1.5×.'), 1900); else if (lap === 6) toast($L('💥 Doppelter Schaden!', '💥 Double damage!'), 1700); else if (lap >= 8) toast($L('💸 Funding-Gebühr: alle verlieren 10 Leben', '💸 Funding fee: everyone loses 10 health'), 1700); else if (MAP.lava && lap > 1) toast($L('🌋 Die Lava steigt!', '🌋 The lava is rising!'), 1300); };
 let stake = 0, pot = 0, earned = 0, sessionWins = {};
 let rounds = 1, roundNo = 0, shopQ = [], shopUndo = [];
 let terrainCv = document.createElement('canvas'), skyCv = document.createElement('canvas');
@@ -758,7 +814,7 @@ const isGuest = () => net.on && !net.host;
 const recFx = (...a) => { if (net.on && net.host) net.fx.push(a); };
 // is this tank steered from this device?
 const local = t => !!t && !t.bot && (!net.on || t.peer === net.me);
-const tagOf = t => t.bot ? 'CPU' : net.on ? (t.peer === net.me ? 'DU' : 'FREUND') : t.tag;
+const tagOf = t => t.bot ? 'CPU' : net.on ? (t.peer === net.me ? $L('DU', 'YOU') : $L('FREUND', 'FRIEND')) : t.tag;
 const canAim = () => state === 'aim' && local(cur) && !paused && !(isGuest() && net.fired);
 const byId = id => tanks.find(t => t.id === id);
 const getW = id => id === 'halfling' ? { ...WMAP.halving, id:'halfling', r:26, dmg:24 } : id === 'drop' ? { id:'drop', name:'Airdrop', icon:'📦', r:30, dmg:22 } : WMAP[id];                // current bot plan
@@ -1024,7 +1080,7 @@ function startRound() {
   renderHud(true);
   ['menu','result','pause','lobby','shop'].forEach(id => UI(id).classList.add('hidden'));
   paused = false;
-  banner = { t:0, top: rounds > 1 ? (roundNo === rounds ? 'Letzte Runde' : `Runde ${roundNo} von ${rounds}`) : 'Eine Runde', name:MAP.name, info:MAP.info };
+  banner = { t:0, top: rounds > 1 ? (roundNo === rounds ? $L('Letzte Runde', 'Final round') : $L(`Runde ${roundNo} von ${rounds}`, `Round ${roundNo} of ${rounds}`)) : $L('Eine Runde', 'One round'), name:MAP.name, info:MAP.info };
   nextTurn();
   if (net.on && net.host) hostSendRound();
 }
@@ -1043,7 +1099,7 @@ function mkTank(r, i, bot, x, peer, look) {
   return { id:i, look: look || null, char:r.char, name:r.name, color:r.color, bot, peer, x, y:groundAt(x), vy:0, falling:false, fallFrom:0,
     hp:100, shownHp:100, maxHp:100, alive:true, angle: x < W / 2 ? 50 : 130, power:60, fuel:FUEL, fuelMax:FUEL, wsel:'sat',
     ammo: Object.fromEntries(WEAPONS.map(w => [w.id, rounds > 1 ? (START_MULTI[w.id] || 0) : w.n])), dmgDealt:0,
-    tokens:START_TOK, wins:0, tDmg:0, rDmg:0, rKills:0, shield:0, shieldNext:0, chutes:0, chute:false, lastBy:null, gain:0, hurtT:0, deadT:0, tag: bot ? 'CPU' : (selH === 1 ? 'DU' : `${i+1}P`) };
+    tokens:START_TOK, wins:0, tDmg:0, rDmg:0, rKills:0, shield:0, shieldNext:0, chutes:0, chute:false, lastBy:null, gain:0, hurtT:0, deadT:0, tag: bot ? 'CPU' : (selH === 1 ? $L('DU', 'YOU') : `${i+1}P`) };
 }
 
 function nextTurn() {
@@ -1260,7 +1316,7 @@ function settleTanks(dt) {
     if (t.y < g - 0.5) {
       if (!t.falling) {
         t.falling = true; t.fallFrom = t.y; t.vy = 0;
-        if (g - t.y > 40 && t.chutes > 0 && !isGuest()) { t.chutes--; t.chute = true; text(t.x, t.y - 100, 'Fallschirm!', '#2f7fd0'); }
+        if (g - t.y > 40 && t.chutes > 0 && !isGuest()) { t.chutes--; t.chute = true; text(t.x, t.y - 100, $L('Fallschirm!', 'Parachute!'), '#2f7fd0'); }
       }
       t.vy += GRAV * 1.4 * dt; if (t.chute) t.vy = Math.min(t.vy, 110);
       t.y = Math.min(g, t.y + t.vy * dt); moving = true;
@@ -1297,7 +1353,7 @@ function openCrate(c, t) {
   if (!t || !t.alive) return;
   const r = Math.random();
   let msg;
-  if (r < .22) { const n = Math.min(30, t.maxHp - t.hp); t.hp += n; msg = n ? `+${n} Leben` : null; }
+  if (r < .22) { const n = Math.min(30, t.maxHp - t.hp); t.hp += n; msg = n ? $L(`+${n} Leben`, `+${n} health`) : null; }
   else if (r < .4 && rounds > 1) { t.tokens += 120; msg = '+120 Tokens'; }
   if (!msg) { const id = pick(['halving', 'halving', 'roll', 'roll', 'shower', 'airdrop', 'whale', 'tele', roundNo > 1 ? 'liq' : 'whale']); t.ammo[id] = (t.ammo[id] || 0) + 1; msg = `${WMAP[id].name}!`; }
   note(c.x, c.y - 46, msg, '#ffd36b'); recFx('cr', c.x, Math.round(c.y)); crateFx(c.x, c.y);
@@ -1462,7 +1518,7 @@ UI('fire').addEventListener('pointerdown', e => {
 UI('fire').addEventListener('pointermove', e => {
   if (!fireHold || !charge || e.pointerId !== fireHold.id) return;
   const r = UI('fire').getBoundingClientRect();
-  if (Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2) > r.width / 2 + 70) { cancelCharge(); toast('Schuss abgebrochen', 900); }
+  if (Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2) > r.width / 2 + 70) { cancelCharge(); toast($L('Schuss abgebrochen', 'Shot cancelled'), 900); }
 });
 UI('fire').addEventListener('pointerup', e => {
   if (!fireHold || e.pointerId !== fireHold.id) return;
@@ -1811,7 +1867,7 @@ function drawWindFlag() {
   if (atlasOk()) {
     ctx.save(); ctx.globalAlpha = w === 0 ? 0.55 : 1;
     spr(ctx, 'sock', x + (w < 0 ? -10 : 10) + 14, y + 22, 62 + Math.min(10, Math.abs(w)) * 2, 0, w < 0); ctx.restore();
-    const t = !MAP.wind ? 'KEIN WIND' : w === 0 ? 'WIND: STILL' : `WIND ${w > 0 ? '→' : '←'} ${Math.abs(w)}`;
+    const t = !MAP.wind ? $L('KEIN WIND', 'NO WIND') : w === 0 ? $L('WIND: STILL', 'WIND: CALM') : `WIND ${w > 0 ? '→' : '←'} ${Math.abs(w)}`;
     ctx.font = '900 22px "M PLUS Rounded 1c", system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     const tw = ctx.measureText(t).width, bx = x - 14, by = y + 80;
     ctx.fillStyle = 'rgba(20,14,10,.72)'; ctx.beginPath(); ctx.roundRect(bx, by - 16, tw + 24, 32, 10); ctx.fill();
@@ -1823,7 +1879,7 @@ function drawWindFlag() {
   ctx.fillStyle = Math.abs(w) >= 7 ? '#d93a3a' : '#f7931a'; ctx.strokeStyle = C.outline; ctx.lineWidth = 2.5;
   ctx.beginPath(); ctx.moveTo(x, y - 6); ctx.quadraticCurveTo(x + dir * len * 0.5, y - 6 + wave, x + dir * len, y + 4); ctx.quadraticCurveTo(x + dir * len * 0.5, y + 14 + wave, x, y + 16); ctx.closePath(); ctx.fill(); ctx.stroke();
   // big readable label under the flag
-  const t = !MAP.wind ? 'KEIN WIND' : w === 0 ? 'WIND: STILL' : `WIND ${w > 0 ? '→' : '←'} ${Math.abs(w)}`;
+  const t = !MAP.wind ? $L('KEIN WIND', 'NO WIND') : w === 0 ? $L('WIND: STILL', 'WIND: CALM') : `WIND ${w > 0 ? '→' : '←'} ${Math.abs(w)}`;
   ctx.font = '900 22px "M PLUS Rounded 1c", system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   const tw = ctx.measureText(t).width, bx = x - 14, by = y + 66;
   ctx.fillStyle = 'rgba(20,14,10,.72)'; ctx.beginPath(); ctx.roundRect(bx, by - 16, tw + 24, 32, 10); ctx.fill();
@@ -1878,15 +1934,15 @@ function renderHud(force) {
 let lastTurnTxt = '';
 function renderTurn() {
   renderHud(false);
-  let s = 'Bereit?', warn = false;
+  let s = $L('Bereit?', 'Ready?'), warn = false;
   if (cur && (state === 'aim' || state === 'fly' || state === 'settle')) {
-    s = state === 'aim' ? (cur.bot ? `${cur.name} zielt …` : `${tagOf(cur) === 'DU' ? 'Du bist' : cur.name + ' ist'} dran · ${Math.max(0, Math.ceil(turnT))}`) : `${cur.name} feuert!`;
+    s = state === 'aim' ? (cur.bot ? $L(`${cur.name} zielt …`, `${cur.name} is aiming …`) : `${tagOf(cur) === $L('DU', 'YOU') ? $L('Du bist dran', 'Your turn') : $L(`${cur.name} ist dran`, `${cur.name}’s turn`)} · ${Math.max(0, Math.ceil(turnT))}`) : $L(`${cur.name} feuert!`, `${cur.name} fires!`);
     warn = state === 'aim' && local(cur) && turnT <= 8;
   }
   if (s !== lastTurnTxt) { UI('turn').textContent = s; lastTurnTxt = s; }
   UI('turn').classList.toggle('warn', warn);
   UI('windBar').style.cssText = wind >= 0 ? `left:50%;width:${wind * 5}%` : `left:${50 + wind * 5}%;width:${-wind * 5}%`;
-  UI('windTxt').textContent = wind === 0 ? 'still' : `${wind > 0 ? '→' : '←'} ${Math.abs(wind)}`;
+  UI('windTxt').textContent = wind === 0 ? $L('still', 'calm') : `${wind > 0 ? '→' : '←'} ${Math.abs(wind)}`;
   UI('wind').classList.toggle('strong', Math.abs(wind) >= 7);
 }
 // whose weapons the bar shows: the player on turn, otherwise mine (so I can pick while the others shoot)
@@ -1905,21 +1961,21 @@ function renderCtrl() {
     const box = UI('arList');
     const keep = box.scrollLeft;
     box.innerHTML = WEAPONS.map((q, i) => { const n = t.ammo[q.id];
-      return `<button type="button" class="bomb${q === w ? ' on' : ''}" data-w="${q.id}" ${n ? '' : 'disabled'} aria-pressed="${q === w}" title="${q.name}: ${q.desc}${i < 9 ? ` (Taste ${i + 1})` : ''}"><i style="${icoCss(q.id)}"></i><em>${q.name}</em>${n ? `<u>${n === Infinity ? '∞' : n}</u>` : ''}</button>`; }).join('');
+      return `<button type="button" class="bomb${q === w ? ' on' : ''}" data-w="${q.id}" ${n ? '' : 'disabled'} aria-pressed="${q === w}" title="${q.name}: ${q.desc}${i < 9 ? `${$L(` (Taste ${i + 1})`, ` (key ${i + 1})`)}` : ''}"><i style="${icoCss(q.id)}"></i><em>${q.name}</em>${n ? `<u>${n === Infinity ? '∞' : n}</u>` : ''}</button>`; }).join('');
     box.scrollLeft = keep;
     const on = box.querySelector('.on');
     if (on) { const l = on.offsetLeft - box.offsetLeft; if (l < box.scrollLeft + 8) box.scrollLeft = l - 40; else if (l + on.offsetWidth > box.scrollLeft + box.clientWidth - 8) box.scrollLeft = l + on.offsetWidth - box.clientWidth + 40; }
   }
-  UI('aVal').innerHTML = `${Math.round(t.angle)}°<small>Winkel</small>`;
-  UI('pVal').innerHTML = `${Math.round(t.power)}<small>Kraft</small>`;
-  UI('fVal').innerHTML = `${Math.round(t.fuel)}<small>Sprit</small>`;
+  UI('aVal').innerHTML = `${Math.round(t.angle)}°${$L(`<small>Winkel</small>`, `<small>Angle</small>`)}`;
+  UI('pVal').innerHTML = `${Math.round(t.power)}${$L(`<small>Kraft</small>`, `<small>Power</small>`)}`;
+  UI('fVal').innerHTML = `${Math.round(t.fuel)}${$L(`<small>Sprit</small>`, `<small>Fuel</small>`)}`;
   UI('fVal').parentElement.classList.toggle('empty', t.fuel <= 0);
   UI('fVal').style.setProperty('--f', Math.round(t.fuel / (t.fuelMax || 100) * 100));
   if (!my && fireHold) { fireHold = null; charge = null; }
   UI('fire').disabled = !my;
   UI('fire').classList.toggle('chg', !!(charge && fireHold)); UI('fire').style.setProperty('--p', Math.round(t.power));
-  UI('fLbl').textContent = charge && fireHold ? Math.round(t.power) : 'FEUER';
-  UI('fPow').textContent = charge && fireHold ? 'loslassen!' : `Kraft ${Math.round(t.power)}`;
+  UI('fLbl').textContent = charge && fireHold ? Math.round(t.power) : $L('FEUER', 'FIRE');
+  UI('fPow').textContent = charge && fireHold ? 'loslassen!' : $L(`Kraft ${Math.round(t.power)}`, `Power ${Math.round(t.power)}`);
 }
 UI('arList').addEventListener('click', e => {
   const b = e.target.closest('.bomb'), t = ctrlTank(); if (!b) return;
@@ -1940,12 +1996,12 @@ function renderMenu() {
   seg('selH', [[1,'1'],[2,'2'],[3,'3'],[4,'4']], selH, v => { selH = +v; renderMenu(); });
   seg('selB', [[0,'0'],[1,'1'],[2,'2'],[3,'3']], selB, v => { selB = +v; renderMenu(); }, v => selH + +v < 2 || selH + +v > 4);
   seg('selD', Object.entries(DIFF).map(([k, d]) => [k, d.label]), selD, v => { selD = v; renderMenu(); });
-  seg('selS', STAKES.map(s => [s, s ? `${s} Sats` : 'Ohne']), selS, v => { selS = +v; renderMenu(); }, v => selH > 1 || +v > bal);
+  seg('selS', STAKES.map(s => [s, s ? `${s} Sats` : $L('Ohne', 'None')]), selS, v => { selS = +v; renderMenu(); }, v => selH > 1 || +v > bal);
   const n = selH + selB;
-  const shopTxt = `${selR} Runden auf ${selR} verschiedenen Maps. Schieß Kisten ab oder fahr hinein, da sind Waffen drin. Nach jeder Runde öffnet der Shop.`;
+  const shopTxt = $L(`${selR} Runden auf ${selR} verschiedenen Maps. Schieß Kisten ab oder fahr hinein, da sind Waffen drin. Nach jeder Runde öffnet der Shop.`, `${selR} rounds on ${selR} different maps. Shoot crates or drive into them, there are weapons inside. The shop opens after every round.`);
   UI('optS').style.display = BETTING ? '' : 'none';
-  UI('stakeHint').textContent = !BETTING ? shopTxt + ' Treffer bringen ein paar Sats.' : (selH > 1 ? 'Einsätze gibt es nur im Solo-Spiel gegen Bots.' :
-    (selS ? `Gewinnst du, holst du den Topf: ${selS * n} Sats. Treffer bringen extra Sats.` : 'Ohne Einsatz, aber Treffer bringen trotzdem ein paar Sats.')) + (BETTING ? ' ' + shopTxt : '');
+  UI('stakeHint').textContent = !BETTING ? shopTxt + $L(' Treffer bringen ein paar Sats.', ' Hits earn a few sats.') : (selH > 1 ? $L('Einsätze gibt es nur im Solo-Spiel gegen Bots.', 'Stakes are only available solo against bots.') :
+    (selS ? $L(`Gewinnst du, holst du den Topf: ${selS * n} Sats. Treffer bringen extra Sats.`, `If you win, you take the pot: ${selS * n} sats. Hits earn extra sats.`) : $L('Ohne Einsatz, aber Treffer bringen trotzdem ein paar Sats.', 'No stake, but hits still earn a few sats.'))) + (BETTING ? ' ' + shopTxt : '');
   store.set('tanks-settings', { selH, selB, selD, selS, selR });
 }
 
@@ -1978,31 +2034,31 @@ function openShop(winner) {
 let shopT = null, shopWinner = null, shopTab = 'w';
 function showShopFor(t) {
   shopT = t; shopUndo = []; shopTab = 'w';
-  const solo = selH === 1, w = shopWinner, who = solo ? 'Du' : t.name;
+  const solo = selH === 1, w = shopWinner, who = solo ? $L('Du', 'You') : t.name;
   UI('shImg').hidden = solo;
   HLook.put(UI('shImg'), { ...t.look, c:t.char }, w === t ? 'cheer' : 'new', w === t);
   UI('shImg').style.borderColor = t.color;
-  UI('shRound').textContent = `Runde ${roundNo} von ${rounds} vorbei`;
-  UI('shTitle').textContent = solo ? 'Waffen-Shop' : `${t.name} kauft ein`;
-  const res = !w ? 'Die Runde ging unentschieden aus.' : w === t ? `<b>${solo ? 'Du hast' : t.name + ' hat'} die Runde gewonnen!</b>` : `<b>${w.name}</b> hat die Runde gewonnen.`;
-  UI('shRes').innerHTML = `${res} ${solo ? 'Deine' : ''} Siege: <b>${'★'.repeat(t.wins) || '0'}</b>`;
-  const parts = [[t.gp[0], 'fürs Mitspielen'], [t.gp[1], 'für Schaden'], [t.gp[2], 'für Abschüsse'], [t.gp[3], 'für den Sieg']].filter(p => p[0] > 0);
+  UI('shRound').textContent = $L(`Runde ${roundNo} von ${rounds} vorbei`, `Round ${roundNo} of ${rounds} over`);
+  UI('shTitle').textContent = solo ? $L('Waffen-Shop', 'Weapon shop') : $L(`${t.name} kauft ein`, `${t.name} goes shopping`);
+  const res = !w ? $L('Die Runde ging unentschieden aus.', 'The round was a draw.') : w === t ? $L(`<b>${solo ? 'Du hast' : t.name + ' hat'} die Runde gewonnen!</b>`, `<b>${solo ? 'You' : t.name} won the round!</b>`) : $L(`<b>${w.name}</b> hat die Runde gewonnen.`, `<b>${w.name}</b> won the round.`);
+  UI('shRes').innerHTML = $L(`${res} ${solo ? 'Deine' : ''} Siege: <b>${'★'.repeat(t.wins) || '0'}</b>`, `${res} ${solo ? 'Your wins' : 'Wins'}: <b>${'★'.repeat(t.wins) || '0'}</b>`);
+  const parts = [[t.gp[0], $L('fürs Mitspielen', 'for playing')], [t.gp[1], $L('für Schaden', 'for damage')], [t.gp[2], $L('für Abschüsse', 'for kills')], [t.gp[3], $L('für den Sieg', 'for the win')]].filter(p => p[0] > 0);
   const fresh = SHOP.filter(it => it.tier === shopTier()).map(it => it.name);
   UI('shEarn').innerHTML = `<b>+${t.gain} Tokens</b><span>${parts.map(p => `${p[0]} ${p[1]}`).join(' · ')}</span>` +
-    (shopTier() === 1 ? `<span class="new">Der Shop ist offen. Was du kaufst, hast du ab der nächsten Runde dabei.</span>`
-      : fresh.length && roundNo === shopTier() ? `<span class="new">Neu freigeschaltet: ${fresh.join(', ')}</span>` : '') + (() => { const m = MAPS.find(q => q.id === mapQ[roundNo]); return m ? `<span class="new">Nächste Map: ${m.name}. ${m.info}</span>` : ''; })();
-  UI('shGo').textContent = shopQ.length ? `Weiter: ${shopQ[0].name}` : `Runde ${roundNo + 1} starten`;
+    (shopTier() === 1 ? `${$L(`<span class="new">Der Shop ist offen. Was du kaufst, hast du ab der nächsten Runde dabei.</span>`, `<span class="new">The shop is open. What you buy is yours from the next round on.</span>`)}`
+      : fresh.length && roundNo === shopTier() ? `<span class="new">${$L(`Neu freigeschaltet:`, `Newly unlocked:`)} ${fresh.join(', ')}</span>` : '') + (() => { const m = MAPS.find(q => q.id === mapQ[roundNo]); return m ? `<span class="new">${$L(`Nächste Map:`, `Next map:`)} ${m.name}. ${m.info}</span>` : ''; })();
+  UI('shGo').textContent = shopQ.length ? $L(`Weiter: ${shopQ[0].name}`, `Next: ${shopQ[0].name}`) : $L(`Runde ${roundNo + 1} starten`, `Start round ${roundNo + 1}`);
   renderShop();
   UI('shop').classList.remove('hidden');
   UI('shop').querySelector('.card').scrollTop = 0;
 }
 function itemHTML(t, it) {
   const lock = !unlocked(it), n = it.kind === 'w' ? t.ammo[it.id] || 0 : it.have(t), poor = !lock && !canBuy(t, it);
-  const price = lock ? `🔒 ab Runde ${it.tier + 1}` : `<i></i>${it.price}${it.kind === 'w' && it.pack > 1 ? ` <small>für ${it.pack} Schuss</small>` : ''}`;
+  const price = lock ? $L(`🔒 ab Runde ${it.tier + 1}`, `🔒 from round ${it.tier + 1}`) : `<i></i>${it.price}${it.kind === 'w' && it.pack > 1 ? ` ${$L(`<small>für ${it.pack} Schuss</small>`, `<small>for ${it.pack} shots</small>`)}` : ''}`;
   return `<button type="button" class="it ${lock ? 'lock' : ''} ${poor ? 'poor' : ''}" data-id="${it.id}">
     <span class="ic" style="${icoCss(it.id)}">${CELL[it.id] ? '' : it.icon}</span>
     <span class="tx"><span class="nm">${it.name}</span><span class="ds">${it.desc}</span></span>
-    <span class="buy">${price}</span>${n ? `<span class="own">${it.kind === 'w' ? 'hast ' + n : n}</span>` : ''}</button>`;
+    <span class="buy">${price}</span>${n ? `<span class="own">${it.kind === 'w' ? $L('hast ', 'have ') + n : n}</span>` : ''}</button>`;
 }
 function arsenalHTML(t) {
   const w = WEAPONS.filter(x => t.ammo[x.id]).map(x => `<span class="a"><span class="wic" style="${icoCss(x.id)}"></span>${t.ammo[x.id] === Infinity ? '∞' : t.ammo[x.id]}</span>`);
@@ -2011,7 +2067,7 @@ function arsenalHTML(t) {
   if (t.chutes) x.push(`<span class="a"><span class="wic" style="${icoCss('chute')}"></span>${t.chutes}</span>`);
   if (t.maxHp > 100) x.push(`<span class="a"><span class="wic" style="${icoCss('armor')}"></span>${t.maxHp} HP</span>`);
   if (t.fuelMax > FUEL) x.push(`<span class="a"><span class="wic" style="${icoCss('engine')}"></span>${t.fuelMax}</span>`);
-  return `Dabei in Runde ${roundNo + 1}: ` + [...w, ...x].join('');
+  return $L(`Dabei in Runde ${roundNo + 1}: `, `With you in round ${roundNo + 1}: `) + [...w, ...x].join('');
 }
 function renderShop() {
   const t = shopT;
@@ -2027,8 +2083,8 @@ UI('shItems').addEventListener('click', e => {
   const b = e.target.closest('.it'); if (!b || !shopT) return;
   audio();
   const it = SMAP[b.dataset.id];
-  if (!unlocked(it)) { sfx('hit'); toast(`${it.name} gibt es ab Runde ${it.tier + 1}.`, 1400); return; }
-  if (!buy(shopT, it)) { sfx('hit'); toast(shopT.tokens < it.price ? 'Zu wenig Tokens.' : 'Mehr geht davon nicht.', 1200); return; }
+  if (!unlocked(it)) { sfx('hit'); toast($L(`${it.name} gibt es ab Runde ${it.tier + 1}.`, `${it.name} is available from round ${it.tier + 1}.`), 1400); return; }
+  if (!buy(shopT, it)) { sfx('hit'); toast(shopT.tokens < it.price ? $L('Zu wenig Tokens.', 'Not enough tokens.') : $L('Mehr geht davon nicht.', 'You can’t carry more of these.'), 1200); return; }
   shopUndo.push(it.id); sfx('buy');
   renderShop();
   const nb = UI('shItems').querySelector(`.it[data-id="${it.id}"]`); if (nb) nb.classList.add('flash');
@@ -2070,23 +2126,23 @@ function endMatch(winner) {
   setTimeout(() => {
     HLook.put(UI('resImg'), winner ? { ...winner.look, c:winner.char } : { c:'kuro' }, winner ? 'cheer' : 'ko', !!winner);
     if (winner) {
-      UI('resTitle').innerHTML = `<span style="color:${winner.color}">${winner.name}</span> ${you && (solo || net.on) ? 'gewinnt, das bist du!' : 'gewinnt!'}`;
-      UI('resSub').textContent = you ? (paid ? 'Dip gekauft, Gegner getankt. Sauber gezielt.' : 'Letzter Panzer im Feld.')
-        : winner.bot ? 'Die CPU hat den Wind besser gelesen. Revanche?' : net.on ? `${winner.name} hat den Wind besser gelesen. Revanche?` : 'Letzter Panzer im Feld.';
+      UI('resTitle').innerHTML = `<span style="color:${winner.color}">${winner.name}</span> ${you && (solo || net.on) ? $L('gewinnt, das bist du!', 'wins, that’s you!') : $L('gewinnt!', 'wins!')}`;
+      UI('resSub').textContent = you ? (paid ? $L('Dip gekauft, Gegner getankt. Sauber gezielt.', 'Dip bought, rivals tanked. Nice aim.') : $L('Letzter Panzer im Feld.', 'Last tank standing.'))
+        : winner.bot ? $L('Die CPU hat den Wind besser gelesen. Revanche?', 'The CPU read the wind better. Rematch?') : net.on ? $L(`${winner.name} hat den Wind besser gelesen. Revanche?`, `${winner.name} read the wind better. Rematch?`) : $L('Letzter Panzer im Feld.', 'Last tank standing.');
     } else {
-      UI('resTitle').textContent = tanks.some(t => t.alive) ? 'Rekt!' : 'Unentschieden!';
-      UI('resSub').textContent = tanks.some(t => t.alive) ? (net.on ? 'Alle Menschen sind raus. Die Bots machen das unter sich aus.' : 'Du bist raus. Die Bots machen das unter sich aus.') : 'Alle gleichzeitig weggesprengt.';
+      UI('resTitle').textContent = tanks.some(t => t.alive) ? 'Rekt!' : $L('Unentschieden!', 'Draw!');
+      UI('resSub').textContent = tanks.some(t => t.alive) ? (net.on ? $L('Alle Menschen sind raus. Die Bots machen das unter sich aus.', 'All humans are out. The bots settle it among themselves.') : $L('Du bist raus. Die Bots machen das unter sich aus.', 'You are out. The bots settle it among themselves.')) : $L('Alle gleichzeitig weggesprengt.', 'Everyone blew up at once.');
     }
-    if (rounds > 1) UI('resSub').textContent = 'Endstand: ' + tanks.slice().sort((a, b) => b.wins - a.wins || b.tDmg - a.tDmg).map(t => `${t.name} ${t.wins}`).join(' · ') + '. ' + UI('resSub').textContent;
+    if (rounds > 1) UI('resSub').textContent = $L('Endstand: ', 'Final score: ') + tanks.slice().sort((a, b) => b.wins - a.wins || b.tDmg - a.tDmg).map(t => `${t.name} ${t.wins}`).join(' · ') + '. ' + UI('resSub').textContent;
     const p = UI('payout');
     if (paid) {
       p.style.display = '';
       p.classList.toggle('neg', pay <= 0);
-      UI('payTxt').textContent = pay > 0 ? `+${pay} Sats${you && pot ? ` (Topf ${pot} + Treffer ${earned})` : ''}` : (stake ? `−${stake} Sats Einsatz` : '0 Sats');
+      UI('payTxt').textContent = pay > 0 ? `+${pay} Sats${you && pot ? `${$L(` (Topf ${pot} + Treffer ${earned})`, ` (pot ${pot} + hits ${earned})`)}` : ''}` : (stake ? $L(`−${stake} Sats Einsatz`, `−${stake} sats stake`) : '0 Sats');
     } else p.style.display = 'none';
     UI('again').disabled = isGuest() || (solo && stake > wallet.bal);
-    UI('again').textContent = isGuest() ? 'Gastgeber startet …' : solo && stake ? `Revanche (${stake} Sats)` : 'Revanche';
-    UI('toMenu').textContent = net.on ? 'Verlassen' : 'Menü';
+    UI('again').textContent = isGuest() ? $L('Gastgeber startet …', 'Host starts …') : solo && stake ? $L(`Revanche (${stake} Sats)`, `Rematch (${stake} sats)`) : $L('Revanche', 'Rematch');
+    UI('toMenu').textContent = net.on ? $L('Verlassen', 'Leave') : $L('Menü', 'Menu');
     UI('resKeys').style.display = isGuest() ? 'none' : '';
     UI('result').classList.remove('hidden');
     if (you) { sfx('win'); if (pay > 0) sfx('coin'); }
@@ -2136,7 +2192,7 @@ UI('mute').addEventListener('click', e => { audio(); toggleMute(); e.currentTarg
 UI('theme').addEventListener('click', e => { applyTheme(THEME === 'dark' ? 'light' : 'dark'); e.currentTarget.blur(); });
 UI('fs').addEventListener('click', e => { toggleFullscreen(); e.currentTarget.blur(); });
 if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) UI('fs').style.display = 'none';
-if (matchMedia('(pointer: coarse)').matches) UI('keyhelp').innerHTML = '<b>◀ ▶</b> fahren · <b>↶ ↷</b> zielen · <b style="color:#f7931a">FEUER</b> halten lädt die Kraft, loslassen schießt.';
+if (matchMedia('(pointer: coarse)').matches) UI('keyhelp').innerHTML = $L('<b>◀ ▶</b> fahren · <b>↶ ↷</b> zielen · <b style="color:#f7931a">FEUER</b> halten lädt die Kraft, loslassen schießt.', '<b>◀ ▶</b> drive · <b>↶ ↷</b> aim · hold <b style="color:#f7931a">FIRE</b> to charge, release to shoot.');
 addEventListener('resize', () => { if (state === 'menu' && !net.on && setWorld()) { genTerrain(); renderTerrain(); } fit(); });
 addEventListener('orientationchange', () => setTimeout(fit, 200));
 document.addEventListener('fullscreenchange', () => setTimeout(fit, 50));
@@ -2167,13 +2223,13 @@ function joinRoom(code) {
   UI('lobby').classList.remove('hidden');
   UI('pauseBtn').style.display = 'none';
   state = 'menu'; paused = false; cur = null; shots = [];
-  lobbyStatus('Verbinde mit dem Raum …');
+  lobbyStatus($L('Verbinde mit dem Raum …', 'Connecting to the room …'));
   renderLobby();
   let ws;
-  try { ws = new WebSocket(`${NET_URL}/room/${code}`); } catch (e) { lostConnection('Verbindung nicht möglich.'); return; }
+  try { ws = new WebSocket(`${NET_URL}/room/${code}`); } catch (e) { lostConnection($L('Verbindung nicht möglich.', 'Could not connect.')); return; }
   net.ws = ws;
   ws.onmessage = e => { if (net.ws !== ws) return; let m; try { m = JSON.parse(e.data); } catch (err) { return; } onNet(m); };
-  ws.onclose = ev => { if (net.ws !== ws) return; net.ws = null; lostConnection(ev.code === 4000 ? 'Der Gastgeber hat das Spiel verlassen.' : 'Verbindung zum Raum verloren.'); };
+  ws.onclose = ev => { if (net.ws !== ws) return; net.ws = null; lostConnection(ev.code === 4000 ? $L('Der Gastgeber hat das Spiel verlassen.', 'The host has left the game.') : $L('Verbindung zum Raum verloren.', 'Lost connection to the room.')); };
 }
 
 function leaveRoom(silent) {
@@ -2205,11 +2261,11 @@ function onNet(m) {
     case 'welcome':
       net.me = m.id; net.host = m.host;
       if (net.host) { net.peers = new Set([m.id]); lobbyStatus(''); hostBroadcastLobby(); }
-      else { lobbyStatus('Verbunden. Warte, bis der Gastgeber startet …'); netSend({ t:'look', l: HLook.mine() }); }
+      else { lobbyStatus($L('Verbunden. Warte, bis der Gastgeber startet …', 'Connected. Waiting for the host to start …')); netSend({ t:'look', l: HLook.mine() }); }
       renderLobby();
       break;
-    case 'full': lostConnection('Der Raum ist schon voll, es passen 4 Hamster rein.'); break;
-    case 'hostleft': lostConnection('Der Gastgeber hat das Spiel verlassen.'); break;
+    case 'full': lostConnection($L('Der Raum ist schon voll, es passen 4 Hamster rein.', 'The room is full, it fits 4 hamsters.')); break;
+    case 'hostleft': lostConnection($L('Der Gastgeber hat das Spiel verlassen.', 'The host has left the game.')); break;
     // ---- host side
     case 'join':
       net.peers.add(m.id);
@@ -2221,7 +2277,7 @@ function onNet(m) {
       const t = tanks.find(q => q.peer === m.id && !q.bot);
       if (t && state !== 'menu') {
         t.bot = true;
-        if (t.alive) text(t.x, t.y - 80, 'übernimmt die CPU', t.color);
+        if (t.alive) text(t.x, t.y - 80, $L('übernimmt die CPU', 'CPU takes over'), t.color);
         if (t === cur && state === 'aim') bot = planBot(t);
         renderHud(true); renderCtrl();
       }
@@ -2269,26 +2325,26 @@ function seatInfo() {
 function renderLobby() {
   const dead = net.dead, host = net.host && !dead;
   UI('roomLink').textContent = roomUrl(net.code).replace(/^https?:\/\//, '');
-  UI('shareLink').textContent = navigator.share && matchMedia('(pointer: coarse)').matches ? 'Link teilen' : 'Link kopieren';
+  UI('shareLink').textContent = navigator.share && matchMedia('(pointer: coarse)').matches ? $L('Link teilen', 'Share link') : $L('Link kopieren', 'Copy link');
   UI('lobbySub').textContent = dead ? '' : host || net.me < 0
-    ? 'Schick deinen Freunden diesen Link. Wer ihn öffnet, landet direkt in deinem Panzer-Lager. Bis zu 4 Hamster.'
-    : 'Du bist im Raum. Der Gastgeber startet das Spiel.';
+    ? $L('Schick deinen Freunden diesen Link. Wer ihn öffnet, landet direkt in deinem Panzer-Lager. Bis zu 4 Hamster.', 'Send your friends this link. Whoever opens it lands right in your tank camp. Up to 4 hamsters.')
+    : $L('Du bist im Raum. Der Gastgeber startet das Spiel.', 'You are in the room. The host starts the game.');
   const { cpu, total } = seatInfo();
   const cast = castOf([0,1,2,3].map(i => ({ i, bot: !net.peers.has(i) })));
   UI('seats').innerHTML = [0,1,2,3].map(i => {
     const r = cast(i), human = net.peers.has(i), bot = !human && cpu.has(i);
-    const who = i === net.me ? 'Du' : human ? (i === 0 ? 'Gastgeber' : 'Freund') : bot ? 'CPU' : 'frei';
+    const who = i === net.me ? $L('Du', 'You') : human ? (i === 0 ? $L('Gastgeber', 'Host') : $L('Freund', 'Friend')) : bot ? 'CPU' : $L('frei', 'free');
     return `<div class="seat ${human ? 'on' : bot ? '' : 'free'}" style="${human ? `border-color:${r.color}` : ''}"><img ${HLook.attr({ ...(human ? lookOf(i) : null), c:r.char }, human ? 'cheer' : 'new')} alt="">${r.name}<small style="color:${human ? r.color : 'inherit'}">${who}</small></div>`;
   }).join('');
   for (const el of [UI('seats'), UI('roomLink').parentElement]) el.style.display = dead ? 'none' : '';
   UI('hostOpts').style.display = host ? '' : 'none';
   UI('onlineStart').style.display = host ? '' : 'none';
-  UI('leaveRoom').textContent = dead ? 'Zum Menü' : 'Verlassen';
+  UI('leaveRoom').textContent = dead ? $L('Zum Menü', 'To the menu') : $L('Verlassen', 'Leave');
   if (host) {
     seg('selFill', [[0,'0'],[1,'1'],[2,'2'],[3,'3']], net.bots, v => { net.bots = +v; hostBroadcastLobby(); }, v => net.peers.size + +v > 4);
     seg('selD2', Object.entries(DIFF).map(([k, d]) => [k, d.label]), selD, v => { selD = v; store.set('tanks-settings', { selH, selB, selD, selS, selR }); renderLobby(); });
     UI('onlineStart').disabled = total < 2 && net.peers.size < 2;
-    lobbyStatus(net.peers.size > 1 ? `${net.peers.size} Hamster im Lager. Bereit?` : net.bots ? 'Noch keine Freunde da. Du kannst auch schon gegen Bots starten.' : 'Warte auf Freunde oder nimm Bots dazu.');
+    lobbyStatus(net.peers.size > 1 ? $L(`${net.peers.size} Hamster im Lager. Bereit?`, `${net.peers.size} hamsters in the camp. Ready?`) : net.bots ? $L('Noch keine Freunde da. Du kannst auch schon gegen Bots starten.', 'No friends here yet. You can already start against bots.') : $L('Warte auf Freunde oder nimm Bots dazu.', 'Wait for friends or add bots.'));
   }
 }
 function hostBroadcastLobby() {
@@ -2330,7 +2386,7 @@ function applyRound(m) {
   fit();
   applySnap(m, true);
   renderHud(true);
-  banner = { t:0, top:'Eine Runde', name:MAP.name, info:MAP.info };
+  banner = { t:0, top:$L('Eine Runde', 'One round'), name:MAP.name, info:MAP.info };
 }
 
 function applyFx(list) {
@@ -2377,7 +2433,7 @@ function applySnap(m, full) {
   });
   if (newTurn && state === 'aim' && cur) {
     sfx('turn');
-    if (local(cur)) { toast('Du bist dran!', 1200); if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(60); }
+    if (local(cur)) { toast($L('Du bist dran!', 'Your turn!'), 1200); if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(60); }
   }
   renderHud(newTurn); renderCtrl();
 }
@@ -2423,11 +2479,11 @@ function initOnline() {
   UI('shareLink').addEventListener('click', async e => {
     const btn = e.currentTarget, url = roomUrl(net.code);
     if (navigator.share && matchMedia('(pointer: coarse)').matches) {
-      try { await navigator.share({ title:'Tank the Dip', text:'Komm in meinen Panzer-Trupp und spiel Tank the Dip mit mir!', url }); return; }
+      try { await navigator.share({ title:'Tank the Dip', text:$L('Komm in meinen Panzer-Trupp und spiel Tank the Dip mit mir!', 'Join my tank squad and play Tank the Dip with me!'), url }); return; }
       catch (err) { if (err.name === 'AbortError') return; }
     }
-    try { await navigator.clipboard.writeText(url); btn.textContent = 'Kopiert ✓'; setTimeout(renderLobby, 1600); }
-    catch (err) { prompt('Link kopieren:', url); }
+    try { await navigator.clipboard.writeText(url); btn.textContent = $L('Kopiert ✓', 'Copied ✓'); setTimeout(renderLobby, 1600); }
+    catch (err) { prompt($L('Link kopieren:', 'Copy link:'), url); }
   });
   UI('onlineStart').addEventListener('click', hostStart);
   UI('leaveRoom').addEventListener('click', () => leaveRoom(false));
@@ -2463,8 +2519,8 @@ function hostBgStep() {
 muted = store.get('hamstr-muted', false); UI('mute').textContent = muted ? '🔇' : '🔊';
 UI('theme').textContent = THEME === 'dark' ? '☀️' : '🌙';
 const bonus = wallet.load();
-if (bonus === -1) setTimeout(() => toast('Willkommen! 500 Sats Startguthaben (Spielgeld).'), 600);
-else if (bonus > 0) setTimeout(() => toast(`Tagesbonus: +${bonus} Sats`), 600);
+if (bonus === -1) setTimeout(() => toast($L('Willkommen! 500 Sats Startguthaben (Spielgeld).', 'Welcome! 500 sats to start with (play money).')), 600);
+else if (bonus > 0) setTimeout(() => toast($L(`Tagesbonus: +${bonus} Sats`, `Daily bonus: +${bonus} sats`)), 600);
 setWorld(); renderSky();
 genTerrain(); renderTerrain();
 renderMenu(); renderCtrl();
@@ -2474,6 +2530,6 @@ initOnline();
 requestAnimationFrame(loop);
 })();
 </script>
-<script src="/games/purse.js?v=2" defer></script>
+<script src="/games/purse.js?v=3" defer></script>
 </body>
 </html>

@@ -134,7 +134,7 @@
   footer{text-align:center;font:600 12px var(--f-body);color:var(--muted);padding:0 0 30px}
   @media (max-width:720px){.hero{grid-template-columns:1fr}.hero .pics{height:180px}}
 </style>
-<script src="/games/i18n.js?v=1"></script>
+<script src="/games/i18n.js?v=2"></script>
 <script>
   (function(){try{var t=localStorage.getItem('hamstr-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}})();
 </script>
@@ -175,7 +175,6 @@
     <a class="shopc" href="/games/shop"><span class="fan" aria-hidden="true"><i></i><i></i><i></i></span><span><b data-en="Hamstr Shop">Hamstr Shop</b><small data-en="Hats, pets, emotes and more">Hüte, Haustiere, Emotes und mehr</small></span><span class="ar" aria-hidden="true">›</span></a>
   </div>
 
-  <p class="note" id="deNote" hidden>The games themselves are still in German. English is coming.</p>
   <section aria-labelledby="gF">
     <div class="gh"><h2 id="gF"><span class="gi on"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><circle cx="8.5" cy="7.5" r="4"/><path d="M1 20c0-4.4 3.2-7 7.5-7s7.5 2.6 7.5 7z"/><circle cx="17.5" cy="8.5" r="3"/><path d="M17.6 20H23c0-3.6-2.1-6-5.6-6-.8 0-1.5.1-2.1.4 1.5 1.4 2.3 3.3 2.3 5.6z"/></svg></span><span data-en="Play with friends">Mit Freunden</span></h2><p data-en="Start a room, share the link, play. Bots can fill empty seats.">Raum öffnen, Link schicken, loslegen. Auf Wunsch füllen Bots freie Plätze.</p></div>
     <div class="grid">
@@ -269,7 +268,6 @@
     function show(){
       var w=read()||{bal:500,total:0}, n=HL.num(w.bal);
       document.querySelectorAll('[data-bal]').forEach(function(e){ e.textContent=n; });
-      document.getElementById('deNote').hidden=HL.lang!=='en';
       document.getElementById('purseInfo').textContent=bonus===-1?HL.t('500 Sats zum Start geschenkt','500 sats to get you started'):bonus>0?HL.t('Tagesbonus: +'+bonus+' Sats','Daily bonus: +'+bonus+' sats'):HL.t('Spielgeld für alle Spiele','Play money for all games');
     }
     function load(){
@@ -310,6 +308,6 @@
     addEventListener('hamstr-purse',draw); addEventListener('hamstr-lang',function(){ msg(''); sure=0; draw(); }); addEventListener('load',function(){ draw(); if(location.hash==='#code'){ history.replaceState(null,'',location.pathname); $('safe').click(); } }); draw();
   })();
 </script>
-<script src="/games/purse.js?v=2" defer></script>
+<script src="/games/purse.js?v=3" defer></script>
 </body>
 </html>

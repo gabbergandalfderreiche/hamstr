@@ -74,9 +74,14 @@
   .tc::after{content:"";position:absolute;inset:0;border-radius:18px;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(circle at var(--x) var(--y),rgba(255,255,255,.26),transparent 38%),linear-gradient(115deg,transparent 30%,rgba(120,255,240,.16) 42%,rgba(255,120,220,.16) 52%,rgba(255,230,120,.16) 60%,transparent 72%) var(--x) 0/220% 100%}
   .soon{font:800 12px var(--f-body);color:#2a1406;background:var(--orange);border-radius:999px;padding:4px 10px;margin-left:8px;vertical-align:middle}
   .sub{font:500 14px/1.5 var(--f-body);color:var(--muted);margin:-4px 0 14px}
+  .tease{position:relative} .ribbon{display:none}
+  .off .tease{overflow:hidden;border-radius:22px;isolation:isolate} .off .cards{filter:blur(5px) brightness(.7) saturate(.9);opacity:.85;pointer-events:none;user-select:none}
+  .off .ribbon{position:absolute;left:-4%;right:-4%;top:50%;transform:translateY(-50%) rotate(-3deg);display:block;text-align:center;padding:14px 20px;color:#2a1406;background:linear-gradient(90deg,#ffd36b,#f7931a 50%,#ffd36b);border-block:3px solid #fff3c9;box-shadow:0 10px 30px rgba(5,0,25,.5)}
+  .ribbon b{display:block;font:900 clamp(24px,5vw,40px)/1.1 var(--f-round);text-transform:uppercase;letter-spacing:.06em} .ribbon small{display:block;font:700 14px/1.4 var(--f-body);margin-top:2px}
+  @media (max-width:760px){.off .cards{grid-template-columns:repeat(4,minmax(0,1fr));width:200%;margin-left:-50%}}
   @media (max-width:760px){.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tc .tx b{font-size:17px}}
 </style>
-<script src="/games/i18n.js?v=1"></script>
+<script src="/games/i18n.js?v=2"></script>
 <script src="/games/look.js?v=3"></script>
 <script>
   (function(){try{var t=localStorage.getItem('hamstr-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}})();
@@ -99,16 +104,15 @@
   </section>
   <div id="shelves"></div>
   <div class="buy" id="buy" role="region" aria-live="polite" hidden><img id="buyImg" alt=""><div class="tx"><b id="buyN"></b><span id="buyT"></span></div><button class="x" id="buyX" type="button" data-en="Put back">Zurücklegen</button><button id="buyB" type="button"></button></div>
-  <section id="cardsSec" hidden>
-  <h2><span data-en="Hamstr Universe cards">Hamstr-Universe-Karten</span><span class="soon" data-en="Soon">Bald</span></h2>
-  <p class="sub" data-en="Collectible cards of all the hamsters. A first look, move over them or tap them.">Sammelkarten mit allen Hamstern. Ein erster Blick, fahr drüber oder tipp sie an.</p>
-  <div class="cards" id="cards"></div>
+  <section id="cardsSec">
+  <h2 data-en="Hamstr Universe cards">Hamstr-Universe-Karten</h2>
+  <div class="tease"><div class="cards" id="cards" aria-hidden="true"></div><div class="ribbon"><b>Coming soon</b><small data-en="Something is hatching here.">Hier wird noch was ausgebrütet.</small></div></div>
   </section>
   <div class="note" data-en="&lt;b&gt;Good to know.&lt;/b&gt; Everything is for looks only, nobody plays better with it. Sats are play money without real value. They cannot be bought with real money or paid out."><b>Gut zu wissen.</b> Alles ist nur fürs Aussehen, niemand spielt dadurch stärker. Sats sind Spielgeld ohne echten Wert und lassen sich nicht mit echtem Geld kaufen oder auszahlen.</div>
 </div>
 <script>
 (function(){
-  var SHOW_CARDS=false;   // collectible cards stay hidden until their launch
+  var SHOW_CARDS=false;   // until their launch the cards are only a blurred teaser
   var A='../hodl-boom/assets/', $=function(i){return document.getElementById(i);};
   var HAMS={hamstr:['Der Stapler','The stacker'],sora:['Rennt am liebsten in Lila','Runs best in purple'],kuro:['Der Nachtschwärmer','The night owl'],yuki:['Weiß wie der Krypto-Winter','White as the crypto winter']};
   var SHELVES=[[['Hüte','Hats'],'head'],[['Brillen','Glasses'],'face'],[['Hals','Neck'],'neck'],[['Rücken','Back'],'back'],[['Spuren','Trails'],'trail'],[['Haustiere','Pets'],'pet'],[['Emotes','Emotes'],'emote'],[['Sieg-Effekte','Victory'],'win']], tab='head', emo=null;
@@ -132,8 +136,8 @@
       h+=tile(id,'<img src="'+pic(id)+'" alt="">',L(t.name),L(t.text),st,on||tryId===id); }); h+='</div>'; });
     var tb=document.querySelector('.tabs'), sx=tb?tb.scrollLeft:0; $('shelves').innerHTML=h; tb=document.querySelector('.tabs'); var ta=tb.querySelector('[aria-pressed="true"]'); tb.scrollLeft=sx;
     if(ta.offsetLeft-tb.offsetLeft<tb.scrollLeft+30||ta.offsetLeft-tb.offsetLeft+ta.offsetWidth>tb.scrollLeft+tb.clientWidth-30) tb.scrollLeft=ta.offsetLeft-tb.offsetLeft-(tb.clientWidth-ta.offsetWidth)/2;   // the chosen shelf stays in view
-    $('cardsSec').hidden=!SHOW_CARDS;
-    if(SHOW_CARDS) $('cards').innerHTML=CARDS.map(function(c,i){ return '<div class="tc" style="--c1:'+c[3]+';--c2:'+c[4]+'"><div class="in"><img src="'+A+c[0]+'-new.webp" alt=""><span class="nr">#00'+(i+1)+'</span><div class="tx"><b>'+c[1]+'</b><small>'+L(c[2])+'</small></div></div></div>'; }).join('');
+    $('cardsSec').classList.toggle('off',!SHOW_CARDS);
+    $('cards').innerHTML=CARDS.map(function(c,i){ return '<div class="tc" style="--c1:'+c[3]+';--c2:'+c[4]+'"><div class="in"><img src="'+A+c[0]+'-new.webp" alt=""><span class="nr">#00'+(i+1)+'</span><div class="tx"><b>'+c[1]+'</b><small>'+L(c[2])+'</small></div></div></div>'; }).join('');
     var t=tryId&&HLook.ITEMS[tryId], show=HLook.clean(me); if(t&&t.slot!=='emote') show[t.slot]=tryId;
     HLook.put($('figImg'),show,'new'); if(t){ if({pet:1,emote:1,win:1,trail:1}[t.slot]){ $('buyImg').removeAttribute('data-look'); $('buyImg').src=pic(tryId); } else HLook.put($('buyImg'),show,'new'); } $('keep').hidden=!own.length||!window.HamstrPurse||!!HamstrPurse.code; stage={trail:show.trail,pet:tab==='trail'?null:show.pet,win:t&&t.slot==='win'||tab==='win'?show.win:null}; $('figImg').parentNode.className='fig'+(stage.win?' still':''); drawStage();
     $('cap').textContent=thanks||(t?HL.t('Anprobe: ','Trying on: ')+L(t.name):HL.t('So siehst du aus','This is you')); thanks='';
@@ -163,7 +167,7 @@
     var me=HLook.mine(); if(HLook.ITEMS[id].slot!=='emote') me[HLook.ITEMS[id].slot]=id; tryId=null; HLook.save(me); thanks=HL.t('Gehört dir: ','Yours now: ')+L(HLook.ITEMS[id].name); draw(); };
   // cards tilt towards the pointer, the shine follows
   var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  $('cards').addEventListener('pointermove',function(e){ var c=e.target.closest('.tc'); if(!c) return; var b=c.getBoundingClientRect(), x=Math.min(1,Math.max(0,(e.clientX-b.left)/b.width)), y=Math.min(1,Math.max(0,(e.clientY-b.top)/b.height));
+  $('cards').addEventListener('pointermove',function(e){ if(!SHOW_CARDS) return; var c=e.target.closest('.tc'); if(!c) return; var b=c.getBoundingClientRect(), x=Math.min(1,Math.max(0,(e.clientX-b.left)/b.width)), y=Math.min(1,Math.max(0,(e.clientY-b.top)/b.height));
     c.style.setProperty('--x',x*100+'%'); c.style.setProperty('--y',y*100+'%'); if(!still) c.style.transform='rotateY('+(x-.5)*22+'deg) rotateX('+(.5-y)*18+'deg)'; });
   $('cards').addEventListener('pointerout',function(e){ var c=e.target.closest('.tc'); if(c&&!c.contains(e.relatedTarget)){ c.style.transform=''; c.style.removeProperty('--x'); c.style.removeProperty('--y'); } });
   var r=document.documentElement, th=$('theme'); function ic(){ th.textContent=r.dataset.theme==='dark'?'☀️':'🌙'; }
@@ -171,6 +175,6 @@
   HL.apply(); addEventListener('hamstr-lang',draw); addEventListener('storage',draw); addEventListener('hamstr-look',draw); addEventListener('pageshow',draw); addEventListener('load',draw); draw();
 })();
 </script>
-<script src="/games/purse.js?v=2" defer></script>
+<script src="/games/purse.js?v=3" defer></script>
 </body>
 </html>

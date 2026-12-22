@@ -13,7 +13,7 @@ function set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return tr
 function today() { return new Date().toISOString().slice(0, 10); }
 function tell() {
   var w = get(SATS), b = document.getElementById('bal');
-  if (w && b) b.textContent = w.bal.toLocaleString('de-CH');
+  if (w && b) b.textContent = w.bal.toLocaleString(window.HL ? HL.loc : 'de-CH');
   dispatchEvent(new Event('hamstr-purse')); dispatchEvent(new Event('hamstr-look'));
 }
 function post(path, body) {
