@@ -199,7 +199,7 @@
   @media (max-width:430px){.brand b{display:none}}
 </style>
 <script src="/games/i18n.js?v=2"></script>
-<script src="/games/look.js?v=3"></script>
+<script src="/games/look.js?v=4"></script>
 <script>
   (function(){try{var t=localStorage.getItem('hamstr-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}})();
 </script>
@@ -1746,7 +1746,7 @@ function drawIntro(I) {
   if (t < .6) { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = `rgba(13,10,18,${1 - t / .6})`; g.fillRect(0, 0, cw, ch); }
   // captions
   g.setTransform(1, 0, 0, 1, 0, 0);
-  for (const [a, b, txt] of CAPS) if (t >= a && t < b) caption(g, cw, ch, u, txt.slice(0, Math.floor((t - a) * 34)), Math.min(1, (b - t) * 4));
+  for (const [a, b, txt] of CAPS) if (t >= a && t < b) caption(g, cw, ch, u, txt, t - a, b - t);
   if (t > 14.6) {
     const pul = .75 + Math.sin(t * 5) * .25, fs = Math.max(17 * cw / innerWidth, 26 * u);
     g.globalAlpha = pul; g.font = `900 ${fs}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -1755,13 +1755,19 @@ function drawIntro(I) {
     g.fillStyle = '#fff'; g.fillText(hint, cw / 2, ch - fs * 1.6); g.globalAlpha = 1;
   }
 }
-function caption(g, cw, ch, u, txt, a) {
-  if (!txt) return;
-  const px = cw / innerWidth, port = ch > cw, fs = Math.max((port ? 19 : 17) * px, 30 * u);
-  g.font = `900 ${fs}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-  const w = Math.min(cw * .92, g.measureText(txt).width + fs * 1.6), y = port ? ch * .78 : ch - fs * 2;
-  g.globalAlpha = a; g.fillStyle = 'rgba(12,8,16,.82)'; rr(g, cw / 2 - w / 2, y - fs * .95, w, fs * 1.9, fs * .5); g.fill();
-  g.fillStyle = '#fff'; g.fillText(txt, cw / 2, y + 1, w - fs); g.globalAlpha = 1;
+// comic box: cream paper, thick outline, slightly tilted, the words pop in one by one
+function caption(g, cw, ch, u, txt, age, left) {
+  const px = cw / innerWidth, port = ch > cw, fs = Math.max((port ? 23 : 20) * px, 38 * u), lim = Math.min(cw * .9, fs * 21) - fs * 1.6, words = txt.split(' '), lines = [[]];
+  g.font = `900 ${fs}px ${FONT}`; const sp = g.measureText(' ').width, W = words.map(w => g.measureText(w).width), all = g.measureText(txt).width, max = all > lim ? Math.min(lim, all / Math.ceil(all / lim) * 1.18) : lim; let x = 0, wide = 0;
+  words.forEach((w, i) => { if (x && x + W[i] > max) { lines.push([]); x = 0; } lines[lines.length - 1].push([i, x]); x += W[i] + sp; wide = Math.max(wide, x - sp); });
+  const w = wide + fs * 1.6, h = lines.length * fs * 1.25 + fs * .9, y = port ? ch * .76 : ch - h / 2 - fs * .7, k = Math.min(1, age / .18), pop = k < 1 ? .6 + .4 * ease(k) : 1;
+  g.save(); g.globalAlpha = clamp(Math.min(k, left * 5), 0, 1); g.translate(cw / 2, y); g.scale(pop, pop); g.rotate(-.012);
+  g.fillStyle = 'rgba(0,0,0,.45)'; rr(g, -w / 2 + fs * .16, -h / 2 + fs * .2, w, h, fs * .4); g.fill();
+  g.fillStyle = '#fff4dc'; rr(g, -w / 2, -h / 2, w, h, fs * .4); g.fill(); g.lineWidth = fs * .16; g.strokeStyle = INK; g.stroke();
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  lines.forEach((l, n) => { const e = l[l.length - 1], off = -(e[1] + W[e[0]]) / 2, ly = (n - (lines.length - 1) / 2) * fs * 1.25;
+    for (const [i, x0] of l) { const q = clamp((age - .12 - i * .11) / .14, 0, 1); if (!q) continue; g.save(); g.translate(off + x0 + W[i] / 2, ly + fs * .04); g.scale(.5 + .5 * ease(q), .5 + .5 * ease(q)); g.fillStyle = /\d/.test(words[i]) ? '#d7372f' : INK; g.fillText(words[i], 0, 0); g.restore(); } });
+  g.restore();
 }
 function drawStreet(I, g, cw, ch, u, t, sx, sy) {
   // backdrop: the painted alley, cover-fit, darkened

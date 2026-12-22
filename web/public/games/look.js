@@ -95,13 +95,17 @@ var ITEMS = {
   beam: fun('win', 22, 45000, 'Lichtstrahl', 'Light beam', 'Fertig zum Abheben', 'Ready for lift-off'),
   trophy: fun('win', 21, 60000, 'Pokal', 'Trophy', 'Größer als du', 'Bigger than you')
 };
+// hamsters: the first one is free, the others are bought once (item id 'c-' + hamster)
+[['sora', 25000], ['kuro', 40000], ['yuki', 60000]].forEach(function (c) { var n = c[0].charAt(0).toUpperCase() + c[0].slice(1); ITEMS['c-' + c[0]] = { slot: 'c', c: c[0], price: c[1], name: [n, n], text: ['', ''] }; });
 function get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
 function set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
 function has(id) { return Object.prototype.hasOwnProperty.call(ITEMS, id); }
 // only known hamsters and items, each in its own slot (also for looks that come from other players)
 function clean(l) { var o = { c: l && CHARS.indexOf(l.c) >= 0 ? l.c : 'hamstr' }; if (l) SLOTS.forEach(function (s) { if (typeof l[s] === 'string' && has(l[s]) && ITEMS[l[s]].slot === s) o[s] = l[s]; }); return o; }
 var FREE = ['e-lol', 'e-flag'];
-function owned() { var o = get(OWN); return FREE.concat(Array.isArray(o) ? o.filter(function (x) { return has(x) && FREE.indexOf(x) < 0; }) : []); }
+// the hamster somebody already plays with stays theirs, it was free when they picked it
+function kept(o) { var l = get(LOOK), id = 'c-' + (l && l.c); return has(id) && o.indexOf(id) < 0 ? o.concat(id) : o; }
+function owned() { var o = get(OWN); return FREE.concat(kept(Array.isArray(o) ? o.filter(function (x) { return has(x) && FREE.indexOf(x) < 0; }) : [])); }
 function mine() { var l = clean(get(LOOK)), o = owned(); SLOTS.forEach(function (s) { if (l[s] && o.indexOf(l[s]) < 0) delete l[s]; }); return l; }
 function changed() { dispatchEvent(new Event('hamstr-look')); if (window.HamstrPurse) window.HamstrPurse.sync(); }
 
@@ -266,7 +270,7 @@ window.HLook = {
   get ready() { return loaded; }, loaded: function (id) { return loadedAll([id]); }, top: top, behind: behind, pet: pet, leash: leash, emote: emote, win: win, emoteBar: emoteBar,
   isEmote: function (id) { return typeof id === 'string' && has(id) && ITEMS[id].slot === 'emote'; },
   ITEMS: ITEMS, SLOTS: SLOTS, CHARS: CHARS, clean: clean, mine: mine, owned: owned, wear: wear, trail: trail, attr: attr, put: put, icon: icon, cast: cast,
-  save: function (l) { set(LOOK, clean(l)); changed(); },
+  save: function (l) { var o = get(OWN) || [], k = kept(o); if (k !== o) set(OWN, k); set(LOOK, clean(l)); changed(); },
   // pays with play sats; false = not enough, already owned or storage is full
   buy: function (id) { var w = get(SATS), o = owned(); if (!has(id) || !w || o.indexOf(id) >= 0 || w.bal < ITEMS[id].price) return false;
     if (!set(OWN, o.concat(id))) return false; w.bal -= ITEMS[id].price; if (!set(SATS, w)) { set(OWN, o); return false; } changed(); return true; }

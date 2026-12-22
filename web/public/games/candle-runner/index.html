@@ -86,6 +86,7 @@
   .ch.on small{font-size:12.5px}
   .ch.go{opacity:1;background:var(--card);cursor:pointer;box-shadow:0 3px 0 var(--line)}
   .ch.go:hover{border-color:var(--orange)}
+  .ch.lock{cursor:pointer;opacity:.6}
   .ch.go small{color:var(--orange-d);font-weight:700}
   :root[data-theme="dark"] .ch.go small{color:var(--orange)}
   .bar{height:8px;border-radius:9px;background:var(--seg);overflow:hidden;margin-top:7px}
@@ -140,7 +141,7 @@
   }
 </style>
 <script src="/games/i18n.js?v=2"></script>
-<script src="/games/look.js?v=3"></script>
+<script src="/games/look.js?v=4"></script>
 <script>
   (function(){try{var t=localStorage.getItem('hamstr-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}})();
 </script>
@@ -328,6 +329,8 @@ let parts = [], shake = 0, flash = 0, squash = 0, camY = 0, camX = 0, clock = 0,
 const bests = () => store.get('candle-runner-best', {});
 // a record only counts for the rules it was made with; "win" stays, so the first-time bonus is paid once
 const beaten = id => !!(bests()[id] && bests()[id].win);
+// chapters open one after the other: the one before has to be finished
+const isOpen = id => { const i = PLAN.findIndex(p => p[0] === id); return i === 0 || beaten(id) || i > 0 && beaten(PLAN[i - 1][0]); };
 const best = id => { const b = bests()[id]; return b && b.run && b.run.v === S.VERSION ? b : null; };
 let touch = matchMedia('(pointer: coarse)').matches;   // laptops with a touch screen switch over on the first touch
 const setTouch = v => { touch = v; document.body.classList.toggle('touch', v);
@@ -348,7 +351,7 @@ function load(seed, id = chap) {
 function show(id) { ['menu', 'result', 'pause'].forEach(o => UI(o).classList.toggle('hidden', o !== id)); }
 function startRun() { if (!data) return; audio(); film = null; load(newSeed()); state = 'run'; paused = false; wait = 0; show(''); document.body.classList.add('run'); document.activeElement?.blur?.(); }
 function startFilm(r) { if (!r) return; audio(); load(r.seed, r.chapter); film = r; filmPos = 0; state = 'run'; paused = false; wait = 0; show(''); document.body.classList.remove('run'); document.activeElement?.blur?.(); }
-function pickChapter(id) { if (id !== chap) { load(20170101, id); store.set('candle-runner-chapter', id); } renderMenu(); }
+function pickChapter(id) { if (!isOpen(id)) return; if (id !== chap) { load(20170101, id); store.set('candle-runner-chapter', id); } renderMenu(); }
 function showMenu() { state = 'menu'; paused = false; film = null; document.body.classList.remove('run'); load(20170101); renderMenu(); show('menu'); }
 function togglePause() {
   if (state !== 'run' || s.end) return;
@@ -396,7 +399,7 @@ function finish() {
   store.set('candle-runner-best', b);
 }
 const pct = d => Math.min(100, Math.floor(d / T.N * 100));
-UI('chs').addEventListener('click', e => { const b = e.target.closest('[data-ch]'); if (b) pickChapter(b.dataset.ch); });
+UI('chs').addEventListener('click', e => { const b = e.target.closest('[data-ch]'); if (b) pickChapter(b.dataset.ch); const l = e.target.closest('[data-lock]'); if (l) toast('🔒 ' + $L('Schaffe zuerst', 'First finish') + ' „'.replace('„', $L('„', '“')) + l.dataset.lock + $L('“', '”')); });
 function showResult() {
   const r = film || lastRun, w = r.win, k = T.C[Math.min(T.N - 1, r.days)];
   HLook.put(UI('resImg'), look, w ? 'cheer' : 'ko', !!w);
@@ -412,6 +415,7 @@ function showResult() {
 function renderMenu() {
   const card = ([id, n]) => {
     if (!id) return `<div class="ch">${n}${$L(`<small>Bald</small>`, `<small>Soon</small>`)}</div>`;
+    if (!isOpen(id) && id !== chap) { const q = PLAN[PLAN.findIndex(p => p[0] === id) - 1][1]; return `<button type="button" class="ch lock" data-lock="${q}">${n} 🔒<small>${$L('Schaffe zuerst', 'First finish')} ${q}</small></button>`; }
     const b = best(id); if (id !== chap) return `<button type="button" class="ch go" data-ch="${id}">${n}<small>${beaten(id) ? $L('Geschafft 🏆', 'Done 🏆') : b ? pct(b.days) + $L(' %', '%') : $L('Spielbar', 'Playable')}</small></button>`;
     return `<div class="ch on">${n}<small>${I.sub}</small><div class="bar"><b style="width:${b ? pct(b.days) : 0}%"></b></div><small>${b ? `${$L('Rekord', 'Record')}: ${HL.num(b.score)} ${$L('Punkte', 'points')}, ${pct(b.days)}${$L(' %', '%')}${b.win ? ' 🏆' : ''}` : beaten(id) ? $L('Geschafft 🏆 Neue, kürzere Strecke: hol dir den Rekord!', 'Done 🏆 New, shorter track: go get the record!') : $L('Noch kein Rekord', 'No record yet')}</small></div>`;
   };
@@ -676,7 +680,7 @@ UI('mute').textContent = muted ? '🔇' : '🔊'; themeIcon();
 BG.onload = prep; new ResizeObserver(fit).observe(cv); fit(); if (document.fonts) document.fonts.ready.then(prep);
 UI('start').disabled = true;
 fetch('assets/btc-daily.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => { data = d; // first visit after a win: go straight on to the next chapter
-  const c = store.get('candle-runner-chapter', '') || (PLAN.find(p => !beaten(p[0])) || [''])[0]; if (INFO[c]) { chap = c; I = INFO[c]; prep(); } UI('start').disabled = false; showMenu(); }).catch(() => toast($L('Kursdaten konnten nicht geladen werden. Bitte neu laden.', 'Could not load the price data. Please reload.'), 9000));
+  const c = store.get('candle-runner-chapter', '') || (PLAN.find(p => !beaten(p[0])) || [''])[0]; if (INFO[c] && isOpen(c)) { chap = c; I = INFO[c]; prep(); } UI('start').disabled = false; showMenu(); }).catch(() => toast($L('Kursdaten konnten nicht geladen werden. Bitte neu laden.', 'Could not load the price data. Please reload.'), 9000));
 requestAnimationFrame(frame);
 })();
 </script>
