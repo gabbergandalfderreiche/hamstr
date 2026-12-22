@@ -11,11 +11,11 @@
 <meta property="og:title" content="Rekt Burger · Hamstr Games">
 <meta property="og:description" content="Hamstr hat im Krypto-Crash alles verloren und flippt jetzt Burger. Gratis im Browser, auch auf dem Handy.">
 <meta property="og:url" content="https://hamstr.online/games/rekt-burger">
-<meta property="og:image" content="https://hamstr.online/games/rekt-burger/assets/og.jpg?v=2">
+<meta property="og:image" content="https://www.hamstr.online/games/rekt-burger/assets/og.jpg?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://hamstr.online/games/rekt-burger/assets/og.jpg?v=2">
+<meta name="twitter:image" content="https://www.hamstr.online/games/rekt-burger/assets/og.jpg?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800;900&family=Inter:wght@400;600;700&display=swap">
@@ -199,7 +199,7 @@
   @media (max-width:430px){.brand b{display:none}}
 </style>
 <script src="/games/i18n.js?v=2"></script>
-<script src="/games/look.js?v=4"></script>
+<script src="/games/look.js?v=5"></script>
 <script>
   (function(){try{var t=localStorage.getItem('hamstr-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}})();
 </script>
@@ -1648,21 +1648,34 @@ function showMenu() {
 // Intro cartoon (skippable): Hamstr gets thrown out of the crypto exchange
 // and ends up flipping burgers. Drawn live on its own canvas.
 // ======================================================================
-const INTRO_IMG = new Image(); INTRO_IMG.src = 'assets/intro.webp';
-const ISPR = { burger:[0,0,220,205], patty:[224,0,220,153], grill:[448,0,220,156], fries:[672,0,198,220], limo:[874,0,143,220] };
-const INTRO_LEN = 18;
+// painted scenes (assets/intro-1..6.webp, coordinates 1536 x 1024) moved by a camera, with things flying on top
+const SCENES = [0, 3.6, 6.6, 11.4, 16.2, 19.6], INTRO_LEN = 25.4, CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const CAPS = [
-  [2.7, 5.9, $L('Hamstr. Krypto-Wal. Bis heute Morgen um 9:00.', 'Hamstr. Crypto whale. Until 9:00 this morning.')],
-  [6.0, 8.9, $L('Bärenmarkt. Rausgeflogen. 0 Sats, 0 Plan.', 'Bear market. Kicked out. 0 sats, 0 plan.')],
-  [9.9, 11.7, $L('Moment … die zahlen in Burgern?', 'Wait … they pay in burgers?')],
+  [.5, 3.4, $L('Hamstr. Krypto-Wal. Bis heute Morgen um 9:00.', 'Hamstr. Crypto whale. Until 9:00 this morning.')],
+  [4.3, 6.5, '9:01.'],
+  [6.8, 8.5, $L('Der Bärenmarkt. Höchstpersönlich.', 'The bear market. In person.')],
+  [9.5, 11.3, $L('Rausgeflogen!', 'Kicked out!')],
+  [11.7, 13.6, $L('0 Sats. 0 Plan.', '0 sats. 0 plan.')],
+  [14.1, 16.1, $L('Moment … die zahlen in Burgern?', 'Wait … they pay in burgers?')],
+  [17.2, 19.5, $L('Neuer Job. Gleicher Bär.', 'New job. Same bear.')],
+  [20.7, 22.9, $L('Vom Krypto-Wal zum Burger-Flipper.', 'From crypto whale to burger flipper.')],
 ];
+const IPIC = {}, FLY = 420;
+function introPic(n) {
+  if (IPIC[n]) return IPIC[n]; const im = IPIC[n] = new Image(); im.onload = () => {
+    im.ok = 1; if (n === 'fly') {      // one single coin, cut out of the box picture
+      const c = im.coin = document.createElement('canvas'); c.width = c.height = 124; const q = c.getContext('2d'); q.beginPath(); q.ellipse(62, 62, 57, 50, -.35, 0, 7); q.clip(); q.drawImage(im, 890, 691, 124, 124, 0, 0, 124, 124); return; }
+    const b = im.soft = document.createElement('canvas'); b.width = 24; b.height = 16; b.getContext('2d').drawImage(im, 0, 0, 24, 16); };
+  im.onerror = () => { im.ok = 1; im.bad = 1; }; im.src = `assets/intro-${n}.webp`; return im;
+}
 let intro = null;
 function playIntro() {
   const ov = UI('intro'), cv = UI('introCv');
   ov.classList.remove('hidden');
   UI('menu').classList.add('hidden');
-  const rain = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random(), s: .6 + Math.random() * .8 }));
-  intro = { t: 0, last: performance.now(), cv, g: cv.getContext('2d'), rain, coins: [], fired: {}, done: false };
+  [1, 2, 'fly', 3, 4, 5, 6].forEach(introPic);
+  const rain = Array.from({ length: 80 }, () => ({ x: Math.random(), y: Math.random(), s: .7 + Math.random() * .6 }));
+  intro = { t: 0, last: performance.now(), cv, g: cv.getContext('2d'), rain, drops: [], fired: {}, shake: 0 };
   sizeIntro();
   requestAnimationFrame(introFrame);
 }
@@ -1678,76 +1691,157 @@ function endIntro() {
   if (state === 'menu') UI('menu').classList.remove('hidden');
 }
 UI('introSkip').addEventListener('click', e => { e.stopPropagation(); audio(); sfx('pop'); endIntro(); });
-UI('intro').addEventListener('pointerdown', () => { audio(); if (intro && intro.t > 12.6) endIntro(); });
+UI('introSkip').addEventListener('pointerdown', e => e.stopPropagation());
+// a tap shows the next scene, in the last one it ends the intro
+UI('intro').addEventListener('pointerdown', () => { audio(); if (!intro) return; const n = SCENES.find(s => s > intro.t); if (n) intro.t = n; else if (intro.t > SCENES[5] + .9) endIntro(); });
 addEventListener('keydown', e => { if (intro && ['Escape', 'Space', 'Enter', 'NumpadEnter'].includes(e.code)) { e.preventDefault(); e.stopImmediatePropagation(); endIntro(); } }, true);
 addEventListener('resize', sizeIntro);
 
 function introFrame(now) {
   if (!intro) return;
-  const I = intro, dt = Math.min(0.05, (now - I.last) / 1000); I.last = now; I.t += dt;
-  const once = (k, at, fn) => { if (I.t >= at && !I.fired[k]) { I.fired[k] = 1; fn(); } };
-  once('door', 0.7, () => sfx('shutter'));
-  once('whoosh', 1.5, () => { if (ac && !muted) noise(0.5, 400, 2400, 0.12); });
-  once('thud', 2.4, () => { I.shake = 14; if (ac && !muted) { tone('sine', 140, 50, 0.35, 0.3); noise(0.25, 300, 120, 0.2); }
-    for (let i = 0; i < 16; i++) I.coins.push({ x: 60, y: 150, vx: (Math.random() - .5) * 700, vy: -300 - Math.random() * 450, r: Math.random() * 6, l: 1.6 }); });
-  once('slam', 3.0, () => { I.shake = 6; if (ac && !muted) noise(0.2, 200, 90, 0.25); });
-  once('sad', 6.0, () => sfx('lose'));
-  once('neon', 8.6, () => { if (ac && !muted) { tone('sawtooth', 120, 120, 0.4, 0.03); tone('square', 60, 60, 0.4, 0.02); } });
-  once('bonk', 9.8, () => { I.shake = 8; if (ac && !muted) { tone('square', 700, 180, 0.18, 0.08); tone('sine', 300, 900, 0.25, 0.06, 0.12); } });
-  once('idea', 10.4, () => sfx('bell'));
-  once('wipe', 11.7, () => { if (ac && !muted) noise(0.5, 600, 3000, 0.1); });
-  once('title', 12.8, () => { I.shake = 16; sfx('win'); });
-  for (let k = 0; k < 4; k++) once('flip' + k, 13.3 + k * 1.1, () => sfx('sizzle'));
-  for (const c of I.coins) { c.vy += 1400 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.r += dt * 9; c.l -= dt; if (c.y > 222) { c.y = 222; c.vy *= -.35; c.vx *= .6; } }
-  I.coins = I.coins.filter(c => c.l > 0);
-  I.shake = Math.max(0, (I.shake || 0) - dt * 40);
+  const I = intro, dt = Math.min(0.05, (now - I.last) / 1000), S = SCENES, on = ac && !muted; I.last = now;
+  // the story waits until the pictures of the running scene are there
+  const n = S.filter(s => s <= I.t).length, need = n === 3 ? [3, 'fly'] : [n]; if (n === 2 || n === 6) need.push('fly');
+  if (need.every(k => introPic(k).ok)) stepIntro(I, dt, on);
+  if (!intro) return;
   drawIntro(I);
-  if (I.t >= INTRO_LEN) { endIntro(); return; }
   requestAnimationFrame(introFrame);
 }
+function stepIntro(I, dt, on) {
+  I.t += dt; const S = SCENES;
+  const once = (k, at, fn) => { if (I.t >= at && !I.fired[k]) { I.fired[k] = 1; if (I.t < at + .3) fn(); } };   // skipped scenes stay silent
+  const bang = s => { I.shake = CALM ? 0 : s; };
+  once('rich', .6, () => sfx('bell'));
+  once('crash', S[1], () => { bang(26); if (on) { tone('sine', 160, 34, .9, .35); noise(.9, 900, 90, .35); } });
+  once('alarm', S[1] + .5, () => { if (on) for (let i = 0; i < 4; i++) tone('square', i % 2 ? 520 : 700, i % 2 ? 520 : 700, .22, .04, i * .25); });
+  once('zoom', S[1] + 1.3, () => { bang(10); if (on) tone('sawtooth', 900, 260, .7, .06); });
+  once('door', S[2] + .1, () => sfx('shutter'));
+  once('kick', S[2] + .7, () => { bang(12); if (on) { tone('sine', 220, 60, .25, .3); noise(.2, 500, 200, .2); tone('triangle', 400, 1100, .9, .07, .1); } });
+  once('smack', S[2] + 1.9, () => { bang(18); if (on) { noise(.12, 1600, 300, .3); tone('sine', 180, 70, .2, .25); } });
+  once('slide', S[2] + 2.05, () => { if (on) tone('sine', 900, 250, .45, .05); });
+  once('thud', S[2] + 2.75, () => { bang(20); splash(I, 640, 830, 26); if (on) { tone('sine', 130, 40, .4, .35); noise(.4, 1400, 200, .2); } });
+  once('box', S[2] + 3.2, () => { bang(7); splash(I, 1010, 830, 12); if (on) noise(.15, 500, 150, .2); });
+  once('sad', S[3] + .3, () => sfx('lose'));
+  [2, 2.12, 2.4].forEach((d, i) => once('neon' + i, S[3] + d, () => { if (on) { tone('sawtooth', 120, 120, .12, .03); tone('square', 60, 60, .12, .02); } }));
+  once('idea', S[3] + 2.9, () => sfx('bell'));
+  once('wipe', S[4] - .2, () => { if (on) noise(0.5, 600, 3000, 0.1); });
+  once('hat', S[4] + .75, () => { bang(16); if (on) { tone('square', 700, 180, .18, .08); tone('sine', 160, 60, .25, .3); } });
+  once('fry', S[4] + 1, () => sfx('sizzle'));
+  once('fire', S[5], () => { bang(10); if (on) noise(.8, 300, 2600, .16); });
+  once('title', S[5] + .45, () => { bang(18); sfx('win'); });
+  for (const c of I.drops) { c.vy += 1500 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.l -= dt; } I.drops = I.drops.filter(c => c.l > 0);
+  I.shake = Math.max(0, I.shake - dt * 42);
+  if (I.t >= INTRO_LEN) endIntro();
+}
+function splash(I, x, y, n) { for (let i = 0; i < n; i++) { const a = Math.PI * (1.08 + .84 * i / (n - 1)); I.drops.push({ x: x + Math.cos(a) * n * 8.5, y: y - 12, vx: Math.cos(a) * (250 + Math.random() * 350), vy: Math.sin(a) * (300 + Math.random() * 500), r: 4 + Math.random() * 7, l: .8 }); } }
 
 const ease = x => x < 0 ? 0 : x > 1 ? 1 : 1 - Math.pow(1 - x, 3);
-const span = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
-function iSprite(g, img, r, x, y, w, rot = 0, alpha = 1) {
-  if (!img.complete || !img.naturalWidth) return;
-  const h = w * r[3] / r[2];
-  g.save(); g.globalAlpha *= alpha; g.translate(x, y); if (rot) g.rotate(rot);
-  g.drawImage(img, r[0], r[1], r[2], r[3], -w / 2, -h / 2, w, h); g.restore();
+const span = (t, a, b) => clamp((t - a) / (b - a), 0, 1), mix = (a, b, k) => a + (b - a) * k, swing = k => k * k * (3 - 2 * k);
+// camera on a painted scene: fx, fy = point in the middle, z = zoom. On upright phones the scene is a wide comic panel, its own colours fill the rest
+function shot(I, g, cw, ch, n, fx, fy, z, paint) {
+  const im = introPic(n), port = ch > cw * 1.1, ph = port ? Math.min(ch * .62, cw * 1.3) : ch, py = port ? (ch - ph) * .36 : 0;
+  if (!im.ok || im.bad) return;
+  if (port) { g.globalAlpha = 1; g.drawImage(im.soft, (24 - 16 * cw / ch) / 2, 0, 16 * cw / ch, 16, 0, 0, cw, ch); g.fillStyle = 'rgba(13,10,18,.62)'; g.fillRect(0, 0, cw, ch); }
+  g.save(); g.beginPath(); g.rect(0, py, cw, ph); g.clip();
+  const s = Math.max(cw / 1536, ph / 1024) * z * 1.04, vw = cw / s / 2, vh = ph / s / 2, k = I.shake * s, cx = clamp(fx, vw, 1536 - vw), cy = clamp(fy, vh, 1024 - vh);
+  g.setTransform(s, 0, 0, s, cw / 2 - cx * s + (Math.random() - .5) * k, py + ph / 2 - cy * s + (Math.random() - .5) * k);
+  g.drawImage(im, 0, 0, 1536, 1024); paint(g); g.restore();
+  if (port) { g.fillStyle = INK; const b = cw * .012; g.fillRect(0, py - b, cw, b); g.fillRect(0, py + ph, cw, b); }
 }
-function paperHat(g, x, y, w) {
-  // the chain's red paper hat, centered at x, bottom edge at y
-  const h = w * .42;
-  g.fillStyle = INK; g.beginPath(); g.moveTo(x - w / 2, y); g.lineTo(x - w * .36, y - h); g.lineTo(x + w * .36, y - h); g.lineTo(x + w / 2, y); g.closePath(); g.fill();
-  g.fillStyle = '#d7372f'; g.beginPath(); g.moveTo(x - w * .45, y - 3); g.lineTo(x - w * .33, y - h + 4); g.lineTo(x + w * .33, y - h + 4); g.lineTo(x + w * .45, y - 3); g.closePath(); g.fill();
-  g.fillStyle = '#fff'; g.font = `900 ${w * .2}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('REKT', x, y - h * .5);
+// figure k of the flying sheet, x, y = middle, S = size of its cell
+function flyer(g, k, x, y, S, rot = 0, kx = 1, ky = 1) { const im = introPic('fly'); if (!im.ok || im.bad) return; g.save(); g.translate(x, y); g.rotate(rot); g.scale(kx, ky); g.drawImage(im, k % 3 * FLY, (k / 3 | 0) * FLY, FLY, FLY, -S / 2, -S / 2, S, S); g.restore(); }
+function rainOn(I, g, t) { g.strokeStyle = 'rgba(190,215,255,.42)'; g.lineWidth = 2.4; g.beginPath(); for (const r of I.rain) { const y = (r.y * 1100 + t * 1500 * r.s) % 1100 - 40, x = (r.x * 1700 - t * 130 * r.s) % 1700; const X = x < 0 ? x + 1700 : x; g.moveTo(X, y); g.lineTo(X - 5, y + 46 * r.s); } g.stroke(); }
+function rings(g, t, spots) { for (const [x, y, d] of spots) { const k = ((t + d) % 1.3) / 1.3; g.strokeStyle = `rgba(200,220,255,${.55 * (1 - k)})`; g.lineWidth = 3; g.beginPath(); g.ellipse(x, y, 12 + 80 * k, 3 + 17 * k, 0, 0, 7); g.stroke(); } }
+
+function sceneWhale(I, g, cw, ch, q) {
+  shot(I, g, cw, ch, 1, 768, mix(520, 440, q / 3.6), 1 + .13 * q / 3.6, g => {
+    [[150, 700, 0], [505, 735, .5], [1235, 800, 1.1], [1385, 660, .3], [690, 728, 1.5], [340, 402, .8], [1185, 440, 1.8]].forEach(([x, y, d]) => {
+      const k = Math.sin(((q * 1.1 + d) % 2) * Math.PI), r = 34 * k; if (k <= 0) return; g.save(); g.translate(x, y); g.rotate(q * .6 + d); g.fillStyle = `rgba(255,248,214,${k})`; g.beginPath();
+      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, b = i % 2 ? r * .16 : r; g.lineTo(Math.cos(a) * b, Math.sin(a) * b); } g.fill(); g.restore(); });
+  });
 }
-function neonText(g, txt, x, y, size, col, on) {
-  g.save(); g.font = `900 ${size}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-  if (on) { g.shadowColor = col; g.shadowBlur = size * .6; g.fillStyle = col; g.fillText(txt, x, y); g.shadowBlur = size * .2; }
-  g.fillStyle = on ? '#fff' : 'rgba(255,255,255,.12)'; g.fillText(txt, x, y); g.restore();
+function sceneCrash(I, g, cw, ch, q) {
+  const k = ease(span(q, 1.3, 1.6)); if (!CALM && q < 2.6) I.shake = Math.max(I.shake, 5);
+  shot(I, g, cw, ch, 2, mix(768, 790, k), mix(500, 340, k), 1 + q * .03 + k * .5, g => {
+    const c = introPic('fly').coin;
+    if (c) for (let i = 0; i < 22; i++) { const p = q * 1.15 - i * .11; if (p < 0 || p > 1) continue; const a = i * 2.4 + .6, d = 430 + 850 * p * p, S = 40 + 230 * p * p; g.save(); g.translate(768 + Math.cos(a) * d, 560 + Math.sin(a) * d * .75); g.rotate(a + q * 5); g.scale(Math.cos(q * 9 + i) * .45 + .55, 1); g.globalAlpha = Math.min(1, p * 5); g.drawImage(c, -S / 2, -S / 2, S, S); g.restore(); }
+    g.fillStyle = `rgba(255,0,40,${.12 + .09 * Math.sin(q * 8)})`; g.fillRect(-50, -50, 1640, 1130);
+  });
+  if (q < .3) { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = `rgba(255,240,230,${(CALM ? .4 : .95) * (1 - q / .3)})`; g.fillRect(0, 0, cw, ch); }
+}
+function sceneKick(I, g, cw, ch, q) {
+  const down = swing(span(q, 2.1, 2.7)), G = 830;
+  shot(I, g, cw, ch, 3, mix(900, 800, swing(span(q, .7, 2))), mix(430, 620, down), mix(1.22, 1, swing(span(q, .5, 1.6))), g => {
+    rings(g, q, [[250, 900, 0], [1080, 890, .5], [560, 960, .9], [1320, 930, .2]]);
+    const shade = (x, w, a) => { g.fillStyle = `rgba(5,5,25,${a})`; g.beginPath(); g.ellipse(x, G - 6, w, w * .13, 0, 0, 7); g.fill(); };
+    if (q > .7 && q < 1.9) {      // out of the door, head over heels, straight into the camera
+      const p = (q - .7) / 1.2;
+      if (p < .25) { const k = p / .25; flyer(g, 0, mix(800, 735, k), mix(650, 540, ease(k)), mix(70, 210, k), -.15); }
+      else if (p < .7) { const k = (p - .25) / .45; flyer(g, 1, mix(735, 650, k), 540 - Math.sin(k * Math.PI * .75) * 259, mix(210, 460, k), -k * Math.PI * 3); }
+      else { const k = (p - .7) / .3; flyer(g, 2, mix(650, 790, k), mix(357, 500, k), mix(460, 1050, k * k), mix(-.5, 0, k)); }
+    } else if (q >= 1.9 && q < 2.5) {      // sticks to the glass for a moment, then slides down
+      const k = span(q, 2.05, 2.5), w = Math.max(0, 1 - (q - 1.9) * 7); flyer(g, 2, 790, 500 + k * k * 1300, 1050, .02, 1 + .16 * w, 1 - .14 * w);
+    } else if (q >= 2.5) {
+      const S = 460, fall = span(q, 2.5, 2.75), w = q > 2.75 ? Math.max(0, 1 - (q - 2.75) / .3) : 0, up = q > 3.75, u = up ? Math.max(0, 1 - (q - 3.75) / .25) : 0;
+      shade(640, 215 * fall, .5 * fall); flyer(g, up ? 4 : 3, 640, G - .37 * S * (1 - .3 * w) - (1 - fall * fall) * 900, S, 0, 1 + .22 * w - .05 * u, 1 - .3 * w + .09 * u);
+      const b = span(q, 2.95, 3.2), h = q > 3.2 ? Math.abs(Math.sin((q - 3.2) * 9)) * 40 * Math.max(0, 1 - (q - 3.2) / .5) : 0;
+      if (b > 0) { shade(1010, 150 * b, .45 * b); flyer(g, 5, 1010, G - .4 * 330 - (1 - b * b) * 900 - h, 330, (1 - b) * -.8); }
+    }
+    g.fillStyle = 'rgba(205,225,255,.9)'; for (const c of I.drops) { g.globalAlpha = Math.min(1, c.l * 3); g.beginPath(); g.ellipse(c.x, c.y, c.r * 2.2, c.r * .7, Math.atan2(c.vy, c.vx), 0, 7); g.fill(); } g.globalAlpha = 1;
+    rainOn(I, g, q);
+  });
+}
+function sceneAlley(I, g, cw, ch, q) {
+  const k = swing(span(q, 1.7, 3.1)), lit = q > 2.4 || q > 2 && q < 2.06 || q > 2.12 && q < 2.22;
+  shot(I, g, cw, ch, 4, mix(590, 1130, k), mix(470, 360, k), mix(1.12, 1.6, k) + Math.max(0, q - 3.1) * .03, g => {
+    if (!lit) for (const [x, y, rx, ry, a] of [[1165, 320, 250, 250, .93], [1165, 650, 150, 330, .8]]) { g.save(); g.translate(x, y); g.scale(rx, ry); const f = g.createRadialGradient(0, 0, .55, 0, 0, 1); f.addColorStop(0, `rgba(9,12,44,${a})`); f.addColorStop(1, 'rgba(9,12,44,0)'); g.fillStyle = f; g.fillRect(-1, -1, 2, 2); g.restore(); }
+    else { const f = g.createRadialGradient(1170, 220, 10, 1170, 220, 260), o = .3 + .1 * Math.sin(q * 6); f.addColorStop(0, `rgba(255,160,50,${o})`); f.addColorStop(1, 'rgba(255,130,40,0)'); g.globalCompositeOperation = 'lighter'; g.fillStyle = f; g.fillRect(900, -50, 540, 540); g.globalCompositeOperation = 'source-over'; }
+    rings(g, q, [[110, 760, 0], [1010, 710, .4], [1410, 740, .8], [560, 930, .6], [1230, 860, .1]]); rainOn(I, g, q);
+  });
+}
+function sceneJob(I, g, cw, ch, q) {      // starts close at the hat, the punch of the paw opens the picture
+  const k = swing(span(q, .8, 1.7));
+  shot(I, g, cw, ch, 5, mix(690, 800, k), mix(330, 480, k), mix(1.75, 1, k) + (q < .75 ? q * .1 : 0) + Math.max(0, q - 1.7) * .02, g => {
+    [270, 640, 1000, 1290].forEach((x, i) => { for (let j = 0; j < 4; j++) { const p = (q * .55 + j / 4 + i * .13) % 1, r = 26 + 70 * p, X = x + Math.sin(p * 6 + i) * 26, Y = 690 - 300 * p, f = g.createRadialGradient(X, Y, 0, X, Y, r); f.addColorStop(0, `rgba(255,240,225,${.24 * Math.sin(p * Math.PI)})`); f.addColorStop(1, 'rgba(255,240,225,0)'); g.fillStyle = f; g.fillRect(X - r, Y - r, r * 2, r * 2); } });
+    const w = q > .75 ? 1 - (q - .75) / .35 : 0; if (w > 0) { g.strokeStyle = `rgba(255,214,70,${w})`; g.lineWidth = 12; g.lineCap = 'round'; for (let i = 0; i < 9; i++) { const a = Math.PI * (1.02 + i * .12), d = 150 + 110 * (1 - w); g.beginPath(); g.moveTo(690 + Math.cos(a) * d, 270 + Math.sin(a) * d); g.lineTo(690 + Math.cos(a) * (d + 60 * w), 270 + Math.sin(a) * (d + 60 * w)); g.stroke(); } }
+  });
+}
+function sceneHero(I, g, cw, ch, q) {
+  shot(I, g, cw, ch, 6, 775, mix(500, 440, ease(q / 2)), mix(1.14, 1, ease(span(q, 0, .8))) + q * .006, g => {
+    g.globalCompositeOperation = 'lighter';
+    for (const [x, y, r, d] of [[190, 640, 260, 0], [1330, 610, 300, 1.7], [900, 370, 200, 3]]) { const o = .13 + .07 * Math.sin(q * 7 + d) + .04 * Math.sin(q * 17 + d), f = g.createRadialGradient(x, y, 0, x, y, r); f.addColorStop(0, `rgba(255,150,40,${o})`); f.addColorStop(1, 'rgba(255,90,20,0)'); g.fillStyle = f; g.fillRect(x - r, y - r, r * 2, r * 2); }
+    for (let i = 0; i < 46; i++) { const p = (q * (.28 + i % 5 * .05) + i * .137) % 1, x = i * 337 % 1536 + Math.sin(p * 9 + i) * 34, y = 790 - p * 720; g.fillStyle = `rgba(255,${150 + i % 4 * 25},60,${.9 * (1 - p)})`; g.beginPath(); g.arc(x, y, 2 + i % 3 * 1.6, 0, 7); g.fill(); }
+    g.globalCompositeOperation = 'source-over';
+    const c = introPic('fly').coin; if (c) for (let i = 0; i < 9; i++) { const p = (q * .62 + i * .23) % 1.25, L = i % 2 ? 1 : -1, x = 768 + L * (330 + i * 34) + L * p * 60, y = 800 - Math.sin(Math.min(1, p) * Math.PI) * (330 + i % 4 * 70); if (p > 1) continue; g.save(); g.translate(x, y); g.rotate(q * 3 + i); g.scale(Math.cos(q * 8 + i) * .45 + .55, 1); g.globalAlpha = Math.min(1, p * 6, (1 - p) * 6); g.drawImage(c, -27, -27, 54, 54); g.restore(); }
+  });
+  // title slam in the dark part above the burger
+  if (q > .3) {
+    const port = ch > cw * 1.1, ph = port ? Math.min(ch * .62, cw * 1.3) : ch, py = port ? (ch - ph) * .36 : 0, fs = Math.min(cw * .125, ph * .17), s = 3 - 2 * ease(span(q, .3, .6));
+    g.setTransform(1, 0, 0, 1, 0, 0); g.save(); g.translate(cw / 2 + (Math.random() - .5) * I.shake, py + ph * .135); g.scale(s, s); g.rotate(-.03); g.globalAlpha = span(q, .3, .4);
+    g.font = `900 ${fs}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; const A = g.measureText('REKT ').width, B = g.measureText('BURGER').width, x = -(A + B) / 2; g.textAlign = 'left';
+    g.lineWidth = fs * .26; g.strokeStyle = INK; g.strokeText('REKT BURGER', x, fs * .05); g.fillStyle = '#fff4dc'; g.fillText('REKT ', x, 0); g.fillStyle = '#ff5a45'; g.fillText('BURGER', x + A, 0); g.restore();
+  }
 }
 function drawIntro(I) {
-  const g = I.g, cw = I.cv.width, ch = I.cv.height, t = I.t;
-  const u = Math.min(cw / 1000, ch / 640);
-  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#0d0a12'; g.fillRect(0, 0, cw, ch);
-  const sx = (Math.random() - .5) * (I.shake || 0) * u, sy = (Math.random() - .5) * (I.shake || 0) * u;
-  if (t < 11.7 + 0.5) drawStreet(I, g, cw, ch, u, t, sx, sy);
-  if (t >= 11.7) drawKitchenScene(I, g, cw, ch, u, t, sx, sy);
-  // wipe: red bands sweep across
-  if (t >= 11.5 && t < 12.6) {
-    const p = span(t, 11.5, 12.6);
-    g.setTransform(1, 0, 0, 1, 0, 0);
+  const g = I.g, cw = I.cv.width, ch = I.cv.height, t = I.t, S = SCENES, u = Math.min(cw / 1000, ch / 640);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = '#0d0a12'; g.fillRect(0, 0, cw, ch);
+  if (t < S[1]) sceneWhale(I, g, cw, ch, t); else if (t < S[2]) sceneCrash(I, g, cw, ch, t - S[1]); else if (t < S[3]) sceneKick(I, g, cw, ch, t - S[2]); else if (t < S[4]) sceneAlley(I, g, cw, ch, t - S[3]); else if (t < S[5]) sceneJob(I, g, cw, ch, t - S[4]); else sceneHero(I, g, cw, ch, t - S[5]);
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  // short black cut between the scenes, the crash comes with a flash instead
+  const dark = Math.max(1 - t / .6, 1 - Math.abs(t - S[2]) / .16, 1 - Math.abs(t - S[3]) / .3);
+  if (dark > 0) { g.fillStyle = `rgba(13,10,18,${dark})`; g.fillRect(0, 0, cw, ch); }
+  // the hero shot starts with a burst of fire
+  if (t > S[5] && t < S[5] + .3) { g.fillStyle = `rgba(255,170,60,${(CALM ? .35 : .85) * (1 - (t - S[5]) / .3)})`; g.fillRect(0, 0, cw, ch); }
+  // red bands sweep across and hide the change to the kitchen
+  if (t >= S[4] - .5 && t < S[4] + .5) {
+    const p = span(t, S[4] - .5, S[4] + .5);
     for (let i = 0; i < 6; i++) {
       const k = clamp(p * 2.2 - i * .12, 0, 2), x0 = k < 1 ? -cw + ease(k) * cw * 1.2 : (ease(k - 1)) * cw * 1.2;
       g.fillStyle = i % 2 ? '#f7931a' : '#d7372f'; g.fillRect(x0 - cw * .1, i * ch / 6, cw * 1.1, ch / 6 + 2);
     }
   }
-  // fade in
-  if (t < .6) { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = `rgba(13,10,18,${1 - t / .6})`; g.fillRect(0, 0, cw, ch); }
-  // captions
-  g.setTransform(1, 0, 0, 1, 0, 0);
   for (const [a, b, txt] of CAPS) if (t >= a && t < b) caption(g, cw, ch, u, txt, t - a, b - t);
-  if (t > 14.6) {
+  if (t > S[5] + 3.4) {
     const pul = .75 + Math.sin(t * 5) * .25, fs = Math.max(17 * cw / innerWidth, 26 * u);
     g.globalAlpha = pul; g.font = `900 ${fs}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
     const hint = matchMedia('(pointer: coarse)').matches ? $L('Tippen zum Weiter', 'Tap to continue') : $L('Klicken zum Weiter', 'Click to continue');
@@ -1760,164 +1854,15 @@ function caption(g, cw, ch, u, txt, age, left) {
   const px = cw / innerWidth, port = ch > cw, fs = Math.max((port ? 23 : 20) * px, 38 * u), lim = Math.min(cw * .9, fs * 21) - fs * 1.6, words = txt.split(' '), lines = [[]];
   g.font = `900 ${fs}px ${FONT}`; const sp = g.measureText(' ').width, W = words.map(w => g.measureText(w).width), all = g.measureText(txt).width, max = all > lim ? Math.min(lim, all / Math.ceil(all / lim) * 1.18) : lim; let x = 0, wide = 0;
   words.forEach((w, i) => { if (x && x + W[i] > max) { lines.push([]); x = 0; } lines[lines.length - 1].push([i, x]); x += W[i] + sp; wide = Math.max(wide, x - sp); });
-  const w = wide + fs * 1.6, h = lines.length * fs * 1.25 + fs * .9, y = port ? ch * .76 : ch - h / 2 - fs * .7, k = Math.min(1, age / .18), pop = k < 1 ? .6 + .4 * ease(k) : 1;
+  const w = wide + fs * 1.6, h = lines.length * fs * 1.25 + fs * .9, y = port ? ch * .84 : ch - h / 2 - fs * .7, k = Math.min(1, age / .18), pop = k < 1 ? .6 + .4 * ease(k) : 1;
   g.save(); g.globalAlpha = clamp(Math.min(k, left * 5), 0, 1); g.translate(cw / 2, y); g.scale(pop, pop); g.rotate(-.012);
   g.fillStyle = 'rgba(0,0,0,.45)'; rr(g, -w / 2 + fs * .16, -h / 2 + fs * .2, w, h, fs * .4); g.fill();
   g.fillStyle = '#fff4dc'; rr(g, -w / 2, -h / 2, w, h, fs * .4); g.fill(); g.lineWidth = fs * .16; g.strokeStyle = INK; g.stroke();
   g.textAlign = 'center'; g.textBaseline = 'middle';
   lines.forEach((l, n) => { const e = l[l.length - 1], off = -(e[1] + W[e[0]]) / 2, ly = (n - (lines.length - 1) / 2) * fs * 1.25;
-    for (const [i, x0] of l) { const q = clamp((age - .12 - i * .11) / .14, 0, 1); if (!q) continue; g.save(); g.translate(off + x0 + W[i] / 2, ly + fs * .04); g.scale(.5 + .5 * ease(q), .5 + .5 * ease(q)); g.fillStyle = /\d/.test(words[i]) ? '#d7372f' : INK; g.fillText(words[i], 0, 0); g.restore(); } });
+    for (const [i, x0] of l) { const q = clamp((age - .05 - i * .1) / .14, 0, 1); if (!q) continue; g.save(); g.translate(off + x0 + W[i] / 2, ly + fs * .04); g.scale(.5 + .5 * ease(q), .5 + .5 * ease(q)); g.fillStyle = /\d/.test(words[i]) ? '#d7372f' : INK; g.fillText(words[i], 0, 0); g.restore(); } });
   g.restore();
 }
-function drawStreet(I, g, cw, ch, u, t, sx, sy) {
-  // backdrop: the painted alley, cover-fit, darkened
-  const bg = BGIMG.gasse && BGIMG.gasse.im;
-  if (bg && bg.complete && bg.naturalWidth) {
-    const sc = Math.max(cw / bg.naturalWidth, ch / bg.naturalHeight) * 1.05, dw = bg.naturalWidth * sc, dh = bg.naturalHeight * sc;
-    g.drawImage(bg, (cw - dw) / 2 + sx * .4, (ch - dh) / 2 + sy * .4, dw, dh);
-  }
-  g.fillStyle = 'rgba(8,4,14,.45)'; g.fillRect(0, 0, cw, ch);
-  // world: origin at screen centre, 1 unit = u px. Portrait phones zoom in and the camera follows the action.
-  const port = ch > cw * 1.1, su = port ? cw / 560 : u;
-  const camX = !port ? 0 : t < 1.4 ? -230 : t < 2.5 ? -230 + 290 * ease(span(t, 1.4, 2.5)) : t < 8.5 ? 60 : 60 + 120 * ease(span(t, 8.5, 9.2));
-  g.setTransform(su, 0, 0, su, cw / 2 - camX * su + sx, ch / 2 + sy);
-  // pavement
-  g.fillStyle = 'rgba(10,8,16,.75)'; g.fillRect(-2000, 230, 4000, 1000);
-  g.fillStyle = 'rgba(247,147,26,.35)'; g.fillRect(-2000, 228, 4000, 3);
-  // exchange building on the left
-  g.fillStyle = '#1b1626'; g.fillRect(-1400, -420, 1000 + 450, 650);
-  g.fillStyle = '#251d33'; for (let y = -400; y < 220; y += 36) g.fillRect(-1400, y, 1450, 3);
-  // sign
-  neonText(g, $L('KRYPTO-BÖRSE', 'CRYPTO EXCHANGE'), -300, -205, 44, '#3ad1ff', t > .3);
-  g.fillStyle = '#120c18'; rr(g, -420, -170, 240, 44, 10); g.fill();
-  neonText(g, `BTC ▼ ${t > 1 ? '-69' : '-12'}%`, -300, -148, 26, '#ff3b5c', Math.sin(t * 9) > -.6);
-  // door
-  const open = t < 3.0 ? ease(span(t, .7, 1.0)) : 1 - ease(span(t, 3.0, 3.15));
-  g.fillStyle = '#0a0710'; g.fillRect(-380, -110, 160, 340);
-  if (open > 0) { const lg = g.createLinearGradient(-380, 0, -220, 0); lg.addColorStop(0, '#ffe7a8'); lg.addColorStop(1, '#ffb347'); g.fillStyle = lg; g.fillRect(-380, -110, 160 * open, 340); }
-  g.fillStyle = '#3b2b4f'; g.fillRect(-380 + 160 * open, -110, 160 * (1 - open), 340);
-  g.strokeStyle = '#000'; g.lineWidth = 6; g.strokeRect(-380, -110, 160, 340);
-  if (t > 3.15) { // "closed for bulls" sign on the door
-    g.save(); g.translate(-300, -10); g.rotate(Math.sin(t * 3) * .05);
-    g.fillStyle = '#fff3d6'; rr(g, -62, -22, 124, 44, 6); g.fill(); g.strokeStyle = INK; g.lineWidth = 3; g.stroke();
-    g.fillStyle = INK; g.font = `900 17px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText($L('NUR BÄREN', 'BEARS ONLY'), 0, 1); g.restore();
-  }
-  // bear arm in a suit sleeve (0.9 .. 2.9)
-  const armOut = t < 1.9 ? ease(span(t, .9, 1.3)) : 1 - ease(span(t, 2.3, 2.9));
-  if (armOut > 0) {
-    const ax = -300 + armOut * 150, swing = t > 1.3 && t < 1.6 ? -span(t, 1.3, 1.5) * .9 : t >= 1.6 ? -.9 + span(t, 1.6, 1.9) * .9 : 0;
-    g.save(); g.translate(-300, -10); g.rotate(swing);
-    g.fillStyle = '#1d2433'; g.fillRect(0, -22, ax + 300 - 10, 44);
-    g.fillStyle = '#fff'; g.fillRect(ax + 300 - 40, -24, 22, 48);
-    g.fillStyle = '#7a4a2a'; g.beginPath(); g.ellipse(ax + 300 + 10, 0, 34, 30, 0, 0, 7); g.fill();
-    g.strokeStyle = '#2a170b'; g.lineWidth = 4; g.stroke();
-    g.fillStyle = '#f3ead8'; for (let k = -1; k <= 1; k++) { g.beginPath(); g.moveTo(ax + 340, k * 14 - 5); g.lineTo(ax + 356, k * 14); g.lineTo(ax + 340, k * 14 + 5); g.fill(); }
-    g.restore();
-  }
-  // hamster: dangling (1.0-1.5), flying (1.5-2.4), sitting in the box after
-  const idle = IMG['hamstr-idle'];
-  if (t >= 1.0 && t < 1.5 && idle.complete) {
-    const k = ease(span(t, 1.0, 1.3)); g.save(); g.translate(-300 + k * 150 + 160, 40); g.rotate(Math.sin(t * 14) * .12); g.drawImage(idle, -80, -40, 160, 160); g.restore();
-  } else if (t >= 1.5 && t < 2.4 && idle.complete) {
-    const p = span(t, 1.5, 2.4), x = -140 + (60 - -140) * p, y = 60 + (130 - 60) * p - Math.sin(p * Math.PI) * 330;
-    g.save(); g.translate(x, y); g.rotate(p * Math.PI * 4); g.drawImage(idle, -85, -85, 170, 170); g.restore();
-  }
-  // cardboard box with his stuff (thrown 1.3 -> lands 2.2)
-  if (t >= 1.3) {
-    const p = span(t, 1.3, 2.2), bx = -200 + 260 * p, by = (t < 2.2 ? 60 + 110 * p - Math.sin(p * Math.PI) * 220 : 170), rot = t < 2.2 ? (1 - p) * 1.4 : 0;
-    // hamster sits inside after landing
-    if (t >= 2.4) {
-      const squash = t < 2.7 ? 1 - Math.sin(span(t, 2.4, 2.7) * Math.PI) * .18 : 1;
-      const mood = t < 6 ? 'wait' : t < 10.1 ? 'angry' : 'happy';
-      const r = SPR[`hamstr-${mood}`];
-      if (r && SHEET.complete) { const w = 240 * r[2] / 211, h = w * r[3] / r[2] * squash; g.drawImage(SHEET, r[0], r[1], r[2], r[3], 60 - w / 2, 175 - h + 20, w, h); }
-      // dazed stars
-      if (t < 6) for (let k = 0; k < 3; k++) { const a = t * 4 + k * 2.1; star(g, 60 + Math.cos(a) * 90, 20 + Math.sin(a) * 22, 13); }
-      // personal rain cloud
-      if (t > 5 && t < 9.9) {
-        const ca = Math.min(1, (t - 5) * 2, (9.9 - t) * 3); g.globalAlpha = ca;
-        g.fillStyle = '#6b6f80'; for (const [dx, dy, r2] of [[-40, 0, 32], [0, -14, 40], [42, 0, 30], [0, 10, 34]]) { g.beginPath(); g.arc(60 + dx, -95 + dy, r2, 0, 7); g.fill(); }
-        g.strokeStyle = '#8fc8ff'; g.lineWidth = 3; for (let k = 0; k < 7; k++) { const dx = -60 + k * 20, dy = ((t * 400 + k * 37) % 120); g.beginPath(); g.moveTo(60 + dx, -60 + dy); g.lineTo(60 + dx - 4, -48 + dy); g.stroke(); }
-        g.globalAlpha = 1;
-      }
-    }
-    g.save(); g.translate(bx, by); g.rotate(rot);
-    g.fillStyle = '#c98b4b'; g.fillRect(-110, -30, 220, 92); g.strokeStyle = '#3b2412'; g.lineWidth = 5; g.strokeRect(-110, -30, 220, 92);
-    g.fillStyle = '#b5773a'; g.beginPath(); g.moveTo(-110, -30); g.lineTo(-140, -60); g.lineTo(-60, -60); g.lineTo(-40, -30); g.closePath(); g.fill(); g.stroke();
-    g.beginPath(); g.moveTo(110, -30); g.lineTo(140, -60); g.lineTo(60, -60); g.lineTo(40, -30); g.closePath(); g.fill(); g.stroke();
-    g.fillStyle = '#3b2412'; g.font = `900 22px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText($L('MEIN ZEUG', 'MY STUFF'), 0, 18);
-    g.restore();
-  }
-  // coins bouncing out
-  for (const c of I.coins) { g.save(); g.globalAlpha = Math.min(1, c.l * 2); g.translate(c.x, c.y); g.scale(Math.cos(c.r), 1); g.fillStyle = '#f7b733'; g.beginPath(); g.arc(0, 0, 13, 0, 7); g.fill(); g.strokeStyle = '#8a5a08'; g.lineWidth = 3; g.stroke(); g.fillStyle = '#fff6dc'; g.font = `900 14px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('₿', 0, 1); g.restore(); }
-  // REKT BURGER "help wanted" neon on the right
-  if (t > 8.6) {
-    const flick = t < 9.3 ? Math.sin(t * 60) > 0 : true;
-    g.fillStyle = '#140d1c'; rr(g, 200, -228, 270, 140, 18); g.fill(); g.strokeStyle = '#d7372f'; g.lineWidth = 5; g.stroke();
-    neonText(g, 'REKT BURGER', 335, -185, 36, '#ff4d3d', flick);
-    neonText(g, $L('AUSHILFE GESUCHT', 'HELP WANTED'), 335, -128, 22, '#ffd36b', flick && t > 9.1);
-  }
-  // burger flies in and bonks him (9.0 -> 9.8), then he holds/eats it (happy sprite has one)
-  if (t > 9.0 && t < 9.95 && INTRO_IMG.complete) {
-    const p = span(t, 9.0, 9.8), x = 335 - 275 * p, y = -140 + 130 * p - Math.sin(p * Math.PI) * 120;
-    iSprite(g, INTRO_IMG, ISPR.burger, x, y, 110, p * 8);
-  }
-  // idea bulb
-  if (t > 10.4 && t < 11.8) {
-    const p = ease(span(t, 10.4, 10.7));
-    g.save(); g.translate(125, -80); g.scale(p, p);
-    g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, 62, 0, 7); g.fill(); g.strokeStyle = INK; g.lineWidth = 4; g.stroke();
-    g.beginPath(); g.arc(-62, 70, 12, 0, 7); g.fill(); g.stroke(); g.beginPath(); g.arc(-92, 100, 7, 0, 7); g.fill(); g.stroke();
-    g.shadowColor = '#ffd36b'; g.shadowBlur = 30; g.fillStyle = '#ffe066'; g.beginPath(); g.arc(0, -8, 26, 0, 7); g.fill(); g.shadowBlur = 0;
-    g.fillStyle = '#9aa0aa'; g.fillRect(-12, 16, 24, 18); g.strokeStyle = INK; g.lineWidth = 3; g.strokeRect(-12, 16, 24, 18);
-    g.restore();
-  }
-  // rain over everything
-  g.setTransform(1, 0, 0, 1, 0, 0); g.strokeStyle = 'rgba(170,200,255,.35)'; g.lineWidth = Math.max(1, 1.5 * u);
-  for (const d of I.rain) { const y = ((d.y + t * 1.4 * d.s) % 1) * ch, x = d.x * cw - y * .12; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 6 * u, y + 26 * u * d.s); g.stroke(); }
-}
-function star(g, x, y, r) {
-  g.save(); g.translate(x, y); g.fillStyle = '#ffe066'; g.strokeStyle = INK; g.lineWidth = 2.5; g.beginPath();
-  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr2 = i % 2 ? r * .45 : r; g.lineTo(Math.cos(a) * rr2, Math.sin(a) * rr2); }
-  g.closePath(); g.fill(); g.stroke(); g.restore();
-}
-function drawKitchenScene(I, g, cw, ch, u, t, sx, sy) {
-  g.setTransform(1, 0, 0, 1, 0, 0);
-  // rotating sunburst
-  g.save(); g.translate(cw / 2, ch * .45); g.rotate(t * .25);
-  g.fillStyle = '#d7372f'; g.fillRect(-cw * 2, -ch * 2, cw * 4, ch * 4);
-  g.fillStyle = '#e8572c'; for (let i = 0; i < 16; i++) { g.rotate(Math.PI / 8); g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.max(cw, ch) * 1.2, -90 * u); g.lineTo(Math.max(cw, ch) * 1.2, 90 * u); g.closePath(); if (i % 2) g.fill(); }
-  g.restore();
-  const port = ch > cw * 1.1, ku = port ? cw / 760 : u, hy = port ? 60 : 30;
-  g.setTransform(ku, 0, 0, ku, cw / 2 + sx, ch / 2 + sy);
-  // hamster with paper hat behind the grill
-  const r = SPR['hamstr-wait'];
-  if (r && SHEET.complete) { const w = 300, h = w * r[3] / r[2]; g.drawImage(SHEET, r[0], r[1], r[2], r[3], -w / 2, hy - h + 120, w, h); paperHat(g, -4, hy - h + 160, 170); }
-  // grill in front
-  iSprite(g, INTRO_IMG, ISPR.grill, 0, hy + 175, 340);
-  // flipping patty
-  const ph = (t - 13.3) / 1.1, k = ph - Math.floor(ph);
-  if (t > 13.3) { const y = hy + 105 - Math.sin(k * Math.PI) * 150; iSprite(g, INTRO_IMG, ISPR.patty, 95, y, 110, k * Math.PI * 2); }
-  // flames
-  for (let i = 0; i < 6; i++) { const fx = -120 + i * 48, fh = 30 + Math.sin(t * 12 + i * 2) * 12; g.fillStyle = i % 2 ? 'rgba(255,190,60,.85)' : 'rgba(255,110,40,.85)'; g.beginPath(); g.moveTo(fx - 14, hy + 140); g.quadraticCurveTo(fx, hy + 140 - fh * 2, fx + 14, hy + 140); g.fill(); }
-  // fries and drink as props
-  iSprite(g, INTRO_IMG, ISPR.fries, -300, hy + 150, 120, -.08);
-  iSprite(g, INTRO_IMG, ISPR.limo, 300, hy + 150, 90, .08);
-  // title slam
-  if (t > 12.8) {
-    const p = span(t, 12.8, 13.1), s = 3 - 2 * ease(p), ty = port ? -300 : -230;
-    g.save(); g.translate(0, ty); g.scale(s, s); g.rotate(-.04);
-    g.font = `900 84px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
-    g.lineWidth = 16; g.strokeStyle = INK; g.strokeText('REKT BURGER', 0, 0);
-    g.fillStyle = '#fff'; g.fillText('REKT BURGER', 0, 0);
-    g.restore();
-    if (t > 13.4) {
-      g.globalAlpha = span(t, 13.4, 13.8); g.font = `900 28px ${FONT}`; g.textAlign = 'center'; g.fillStyle = '#ffe9cf';
-      g.fillText($L('Vom Krypto-Wal zum Burger-Flipper', 'From crypto whale to burger flipper'), 0, ty + 70); g.globalAlpha = 1;
-    }
-  }
-}
-
 UI('storyBtn').addEventListener('click', () => { audio(); playIntro(); });
 function togglePause() {
   if (state !== 'play') return;
@@ -1944,9 +1889,11 @@ function fit() {
   document.documentElement.style.setProperty('--gw', Math.floor(w) + 'px');
 }
 function drawHero() {
-  const hc = UI('heroCv'), g = hc.getContext('2d'), lk = HLook.mine(), im = IMG[`${lk.c}-happy`];
+  const hc = UI('heroCv'), g = hc.getContext('2d'), lk = HLook.mine(), sp = !CHARS.includes(lk.c), k = lk.c + (sp ? '-cheer' : '-happy');
+  if (!IMG[k]) { IMG[k] = new Image(); IMG[k].onload = drawHero; IMG[k].src = `../hodl-boom/assets/${k}.webp`; }
+  const im = IMG[k];
   g.clearRect(0, 0, 300, 300);
-  if (im.complete && im.naturalWidth) { g.drawImage(im, 30, 30, 240, 240); HLook.wear(g, lk, 'round', 30, 30, 240, true); }
+  if (im.complete && im.naturalWidth) { const y = sp ? 52 : 30; g.drawImage(im, 30, y, 240, 240); HLook.wear(g, lk, sp ? 'cheer' : 'round', 30, y, 240, true); }
   // paper hat of the chain
   g.fillStyle = INK; g.beginPath(); g.moveTo(84, 92); g.lineTo(108, 34); g.lineTo(192, 34); g.lineTo(216, 92); g.closePath(); g.fill();
   g.fillStyle = '#d7372f'; g.beginPath(); g.moveTo(91, 88); g.lineTo(112, 39); g.lineTo(188, 39); g.lineTo(209, 88); g.closePath(); g.fill();

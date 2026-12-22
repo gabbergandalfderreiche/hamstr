@@ -11,11 +11,11 @@
 <meta property="og:title" content="Tank the Dip · Hamstr Games">
 <meta property="og:description" content="Hamster in Panzern, Bitcoin-Waffen und ein Shop zwischen den Runden. Gratis im Browser, auch auf dem Handy.">
 <meta property="og:url" content="https://hamstr.online/games/tanks">
-<meta property="og:image" content="https://hamstr.online/games/tanks/assets/og.jpg">
+<meta property="og:image" content="https://www.hamstr.online/games/tanks/assets/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://hamstr.online/games/tanks/assets/og.jpg">
+<meta name="twitter:image" content="https://www.hamstr.online/games/tanks/assets/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800;900&family=Inter:wght@400;600;700&display=swap">
@@ -379,7 +379,7 @@
   @media (max-width:430px){.brand b{display:none}}
 </style>
 <script src="/games/i18n.js?v=2"></script>
-<script src="/games/look.js?v=4"></script>
+<script src="/games/look.js?v=5"></script>
 <script>
   // theme before first paint (shared with /games)
   (function(){try{var t=localStorage.getItem('hamstr-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}})();
@@ -608,11 +608,16 @@ const ROSTER = [
   { char:'sora',   name:'Sora',   color:'#8b6cf0' },
   { char:'kuro',   name:'Kuro',   color:'#7a8296' },
   { char:'yuki',   name:'Yuki',   color:'#ee8fa5' },
+  // special hamsters from the shop, only for people
+  { char:'gold', name:'Goldie', color:'#d9a400' },
+  { char:'diamond', name:'Karat', color:'#4fb9ee' },
+  { char:'lava', name:'Magma', color:'#d8412f' },
+  { char:'galaxy', name:'Nova', color:'#5b57e0' },
 ];
 const IMG = {};
-for (const r of ROSTER) for (const pose of ['new','ko','cheer']) {
-  const im = new Image(); im.src = `../hodl-boom/assets/${r.char}-${pose}.webp`; IMG[`${r.char}-${pose}`] = im;
-}
+const pic = (char, pose) => { const k = `${char}-${pose}`; if (!IMG[k]) { IMG[k] = new Image(); IMG[k].src = `../hodl-boom/assets/${k}.webp`; } return IMG[k]; };
+for (const r of ROSTER.slice(0, 4)) for (const pose of ['new','ko','cheer']) pic(r.char, pose);
+let HULLS = null;   // hulls of the special hamsters, loaded when one drives
 
 const TS = 1.3; // tank draw scale
 // painted sprites: assets/atlas.webp, 8 x 5 cells of 128 px; SPR = [x, y, w, h] of each object
@@ -1382,7 +1387,7 @@ function killTank(t) {
   blasts.push({ x:t.x, y:t.y - 16 * TS, r:50, t:0, max:0.7 });
   carve(t.x, t.y, 30);
   for (let i = 0; i < 24; i++) { const a = rnd(0, Math.PI * 2), sp = rnd(100, 360); particles.push({ k:'spark', x:t.x, y:t.y - 14, vx:Math.cos(a) * sp, vy:Math.sin(a) * sp - 120, life:rnd(.5,1), max:1, size:rnd(4,8), color:pick([t.color, '#fff3b0', '#ffd36b']), g:500 }); }
-  particles.push({ k:'flyer', x:t.x, y:t.y - 30, vx:rnd(-120, 120), vy:-520, rot:0, vr:rnd(-8, 8), life:2.2, max:2.2, img:IMG[`${t.char}-ko`], look:t.look, g:700 });
+  particles.push({ k:'flyer', x:t.x, y:t.y - 30, vx:rnd(-120, 120), vy:-520, rot:0, vr:rnd(-8, 8), life:2.2, max:2.2, img:pic(t.char, 'ko'), look:t.look, g:700 });
   text(t.x, t.y - 80, 'REKT!', t.color);
   shake = Math.min(20, shake + 10);
   sfx('die'); sfx('boom', 0.8);
@@ -1664,14 +1669,16 @@ function drawTankExtras(t) {
 // painted tank: barrel behind, hamster in the hatch, hull in front. false = atlas not loaded yet
 function tankSprite(g, char, angleDeg, tilt, recoil, alive, pose, bob, look) {
   if (!atlasOk()) return false;
-  const hull = 'hull' + Math.max(0, ROSTER.findIndex(r => r.char === char));
+  const hn = Math.max(0, ROSTER.findIndex(r => r.char === char));
+  if (hn > 3 && !HULLS) { HULLS = new Image(); HULLS.src = 'assets/hulls.webp'; for (const p of ['new','ko','cheer']) pic(char, p); }
   if (!alive) { spr(g, 'wreck', 0, -24, 66); return true; }
   // the hamster leans away from the barrel, so you always see where it points
-  const im = IMG[`${char}-${pose}`], lean = -8 * Math.cos(angleDeg * Math.PI / 180), k = pose === 'cheer' ? 1.12 : 1;
+  const im = pic(char, pose), lean = -8 * Math.cos(angleDeg * Math.PI / 180), k = pose === 'cheer' ? 1.12 : 1;
   if (im && im.complete) { HLook.behind(g, look, pose, lean - 22 * k, -67 - (k - 1) * 56 + bob, 44 * k); g.drawImage(im, lean - 22 * k, -67 - (k - 1) * 56 + bob, 44 * k, 44 * k); HLook.wear(g, look, pose, lean - 22 * k, -67 - (k - 1) * 56 + bob, 44 * k); }
   g.save(); g.translate(0, -PIVOT_Y); g.rotate(-tilt - angleDeg * Math.PI / 180);
   const bw = BARREL + 6; spr(g, 'barrel', bw / 2 - 4 - recoil, 0, bw); g.restore();
-  spr(g, hull, 0, -20, 62);
+  if (hn > 3 && HULLS.complete && HULLS.naturalWidth) { const q = SPR.hull0, h = 62 * q[3] / q[2]; g.drawImage(HULLS, (hn - 4) * 128 + q[0], q[1], q[2], q[3], -31, -20 - h / 2, 62, h); }
+  else spr(g, 'hull' + hn % 4, 0, -20, 62);
   return true;
 }
 function drawTank(t) {
@@ -1699,7 +1706,7 @@ function drawTank(t) {
     return;
   }
   // hamster in the hatch (drawn first, the hull covers the lower half)
-  const im = IMG[`${t.char}-${pose}`];
+  const im = pic(t.char, pose);
   if (t.alive && im && im.complete) { const bob = Math.sin(time * 4 + t.id) * 1.5; ctx.drawImage(im, -21, -60 + bob, 42, 42); }
   // barrel (world angle, so undo tilt)
   ctx.save();

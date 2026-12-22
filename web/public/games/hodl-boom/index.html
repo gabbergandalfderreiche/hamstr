@@ -11,15 +11,15 @@
 <meta property="og:title" content="HODL BOOM · Hamstr Games">
 <meta property="og:description" content="Leg Bitcoin-Bomben, spreng die Fiat-Stapel und sei der letzte Hamster im Bau. Gratis im Browser, auch online mit Freunden.">
 <meta property="og:url" content="https://hamstr.online/games/hodl-boom">
-<meta property="og:image" content="https://hamstr.online/games/hodl-boom/assets/og.jpg">
+<meta property="og:image" content="https://www.hamstr.online/games/hodl-boom/assets/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://hamstr.online/games/hodl-boom/assets/og.jpg">
+<meta name="twitter:image" content="https://www.hamstr.online/games/hodl-boom/assets/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800;900&family=Inter:wght@400;600;700&display=swap">
-<link rel="preload" as="image" href="assets/hamsters.webp">
+<link rel="preload" as="image" href="assets/hamsters8.webp">
 <style>
   :root{
     --cream:#fff8ee; --peach:#fde4ce; --orange:#f7931a; --orange-d:#c9650a;
@@ -308,7 +308,7 @@
   @media (max-width:360px){.pc{min-width:0;overflow:hidden}}
 </style>
 <script src="/games/i18n.js?v=2"></script>
-<script src="/games/look.js?v=4"></script>
+<script src="/games/look.js?v=5"></script>
 <script>
   // theme before first paint (shared with /games)
   (function(){try{var t=localStorage.getItem('hamstr-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}})();
@@ -522,6 +522,11 @@ const ROSTER = [
   { char:'sora',   name:'Sora',   color:'#8b6cf0', spawn:[13,11] },
   { char:'kuro',   name:'Kuro',   color:'#7a8296', spawn:[13,1] },
   { char:'yuki',   name:'Yuki',   color:'#ee8fa5', spawn:[1,11] },
+  // special hamsters from the shop, only for people (start places come from the seat)
+  { char:'gold', name:'Goldie', color:'#d9a400' },
+  { char:'diamond', name:'Karat', color:'#4fb9ee' },
+  { char:'lava', name:'Magma', color:'#d8412f' },
+  { char:'galaxy', name:'Nova', color:'#5b57e0' },
 ];
 const DIFF = {
   easy:   { label:'Easy',   think:[0.2,0.4],  aggr:0.35, flee:0.12 },
@@ -619,7 +624,7 @@ addEventListener('keydown', e => {
 // Images
 // ======================================================================
 // hamster sheet: rows = roster, columns = poses
-const HAM = new Image(); HAM.src = 'assets/hamsters.webp';
+const HAM = new Image(); HAM.src = 'assets/hamsters8.webp';
 const POSE = { stand:0, front:1, back:2, side:3, ko:4, cheer:5 };
 
 // ======================================================================

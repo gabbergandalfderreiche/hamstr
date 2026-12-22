@@ -8,6 +8,18 @@
 <meta name="robots" content="noindex">
 <title>Shop · Hamstr Games</title>
 <meta name="description" content="Der Shop für alle Hamstr Games. Bezahlt wird nur mit erspielten Sats.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hamstr">
+<meta property="og:title" content="Shop · Hamstr Games">
+<meta property="og:description" content="Neue Hamster, Hüte, Haustiere und Emotes. Bezahlt wird nur mit erspielten Sats.">
+<meta property="og:url" content="https://www.hamstr.online/games/shop">
+<meta property="og:image" content="https://www.hamstr.online/games/shop/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Fünf Hamster mit Hüten, Brille und Goldkette">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://www.hamstr.online/games/shop/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800;900&family=Inter:wght@400;600;700&display=swap">
@@ -42,6 +54,7 @@
   .it:hover{border-color:var(--orange)} .it[aria-pressed="true"]{border-color:var(--orange);box-shadow:0 4px 0 var(--orange)}
   .it .p{width:76px;height:76px;border-radius:16px;background:var(--seg);display:grid;place-items:center;font-size:42px;overflow:hidden}
   .it .p img{width:68px;height:68px;object-fit:contain}
+  .it.sp .p{background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--g) 60%,#fff),color-mix(in srgb,var(--g) 45%,#241038) 95%)}
   .it b{display:block;font:900 16px/1.15 var(--f-round)} .it small{display:block;font:500 12.5px/1.35 var(--f-body);color:var(--muted);margin:3px 0 6px}
   .pr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font:900 16px/1 var(--f-round)} .pr span{white-space:nowrap;font:700 11.5px var(--f-body);color:var(--muted)}
   .keep{display:block;width:max-content;max-width:100%;margin-top:14px;font:700 13.5px/1.35 var(--f-body);color:var(--ink)} .keep[hidden]{display:none}
@@ -84,7 +97,7 @@
   @media (max-width:760px){.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tc .tx b{font-size:17px}}
 </style>
 <script src="/games/i18n.js?v=2"></script>
-<script src="/games/look.js?v=4"></script>
+<script src="/games/look.js?v=5"></script>
 <script>
   (function(){try{var t=localStorage.getItem('hamstr-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}})();
 </script>
@@ -116,9 +129,10 @@
 (function(){
   var SHOW_CARDS=false;   // until their launch the cards are only a blurred teaser
   var A='../hodl-boom/assets/', $=function(i){return document.getElementById(i);};
-  var HAMS={hamstr:['Der Stapler','The stacker'],sora:['Rennt am liebsten in Lila','Runs best in purple'],kuro:['Der Nachtschwärmer','The night owl'],yuki:['Weiß wie der Krypto-Winter','White as the crypto winter']};
+  var HAMS={hamstr:['Der Stapler','The stacker'],sora:['Rennt am liebsten in Lila','Runs best in purple'],kuro:['Der Nachtschwärmer','The night owl'],yuki:['Weiß wie der Krypto-Winter','White as the crypto winter'],lava:['Kommt frisch aus dem Vulkan','Fresh from the volcano'],galaxy:['War schon auf dem Mond','Has already been to the moon'],gold:['21 Millionen Mal poliert','Polished 21 million times'],diamond:['Die echten Diamantpfoten','The real diamond paws']};
   var SHELVES=[[['Hüte','Hats'],'head','cap'],[['Brillen','Glasses'],'face','shades'],[['Hals','Neck'],'neck','scarf'],[['Rücken','Back'],'back','backpack'],[['Spuren','Trails'],'trail','rainbow'],[['Haustiere','Pets'],'pet','chick'],[['Emotes','Emotes'],'emote','e-lol'],[['Sieg','Victory'],'win','trophy']], tab='head', emo=null;
   var CARDS=[['hamstr','Hamstr',['Der Stapler','The Stacker'],'#ffe2a6','#d9481c'],['sora','Sora',['Direkt zum Mond','Straight to the moon'],'#dcb8ff','#4a22a0'],['kuro','Kuro',['Der Nachthändler','The Night Trader'],'#8fa2d8','#141a3c'],['yuki','Yuki',['Eiskalt gehalten','Ice-cold Holder'],'#d6f6ff','#1f6fb0']];
+  var SPEC={lava:'#ff6a2b',galaxy:'#8f5cff',gold:'#ffc21a',diamond:'#6fd0ff'};   // glow of the special hamsters
   function L(x){ return typeof x==='string'?x:HL.t(x[0],x[1]); }
   var tryId=null, icons={}, thanks='';   // the one item that is being tried on and not owned yet
   function bal(){ try{ var w=JSON.parse(localStorage.getItem('hamstr-sats')); return w?w.bal:500; }catch(e){ return 500; } }
@@ -130,8 +144,8 @@
   function draw(){
     var b=bal(), me=HLook.mine(), own=HLook.owned(), h=''; $('bal').textContent=fmt(b);
     if(tryId&&own.indexOf(tryId)>=0) tryId=null;
-    h='<h2>'+HL.t('Dein Hamster','Your hamster')+'</h2><div class="grid">'+HLook.CHARS.map(function(c){ var on=me.c===c, id='c-'+c, t=HLook.ITEMS[id], has=!t||own.indexOf(id)>=0;
-      return tile(t?id:c,'<img src="'+A+c+'-new.webp" alt="">',cap(c),L(HAMS[c]),has?'<span class="st'+(on?' on':'')+'">'+(on?HL.t('Gewählt','Selected'):HL.t('Wählen','Select'))+'</span>':price(t,b),on||tryId===id); }).join('')+'</div>';
+    h='<h2>'+HL.t('Dein Hamster','Your hamster')+'</h2><div class="grid">'+['hamstr','sora','kuro','yuki','lava','galaxy','gold','diamond'].map(function(c){ var on=me.c===c, id='c-'+c, t=HLook.ITEMS[id], has=!t||own.indexOf(id)>=0;
+      return tile(t?id:c,'<img src="'+A+c+'-new.webp" alt="">',t?t.name[0]:cap(c),L(HAMS[c]),has?'<span class="st'+(on?' on':'')+'">'+(on?HL.t('Gewählt','Selected'):HL.t('Wählen','Select'))+'</span>':price(t,b),on||tryId===id).replace('class="it"','class="it'+(SPEC[c]?' sp" style="--g:'+SPEC[c]:'')+'"'); }).join('')+'</div>';
     h+='<h2>'+HL.t('Style','Style')+'</h2><div class="tabs" role="group">'+SHELVES.map(function(s){ var w=me[s[1]]; return '<button type="button" data-tab="'+s[1]+'" aria-pressed="'+(tab===s[1])+'"><img src="'+pic(s[2])+'" alt="">'+L(s[0])+(w?'<i aria-hidden="true"></i>':'')+'</button>'; }).join('')+'</div>';
     SHELVES.forEach(function(s){ if(s[1]!==tab) return; if(tab==='emote') h+='<p class="sub">'+HL.t('Emotes zeigst du mitten im Spiel in HODL BOOM und Tank the Dip: oben auf 😄 tippen oder Taste T.','Show emotes during a match in HODL BOOM and Tank the Dip: tap 😄 at the top or press T.')+'</p>'; if(tab==='win') h+='<p class="sub">'+HL.t('Erscheint hinter dir, wenn du gewinnst.','Appears behind you when you win.')+'</p>'; h+='<div class="grid">'; var all=Object.keys(HLook.ITEMS); all.sort(function(a,b){ return HLook.ITEMS[a].price-HLook.ITEMS[b].price; }).forEach(function(id){ var t=HLook.ITEMS[id]; if(t.slot!==tab) return;
       var on=me[t.slot]===id, has=own.indexOf(id)>=0, W={trail:1,pet:1,win:1}[t.slot], st=has?'<span class="st'+(on?' on':'')+'">'+(tab==='emote'?HL.t('Im Emote-Menü','In your emote menu'):on?(W?HL.t('Aktiv','Active'):HL.t('Angezogen','Wearing')):W?HL.t('Auswählen','Select'):HL.t('Anziehen','Put on'))+'</span>':price(t,b);

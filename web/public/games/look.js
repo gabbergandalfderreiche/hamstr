@@ -3,7 +3,7 @@
 // Looks only, nothing here changes how a game plays. purse.js keeps both in step between devices.
 (function () {
 'use strict';
-var LOOK = 'hamstr-look', OWN = 'hamstr-own', SATS = 'hamstr-sats', SLOTS = ['head', 'face', 'neck', 'back', 'trail', 'pet', 'win'], CHARS = ['hamstr', 'sora', 'kuro', 'yuki'];
+var LOOK = 'hamstr-look', OWN = 'hamstr-own', SATS = 'hamstr-sats', SLOTS = ['head', 'face', 'neck', 'back', 'trail', 'pet', 'win'], CHARS = ['hamstr', 'sora', 'kuro', 'yuki', 'gold', 'diamond', 'lava', 'galaxy'];   // same order as the rows of hamsters8.webp
 // painted sheets (6 x 4 cells of 176 px) and the size of each picture inside its cell; a sheet is loaded when it is needed for the first time
 var CELL = 176, SIZES = { hats: [[172,131],[172,131],[172,135],[172,158],[172,119],[172,128],[172,103],[172,106],[172,144],[172,115],[172,139],[172,98],[172,135],[172,99],[172,115],[154,172],[172,132],[172,122],[172,73],[172,119],[172,97],[172,128],[172,159],[172,117]],
   wear: [[172,72],[172,54],[172,82],[172,82],[172,79],[172,102],[172,79],[172,105],[172,66],[135,172],[172,128],[172,130],[170,172],[172,158],[172,97],[91,172],[172,135],[172,145],[172,119],[172,129],[172,113],[172,144],[172,145],[172,144]],
@@ -96,7 +96,7 @@ var ITEMS = {
   trophy: fun('win', 21, 60000, 'Pokal', 'Trophy', 'Größer als du', 'Bigger than you')
 };
 // hamsters: the first one is free, the others are bought once (item id 'c-' + hamster)
-[['sora', 25000], ['kuro', 40000], ['yuki', 60000]].forEach(function (c) { var n = c[0].charAt(0).toUpperCase() + c[0].slice(1); ITEMS['c-' + c[0]] = { slot: 'c', c: c[0], price: c[1], name: [n, n], text: ['', ''] }; });
+[['sora', 25000, 'Sora'], ['kuro', 40000, 'Kuro'], ['yuki', 60000, 'Yuki'], ['lava', 120000, 'Magma'], ['galaxy', 160000, 'Nova'], ['gold', 210000, 'Goldie'], ['diamond', 300000, 'Karat']].forEach(function (c) { var n = c[2]; ITEMS['c-' + c[0]] = { slot: 'c', c: c[0], price: c[1], name: [n, n], text: ['', ''] }; });
 function get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
 function set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
 function has(id) { return Object.prototype.hasOwnProperty.call(ITEMS, id); }
