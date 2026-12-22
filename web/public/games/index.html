@@ -246,6 +246,11 @@
     </div>
   </section>
 </div>
+<dialog id="gd" aria-labelledby="gdT" style="text-align:center">
+  <div id="gdI" aria-hidden="true" style="font-size:64px;line-height:1.1">🎁</div>
+  <h2 id="gdT" style="margin:6px 0"></h2><p id="gdP"></p>
+  <div class="b" style="margin:0;justify-content:center"><button class="safe" id="gdX" type="button" data-en="Close">Schließen</button><button class="main" id="gdS" type="button" data-en="To the shop">Zum Shop</button></div>
+</dialog>
 <dialog id="pd" aria-labelledby="pdT">
   <button class="x" id="pdX" type="button" aria-label="Schließen" data-en-label="Close">✕</button>
   <h2 id="pdT">Sats sichern</h2>
@@ -291,6 +296,20 @@
     }
     load(); addEventListener('hamstr-purse',show); addEventListener('hamstr-lang',show); addEventListener('storage',show); addEventListener('pageshow',function(e){ if(e.persisted) load(); });
   })();
+  // Gift link: /games#gift=CODE
+  function openGift(){
+    var m=/^#gift=([0-9A-Za-z-]{16,24})$/.exec(location.hash); if(!m) return; history.replaceState(null,'',location.pathname);
+    var d=document.getElementById('gd'), $=function(i){ return document.getElementById(i); };
+    function say(i,t,p,shop){ $('gdI').textContent=i; $('gdT').textContent=t; $('gdP').textContent=p; $('gdS').hidden=!shop; }
+    $('gdX').onclick=function(){ d.close(); }; $('gdS').onclick=function(){ location.href='/games/shop'; };
+    say('🎁',HL.t('Geschenk wird geöffnet …','Opening your gift …'),'',false); if(!d.open) d.showModal();
+    HamstrPurse.gift(m[1]).then(function(n){
+      if(n) say('🎉','+'+HL.num(n)+' Sats',HL.t('Sind auf deinem Konto gelandet. Viel Spaß beim Ausgeben!','They are in your purse now. Have fun spending them!'),true);
+      else say('✅',HL.t('Schon eingelöst','Already opened'),HL.t('Dieses Geschenk hast du schon bekommen.','You already got this gift.'),true);
+    },function(e){ var g=e.status===404||e.status===409;
+      say(g?'😢':'📡',g?HL.t('Geschenk ist weg','This gift is gone'):HL.t('Keine Verbindung','No connection'),g?HL.t('Der Link ist ungültig oder jemand war schneller.','The link is not valid or someone was faster.'):HL.t('Öffne den Link gleich noch einmal, das Geschenk geht nicht verloren.','Open the link again in a moment, the gift is not lost.'),false); });
+  }
+  addEventListener('load',openGift); addEventListener('hashchange',openGift);   // the link may be pasted into an open page
   // Purse code: create, show, open on another device
   (function(){
     var $=function(i){ return document.getElementById(i); }, pd=$('pd'), open=false, fresh=false, sure=0;
@@ -320,6 +339,6 @@
     addEventListener('hamstr-purse',draw); addEventListener('hamstr-lang',function(){ msg(''); sure=0; draw(); }); addEventListener('load',function(){ draw(); if(location.hash==='#code'){ history.replaceState(null,'',location.pathname); $('safe').click(); } }); draw();
   })();
 </script>
-<script src="/games/purse.js?v=3" defer></script>
+<script src="/games/purse.js?v=4" defer></script>
 </body>
 </html>

@@ -10,10 +10,16 @@
 //        op = {id, d, t, bb, day}: change of balance, newly earned, daily bonus contained in d, day of the device
 //        optional: buy = [item ids] now owned, look = {c,head,face,neck,trail}
 //        the same op id is only counted once, so a lost answer can simply be sent again
+//   POST /wallet/gift  {code, gift}      -> {got, bal, ...}   (404: no such gift, 409: another purse took it)
 import { DurableObject } from 'cloudflare:workers';
 
 const ABC = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';      // no I, L, O, U
 const START = 500, MAX_BAL = 1e7, MAX_IMPORT = 100000, MAX_EARN_DAY = 50000, KEEP_OPS = 40;
+
+// Gifts, each for one purse and one time. Only the SHA-256 of 'gift:' + gift code is kept here, the code itself is nowhere in the repo.
+const GIFTS = {
+  '399bb65c0b98398dec71165b218ed188d12abec298290a5c4b39d51fd141e355': 1000000,
+};
 
 export function cleanCode(s) {
   let c = String(s || '').slice(0, 60).toUpperCase().replace(/[^0-9A-Z]/g, '');
@@ -45,7 +51,7 @@ export async function walletApi(req, env, path, origin) {
   try { const t = await req.text(); if (t.length > 8000) throw 0; b = JSON.parse(t); if (!b || typeof b !== 'object') throw 0; } catch (e) { return say({ error: 'bad request' }, 400); }
   const stub = async code => env.WALLET.get(env.WALLET.idFromName('purse:' + await hash(code)));
 
-  if (path === 'new' || path === 'open') {
+  if (path === 'new' || path === 'open' || path === 'gift') {
     // brake against mass creation and guessing; the counter lives in memory only
     const gate = env.WALLET.get(env.WALLET.idFromName('gate:' + await hash(req.headers.get('CF-Connecting-IP') || 'local')));
     if (!await gate.allow(path, path === 'new' ? 8 : 30)) return say({ error: 'slow down' }, 429);
@@ -57,6 +63,13 @@ export async function walletApi(req, env, path, origin) {
   const code = cleanCode(b.code);
   if (!code) return say({ error: 'bad code' }, 400);
   if (path === 'open') { const s = await (await stub(code)).open(); return s ? say(s) : say({ error: 'unknown code' }, 404); }
+  if (path === 'gift') {
+    const g = cleanCode(b.gift), key = g && await hash('gift:' + g), n = Object.hasOwn(GIFTS, key) ? GIFTS[key] : 0;
+    if (!n) return say({ error: 'unknown gift' }, 404);
+    const purse = await stub(code); if (!await purse.open()) return say({ error: 'unknown code' }, 404);
+    if (!await env.WALLET.get(env.WALLET.idFromName('gift:' + key)).claim(await hash(code))) return say({ error: 'gift is gone' }, 409);
+    return say(await purse.gift(key, n));      // safe to repeat: the purse counts each gift once
+  }
   if (path === 'sync') {
     const op = b.op;
     if (op != null && (typeof op !== 'object' || typeof op.id !== 'string' || !/^[a-z0-9-]{8,40}$/i.test(op.id))) return say({ error: 'bad op' }, 400);
@@ -76,6 +89,13 @@ export class Wallet extends DurableObject {
     const total = int(b.total, 0, MAX_IMPORT);
     const s = { bal: int(b.bal, 0, MAX_IMPORT), total, day: okDay(b.day) ? b.day : dayOf(Date.now()), ops: [], ed: '', en: 0, own: okOwn(b.own), look: okLook(b.look) };
     await this.ctx.storage.put('s', s); return this.view(s);
+  }
+  // a gift object remembers which purse took it
+  async claim(who) { const c = await this.ctx.storage.get('by'); if (!c) await this.ctx.storage.put('by', who); return !c || c === who; }
+  async gift(key, n) {
+    const s = await this.ctx.storage.get('s'), old = s.gifts || [], got = old.includes(key) ? 0 : n;
+    if (got) { s.bal = int(s.bal + n, 0, MAX_BAL); s.gifts = [...old, key]; await this.ctx.storage.put('s', s); }
+    return { got, ...this.view(s) };
   }
   async open() { const s = await this.ctx.storage.get('s'); return s ? this.view(s) : null; }
   async sync(op) {

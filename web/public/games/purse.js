@@ -88,6 +88,11 @@ var api = window.HamstrPurse = {
       });
     }); }).then(function (x) { sync(); return x; });
   },
+  // take a gift from a link; the server adds it to the purse, the next sync brings it here
+  gift: function (g) {
+    return Promise.resolve(get(PURSE) ? 0 : api.create()).then(function () { return sync(true); }).then(function () { return post('gift', { code: api.code, gift: g }); })
+      .then(function (r) { return Promise.resolve(busy).then(function () { return sync(true); }).then(function () { return r.got; }); });
+  },
   forget: function () {
     return sync(true).then(function () { return alone(function () {
       var p = get(PURSE); if (p && p.op) { var e = new Error('unsaved'); e.status = -1; throw e; }

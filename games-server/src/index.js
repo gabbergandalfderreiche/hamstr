@@ -17,7 +17,7 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (url.pathname === '/' || url.pathname === '/health') return new Response('hamstr games ok');
-    const w = url.pathname.match(/^\/wallet\/(new|open|sync)$/);
+    const w = url.pathname.match(/^\/wallet\/(new|open|sync|gift)$/);
     if (w) {
       const from = req.headers.get('Origin') || '';
       if (!ALLOWED_ORIGIN.test(from)) return new Response('forbidden', { status: 403 });
