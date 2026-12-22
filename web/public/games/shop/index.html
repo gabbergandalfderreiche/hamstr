@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<base href="/games/shop/">
+<link rel="canonical" href="https://hamstr.online/games/shop">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Shop · Hamstr Games</title>
+<meta name="description" content="Der Shop für alle Hamstr Games. Bezahlt wird nur mit erspielten Sats.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800;900&family=Inter:wght@400;600;700&display=swap">
+<style>
+  :root{--cream:#fff8ee;--orange:#f7931a;--orange-d:#c9650a;--ink:#2a1e14;--muted:#7a6656;--line:#ecd6bd;--card:#fffdf9;--seg:#f3e2cf;--bg1:#ffd9df;--bg2:#ffe2bd;--dot:#f0d3b3;color-scheme:light;
+    --f-round:"M PLUS Rounded 1c",ui-rounded,system-ui,sans-serif;--f-body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+  :root[data-theme="dark"]{--cream:#17110e;--ink:#f6ebdf;--muted:#b6a393;--line:#3a2d25;--card:#211915;--seg:#2c221c;--bg1:#3a1d2a;--bg2:#3a2610;--dot:#2a201a;color-scheme:dark}
+  *{box-sizing:border-box} html,body{margin:0}
+  body{min-height:100vh;color:var(--ink);font-family:var(--f-body);background:radial-gradient(900px 500px at 8% -5%,var(--bg1) 0%,transparent 60%),radial-gradient(900px 600px at 100% 0%,var(--bg2) 0%,transparent 55%),radial-gradient(var(--dot) 1.2px,transparent 1.6px) 0 0/22px 22px,var(--cream)}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 18px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0}
+  .brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:inherit}.brand img{width:44px;height:44px}.brand b{font:900 23px/1 var(--f-round)}
+  .hnav{display:flex;gap:6px}
+  .pill{font:700 13px var(--f-body);color:var(--ink);border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;text-decoration:none;cursor:pointer}
+  .pill.icon{padding:7px 10px}
+  .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;align-items:center;margin-bottom:20px}
+  h1{font:900 clamp(34px,6vw,58px)/.98 var(--f-round);letter-spacing:-.02em;margin:0 0 10px} h1 em{font-style:normal;color:var(--orange)}
+  .top p{font:500 15.5px/1.5 var(--f-body);color:var(--muted);margin:0 0 14px;max-width:46ch}
+  .bal{display:inline-flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--orange);border-radius:999px;padding:7px 22px 7px 7px;font:900 28px/1 var(--f-round);box-shadow:0 4px 0 var(--orange)}
+  .c{border-radius:50%;display:inline-grid;place-items:center;font-weight:900;font-family:var(--f-round);font-style:normal;color:#fff;background:radial-gradient(circle at 35% 30%,#ffe2a6,#f7931a 58%,#c9650a);width:1.25em;height:1.25em;font-size:.8em;flex:none}
+  .bal .c{width:44px;height:44px;font-size:24px}
+  .room{position:relative;height:270px;border-radius:24px;overflow:hidden;border:6px solid var(--orange);background:#140b3a url(../tanks/assets/map-tokyo.webp) 62% 40%/auto 150%}
+  .room::after{content:"";position:absolute;left:0;right:0;bottom:0;height:52px;background:linear-gradient(#17b868 0 14px,#0d8a4c 14px 20px,#24135c 20px)}
+  .fig{position:absolute;left:50%;bottom:44px;width:150px;height:150px;margin-left:-75px;z-index:2;animation:hop 1.1s ease-in-out infinite}
+  .fig img{width:100%;height:100%;object-fit:contain;display:block}
+  @keyframes hop{0%,100%{transform:translateY(0)}45%{transform:translateY(-16px)}}
+  .fig .on{position:absolute;left:0;right:0;text-align:center;line-height:1}
+  .trail{position:absolute;right:calc(50% + 34px);bottom:62px;width:46%;height:70px;z-index:1;border-radius:60px 0 0 60px;opacity:.9;-webkit-mask:linear-gradient(90deg,transparent,#000);mask:linear-gradient(90deg,transparent,#000)}
+  .cap{position:absolute;left:12px;top:12px;z-index:3;font:800 13px var(--f-round);color:#fff;background:rgba(22,10,44,.8);border-radius:999px;padding:7px 13px}
+  h2{font:900 22px var(--f-round);margin:22px 0 10px}
+  .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .it{display:grid;grid-template-columns:76px minmax(0,1fr);gap:4px 12px;align-items:center;text-align:left;background:var(--card);color:inherit;border:2px solid var(--line);border-radius:20px;padding:12px;box-shadow:0 4px 0 var(--line);cursor:pointer;font-family:var(--f-body)}
+  .it:hover{border-color:var(--orange)} .it[aria-pressed="true"]{border-color:var(--orange);box-shadow:0 4px 0 var(--orange)}
+  .it .p{width:76px;height:76px;border-radius:16px;background:var(--seg);display:grid;place-items:center;font-size:42px;overflow:hidden}
+  .it .p img{width:68px;height:68px;object-fit:contain} .it .p i{width:100%;height:34px;display:block}
+  .it b{display:block;font:900 16px/1.15 var(--f-round)} .it small{display:block;font:500 12.5px/1.35 var(--f-body);color:var(--muted);margin:3px 0 6px}
+  .pr{display:inline-flex;align-items:center;gap:6px;font:900 16px/1 var(--f-round)} .pr span{font:700 11.5px var(--f-body);color:var(--muted)}
+  .note{margin-top:22px;background:var(--card);border:2px dashed var(--line);border-radius:18px;padding:14px 18px;font:500 13.5px/1.55 var(--f-body);color:var(--muted)} .note b{color:var(--ink)}
+  @media (max-width:860px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:640px){.top{grid-template-columns:1fr;gap:14px}.room{height:220px}.fig{width:128px;height:128px;margin-left:-64px}.brand b{font-size:20px}.wrap{padding-inline:12px}}
+  @media (max-width:560px){.grid{grid-template-columns:1fr}}
+  @media (prefers-reduced-motion:reduce){.fig{animation:none}}
+</style>
+<script>
+  (function(){try{var t=localStorage.getItem('hamstr-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}})();
+</script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="/games" aria-label="Hamstr Games"><img src="/games/logo.svg" alt=""><b>Hamstr</b></a>
+    <nav class="hnav"><button class="pill icon" id="theme" type="button" aria-label="Hell/Dunkel umschalten">🌙</button><a class="pill" href="/games">← Alle Spiele</a></nav>
+  </header>
+  <section class="top">
+    <div>
+      <h1>Hamstr <em>Shop</em></h1>
+      <p>Tippe etwas an und probier es gleich aus. Kaufen geht bald, bezahlt wird nur mit Sats, die du erspielt hast.</p>
+      <div class="bal"><i class="c">₿</i><span><span id="bal">0</span> Sats</span></div>
+    </div>
+    <div class="room" aria-live="polite"><div class="cap" id="cap"></div><div class="trail" id="trail"></div><div class="fig"><img id="figImg" src="../hodl-boom/assets/hamstr-new.webp" alt=""><div class="on" id="figOn"></div></div></div>
+  </section>
+  <div id="shelves"></div>
+  <div class="note"><b>Vorschau.</b> Noch lässt sich nichts kaufen, Preise und Auswahl können sich ändern. Alles ist nur fürs Aussehen, niemand spielt dadurch stärker. Sats sind Spielgeld ohne echten Wert und lassen sich nicht mit echtem Geld kaufen oder auszahlen.</div>
+</div>
+<script>
+(function(){
+  var A='../hodl-boom/assets/', $=function(i){return document.getElementById(i);};
+  // DRAFT: a preview only, nothing is bought and nothing is stored
+  var SHELVES=[
+    ['Hamster',[['sora','Sora','Rennt am liebsten in Lila',800],['kuro','Kuro','Der Nachtschwärmer',800],['yuki','Yuki','Weiß wie der Krypto-Winter',1200]],'img'],
+    ['Accessoires',[['👑','ATH-Krone','Für alle, die oben waren',2100,-2,36],['🕶️','Coole Brille','Verluste? Welche Verluste?',500,22,34],['🎩','Zylinder','Alter Geldadel, seit gestern',900,-9,39]],'on'],
+    ['Spuren',[['linear-gradient(90deg,#ffe9a8,#f7931a)','Goldspur','Glänzt bei jedem Schritt',600],['linear-gradient(#ff5a6e,#ffb42e 25%,#ffe95e 45%,#35e08c 62%,#5fdcff 80%,#a56bff)','Regenbogen','Hopium zum Anschauen',1500],['linear-gradient(90deg,#fff,#8fe9ff)','Frostspur','Kalt wie 2018',600]],'trail']
+  ];
+  var sel={img:null,on:null,trail:null};
+  function bal(){ try{ var w=JSON.parse(localStorage.getItem('hamstr-sats')); return w?w.bal:500; }catch(e){ return 500; } }
+  function fmt(n){ return n.toLocaleString('de-CH'); }
+  function draw(){
+    var b=bal(), h=''; $('bal').textContent=fmt(b);
+    SHELVES.forEach(function(s,i){ h+='<h2>'+s[0]+'</h2><div class="grid">'; s[1].forEach(function(t,j){
+      var pic=s[2]==='img'?'<img src="'+A+t[0]+'-new.webp" alt="">':s[2]==='on'?t[0]:'<i style="background:'+t[0]+'"></i>';
+      h+='<button class="it" type="button" data-i="'+i+'" data-j="'+j+'" aria-pressed="'+(sel[s[2]]===t)+'"><span class="p">'+pic+'</span><span><b>'+t[1]+'</b><small>'+t[2]+'</small><span class="pr"><i class="c">₿</i>'+fmt(t[3])+'<span>'+(b>=t[3]?'Reicht schon!':'noch '+fmt(t[3]-b))+'</span></span></span></button>'; }); h+='</div>'; });
+    $('shelves').innerHTML=h;
+    $('figImg').src=A+(sel.img?sel.img[0]:'hamstr')+'-new.webp';
+    var o=sel.on; $('figOn').textContent=o?o[0]:''; if(o){ $('figOn').style.top=o[4]+'%'; $('figOn').style.fontSize=o[5]*$('figImg').parentNode.offsetWidth/100+'px'; }
+    $('trail').style.background=sel.trail?sel.trail[0]:'none';
+    var names=['img','on','trail'].map(function(k){return sel[k]&&sel[k][1];}).filter(Boolean);
+    $('cap').textContent=names.length?'Anprobe: '+names.join(' + '):'Anprobe: tippe unten etwas an';
+  }
+  $('shelves').addEventListener('click',function(e){ var b=e.target.closest('.it'); if(!b) return; var s=SHELVES[b.dataset.i], t=s[1][b.dataset.j]; sel[s[2]]=sel[s[2]]===t?null:t; draw();
+    var n=document.querySelector('[data-i="'+b.dataset.i+'"][data-j="'+b.dataset.j+'"]'); if(n) n.focus({preventScroll:true}); });
+  var r=document.documentElement, th=$('theme'); function ic(){ th.textContent=r.dataset.theme==='dark'?'☀️':'🌙'; }
+  th.onclick=function(){ r.dataset.theme=r.dataset.theme==='dark'?'light':'dark'; try{localStorage.setItem('hamstr-theme',r.dataset.theme);}catch(e){} ic(); }; ic();
+  addEventListener('storage',draw); addEventListener('pageshow',draw); draw();
+})();
+</script>
+</body>
+</html>
