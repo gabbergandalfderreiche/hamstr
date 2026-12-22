@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<base href="/games/candle-runner/">
+<link rel="canonical" href="https://hamstr.online/games/candle-runner">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Candle Runner · Hamstr Games</title>
+<meta name="description" content="Candle Runner: Renn über den echten Bitcoin-Kurs. Jede Tageskerze ist ein Stück Boden, Crashs sind Abgründe, Dochte sind Stacheln. Gratis im Browser, auch auf dem Handy.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Candle Runner · Hamstr Games">
+<meta property="og:description" content="Renn über den echten Bitcoin-Kurs. Schaffst du es bis zum Allzeithoch?">
+<meta property="og:url" content="https://hamstr.online/games/candle-runner">
+<meta property="og:image" content="https://hamstr.online/games/candle-runner/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://hamstr.online/games/candle-runner/assets/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800;900&family=Inter:wght@400;600;700&display=swap">
+<link rel="preload" as="image" href="../hodl-boom/assets/hamsters.webp">
+<style>
+  :root{
+    --cream:#fff8ee; --orange:#f7931a; --orange-d:#c9650a; --green:#1fa35c;
+    --ink:#2a1e14; --muted:#7a6656; --line:#ecd6bd; --card:#fffdf9; --seg:#f3e2cf;
+    --bg1:#ffd9df; --bg2:#ffe2bd; --dot:#f0d3b3; --scrim:rgba(255,248,238,.62);
+    --f-round:"M PLUS Rounded 1c", ui-rounded, "Hiragino Maru Gothic ProN", system-ui, sans-serif;
+    --f-body:Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color-scheme:light;
+  }
+  :root[data-theme="dark"]{
+    --cream:#17110e; --ink:#f6ebdf; --muted:#b6a393; --line:#3a2d25; --card:#211915; --seg:#2c221c; --green:#4fd08c;
+    --bg1:#3a1d2a; --bg2:#3a2610; --dot:#2a201a; --scrim:rgba(14,10,8,.62); color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+  body{color:var(--ink);font-family:var(--f-body);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
+    background:radial-gradient(900px 500px at 8% -5%, var(--bg1) 0%, transparent 60%),radial-gradient(900px 600px at 100% 0%, var(--bg2) 0%, transparent 55%),
+      radial-gradient(var(--dot) 1.2px, transparent 1.6px) 0 0/22px 22px,var(--cream)}
+  a{color:inherit}
+  .stage{height:100vh;height:100dvh;display:flex;flex-direction:column;align-items:center;
+    padding:0 max(12px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+  header{width:100%;max-width:1400px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 6px 8px;flex:none}
+  .brand{display:flex;align-items:center;gap:8px;text-decoration:none}
+  .brand img{width:42px;height:42px;display:block;margin:-4px 0}
+  .brand b{font:900 22px/1 var(--f-round);letter-spacing:-.01em}
+  .brand span{font:800 12px/1 var(--f-round);background:var(--ink);color:var(--cream);border-radius:999px;padding:5px 9px}
+  .hnav{display:flex;gap:6px;align-items:center}
+  .pill{font:700 13px/1.2 var(--f-body);border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 12px;text-decoration:none;cursor:pointer;white-space:nowrap}
+  .pill:hover{border-color:var(--orange)}
+  .pill.icon{width:36px;height:34px;padding:0;display:grid;place-items:center;font-size:16px}
+  .hnav .ico{display:none}
+  .wallet{display:flex;align-items:center;gap:6px;font:900 14px var(--f-round);padding:6px 12px 6px 6px;cursor:default}
+  .wallet i,.payout i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:900 12px var(--f-round);color:#fff;background:radial-gradient(circle at 35% 30%,#ffd48a,#f7931a 60%,#c9650a)}
+  .wallet.bump{animation:bump .5s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes bump{40%{transform:scale(1.18)}}
+  #frame{position:relative;flex:1;min-height:0;width:100%;max-width:1400px;padding:7px;border-radius:24px;
+    background:linear-gradient(#ffb04d,#f7931a);box-shadow:0 0 0 3px var(--orange-d) inset,0 14px 30px rgba(80,40,10,.22)}
+  #c{display:block;width:100%;height:100%;border-radius:17px;background:#140b3a;touch-action:none;cursor:pointer}
+  #slide{display:none;position:absolute;left:18px;bottom:18px;width:92px;height:92px;border-radius:50%;border:3px solid rgba(255,255,255,.75);background:rgba(20,11,58,.62);
+    color:#fff;font:900 12px/1.1 var(--f-round);touch-action:none;cursor:pointer;padding:0}
+  #slide b{display:block;font-size:30px;line-height:1}
+  #slide.on{background:var(--orange);transform:scale(.94)}
+  body.run.touch #slide{display:block}
+
+  .ov{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:12px;background:var(--scrim);animation:fade .18s ease-out}
+  .ov.hidden{display:none}
+  #menu,#result{background:none;pointer-events:none}
+  #menu .card,#result .card{pointer-events:auto}
+  @keyframes fade{from{opacity:0}}
+  .card{background:var(--card);border:2px solid var(--line);border-radius:26px;box-shadow:0 6px 0 var(--line),0 24px 60px rgba(20,8,40,.45);
+    width:min(600px,100%);max-height:calc(100dvh - 24px);overflow:auto;padding:clamp(14px,3vh,26px) clamp(16px,3vw,28px);animation:pop .25s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes pop{from{transform:scale(.93);opacity:0}}
+  .exit{display:inline-flex;align-items:center;gap:6px;font:800 13.5px var(--f-round);color:var(--muted);text-decoration:none;background:var(--seg);border-radius:999px;padding:6px 12px 6px 10px}
+  .exit:hover{color:var(--ink)}
+  .exit kbd{font:700 10.5px var(--f-body);border:1px solid currentColor;border-radius:5px;padding:0 4px;opacity:.6}
+  @media (hover:none){.exit kbd{display:none}}
+  .title{font:900 clamp(34px,min(9vw,9vh),58px)/.95 var(--f-round);letter-spacing:-.02em;margin:10px 0 0}
+  .title em{font-style:normal;color:var(--orange)}
+  .tag{font:600 14.5px/1.45 var(--f-body);color:var(--muted);margin:8px 0 12px}
+  .chs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
+  .ch{border:2px solid var(--line);background:var(--seg);border-radius:14px;padding:8px 10px;min-width:0;font:800 13px/1.15 var(--f-round);color:var(--ink);opacity:.55;text-align:left}
+  .ch small{display:block;font:600 11px/1.3 var(--f-body);color:var(--muted);margin-top:3px}
+  .ch.on{grid-column:1/-1;opacity:1;background:var(--card);border-color:var(--orange);box-shadow:0 3px 0 var(--orange);font-size:18px;padding:10px 14px}
+  .ch.on small{font-size:12.5px}
+  .bar{height:8px;border-radius:9px;background:var(--seg);overflow:hidden;margin-top:7px}
+  .bar b{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#f7b733,#f7931a)}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .big{border:0;cursor:pointer;font:900 20px var(--f-round);color:#fff;background:linear-gradient(#ffa63d,#f07f00);border-radius:16px;padding:13px 32px;box-shadow:0 5px 0 var(--orange-d);text-shadow:0 1px 2px rgba(110,50,0,.5)}
+  .big:active{transform:translateY(3px);box-shadow:0 2px 0 var(--orange-d)}
+  .ghost{border:2px solid var(--line);background:var(--card);font:800 14.5px var(--f-round);color:var(--ink);border-radius:14px;padding:11px 15px;cursor:pointer}
+  .ghost:hover{border-color:var(--orange)}
+  .keys{font:600 12.5px/1.55 var(--f-body);color:var(--muted);margin:12px 0 0}
+  .src{font:500 11px/1.4 var(--f-body);color:var(--muted);margin:6px 0 0}
+  h2{font:900 clamp(24px,min(6vw,6vh),36px)/1.08 var(--f-round);margin:0}
+  .rh{display:flex;gap:14px;align-items:center}
+  .rh img{width:clamp(64px,13vh,104px);flex:none}
+  .rh p{font:600 14px/1.45 var(--f-body);color:var(--muted);margin:4px 0 0}
+  .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+  .stats div{background:var(--seg);border-radius:14px;padding:8px 10px;font:900 19px/1.15 var(--f-round);min-width:0}
+  .stats small{display:block;font:700 11px var(--f-body);color:var(--muted)}
+  .rec{color:var(--green)}
+  #toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--cream);font:800 14px var(--f-round);padding:10px 16px;border-radius:14px;
+    transition:opacity .3s,transform .3s;pointer-events:none;max-width:92vw;text-align:center}
+  #toast.hidden{opacity:0;transform:translate(-50%,-10px)}
+  @media (max-width:560px){
+    .stage{padding-inline:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+    header{padding:6px 4px}
+    .brand b{font-size:19px}.brand img{width:36px;height:36px}.brand span{display:none}
+    .hnav{gap:4px}.hnav .txt{display:none}.hnav .ico{display:inline}
+    .pill.icon,.hnav a.pill{width:34px;height:32px;padding:0;display:grid;place-items:center;font-size:15px}
+    .wallet{font-size:13px;padding:5px 9px 5px 5px}
+    #fs{display:none!important}
+    #frame{padding:4px;border-radius:18px}#c{border-radius:14px}
+    #result{align-items:flex-end;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+    #result .big{flex:1 0 100%}#result .ghost{flex:1;padding-inline:8px}
+  }
+  @media (max-width:365px){.brand b{display:none}}
+  @media (max-width:560px) and (max-height:760px){
+    .title{font-size:32px;margin-top:8px}.tag{font-size:13px;margin:6px 0 8px}
+    .chs{gap:5px;margin-bottom:10px}.ch{font-size:11px;padding:6px 7px;border-radius:11px}.ch:not(.on) small{display:none}
+    .ch.on{font-size:16px;padding:8px 12px}.keys{font-size:12px;margin-top:9px}.src{margin-top:4px;font-size:10px}
+    .big{padding:11px 26px;font-size:18px}
+  }
+  @media (max-width:560px) and (max-height:600px){#menu .tag,#menu .src{display:none}#menu .card{padding:10px 14px}.title{font-size:27px}}
+  @media (max-height:340px){#menu .keys{display:none}}
+  @media (max-height:560px){
+    header{padding:3px 6px}.brand span{display:none}.pill.icon{height:30px}.wallet{padding:4px 10px 4px 4px}
+    .stage{padding-bottom:5px}#frame{padding:4px;border-radius:16px}#c{border-radius:12px}
+    .card{padding:9px 18px;width:min(720px,100%)}
+    .title{font-size:30px;margin-top:6px}.title em{display:inline}.tag,.src,.ch:not(.on) small{display:none}
+    .chs{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:8px 0}.ch{font-size:11px;padding:5px 7px}.ch.on{font-size:16px;padding:5px 12px}.ch .bar{margin-top:4px}
+    .big{padding:9px 24px;font-size:17px}.ghost{padding:8px 12px}.keys{margin-top:8px}
+    .stats{margin:8px 0}#slide{width:80px;height:80px;left:14px;bottom:14px}
+  }
+</style>
+<script>
+  (function(){try{var t=localStorage.getItem('hamstr-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}})();
+</script>
+</head>
+<body>
+<div class="stage">
+  <header>
+    <a class="brand" href="/games" aria-label="Hamstr Games Übersicht"><img src="/games/logo.svg" alt="" width="40" height="40"><b>Hamstr</b><span>games</span></a>
+    <nav class="hnav">
+      <span class="pill wallet" id="wallet" title="Deine Sats (Spielgeld, gilt für alle Hamstr Games)"><i>₿</i><span id="bal">0</span></span>
+      <button class="pill icon" id="pauseBtn" type="button" aria-label="Pause" title="Pause (P)">⏸</button>
+      <button class="pill icon" id="mute" type="button" aria-label="Ton an/aus" title="Ton (M)">🔊</button>
+      <button class="pill icon" id="theme" type="button" aria-label="Hell/Dunkel umschalten" title="Hell/Dunkel">🌙</button>
+      <button class="pill icon" id="fs" type="button" aria-label="Vollbild" title="Vollbild (F)">⛶</button>
+      <a class="pill" href="/games"><span class="txt">Alle Spiele</span><span aria-hidden="true" class="ico">🎮</span></a>
+    </nav>
+  </header>
+  <div id="frame">
+    <canvas id="c" aria-label="Candle Runner: tippen zum Springen, nach unten wischen zum Rutschen"></canvas>
+    <button id="slide" type="button" aria-label="Rutschen"><b>⤓</b>RUTSCHEN</button>
+  </div>
+</div>
+
+<div class="ov" id="menu"><div class="card">
+  <a class="exit" href="/games">← Alle Spiele <kbd>Esc</kbd></a>
+  <h1 class="title">CANDLE <em>RUNNER</em></h1>
+  <p class="tag">Der Boden ist der echte Bitcoin-Kurs. Jede Kerze ist ein Tag. Crashs sind Abgründe, lange Dochte sind Stacheln.</p>
+  <div class="chs" id="chs"></div>
+  <div class="row"><button class="big" id="start" type="button">Los rennen</button><button class="ghost" id="bestRun" type="button">▶ Beste Runde</button></div>
+  <p class="keys" id="keys"></p>
+  <p class="src">Kurse: Bitstamp BTC/USD, Tageskerzen (UTC). Sats im Spiel sind Spielgeld.</p>
+</div></div>
+
+<div class="ov hidden" id="result"><div class="card">
+  <div class="rh"><img id="resImg" src="../hodl-boom/assets/hamstr-ko.webp" alt=""><div><h2 id="resTitle"></h2><p id="resSub"></p></div></div>
+  <div class="stats"><div><small>Punkte</small><span id="stScore"></span></div><div><small>Geschafft</small><span id="stPct"></span></div><div><small>Sats</small><span id="stSats"></span></div></div>
+  <div class="row"><button class="big" id="again" type="button">Nochmal</button><button class="ghost" id="watch" type="button">▶ Ansehen</button><button class="ghost" id="share" type="button">Teilen</button><button class="ghost" id="toMenu" type="button">Menü</button></div>
+</div></div>
+
+<div class="ov hidden" id="pause"><div class="card">
+  <div class="rh"><img src="../hodl-boom/assets/yuki-happy.png" alt=""><div><h2>Pause</h2><p>Der Kurs wartet. Ausnahmsweise.</p></div></div>
+  <div class="row" style="margin-top:14px"><button class="big" id="resume" type="button">Weiter</button><button class="ghost" id="pMenu" type="button">Menü</button><button class="ghost" id="toHub" type="button">Alle Spiele</button></div>
+</div></div>
+<div id="toast" class="hidden"></div>
+
+<script src="sim.js?v=2"></script>
+<script>
+(() => {
+'use strict';
+const S = window.CandleSim, UI = id => document.getElementById(id), visible = id => !UI(id).classList.contains('hidden');
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+};
+const FONT = '"M PLUS Rounded 1c", ui-rounded, system-ui, sans-serif', INK = '#160a2c';
+const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// chance only ever comes from seeds: the run has its own (stored) seed, looks use this separate one
+const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];
+let fx = S.rng(1); const fr = (a, b) => a + fx() * (b - a);
+
+const wallet = {   // play money shared by all Hamstr games
+  key: 'hamstr-sats',
+  load() {
+    const today = new Date().toISOString().slice(0, 10); let w = store.get(this.key, null), bonus = 0;
+    if (!w) { w = { bal: 500, day: today, total: 0 }; bonus = -1; }
+    else if (w.day !== today) { bonus = w.bal < 1000 ? 150 : 50; w.bal += bonus; w.day = today; }
+    store.set(this.key, w); this.w = w; this.render(); return bonus;
+  },
+  add(n) { this.w = store.get(this.key, this.w); this.w.bal = Math.max(0, this.w.bal + n); if (n > 0) this.w.total = (this.w.total || 0) + n; store.set(this.key, this.w); this.render(true); },
+  render(b) { UI('bal').textContent = this.w.bal.toLocaleString('de-CH'); if (b) { const e = UI('wallet'); e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); } },
+};
+function toast(m, ms = 2400) { const e = UI('toast'); e.textContent = m; e.classList.remove('hidden'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.add('hidden'), ms); }
+
+// ---------------------------------------------------------------- content
+const PLAN = [['hype2017', '2017 Hype'], ['', 'Krypto-Winter 2018'], ['', 'Covid-Dip 2020'], ['', 'ATH 2021'], ['', 'Bärenmarkt 2022'], ['', 'ETF 2024'], ['', 'Endlos']];
+const NEWS = { hype2017: { '2017-08-01': 'Bitcoin Cash spaltet sich ab', '2017-09-04': 'China verbietet ICOs', '2017-12-10': 'Erste Bitcoin-Futures starten in Chicago' } };
+const MON = ['Jan', 'Feb', 'März', 'Apr', 'Mai', 'Juni', 'Juli', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+const dateOf = day => new Date(day * 864e5), iso = day => dateOf(day).toISOString().slice(0, 10);
+const nice = day => { const d = dateOf(day); return `${d.getUTCDate()}. ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+const usd = v => Math.round(v).toLocaleString('de-CH') + ' $';
+const JOKES = { gap: ['Buy the dip? Du bist der Dip.', 'Der Boden war noch nicht der Boden.', 'Das war kein Dip, das war ein Keller.'],
+  spike: ['Vom Docht erwischt. Klassischer Longsqueeze.', 'Autsch. Der Docht war länger als dein Atem.', 'Ausgestoppt auf den Cent genau.'],
+  hang: ['Kopf eingezogen? Leider nein.', 'Der Docht kam von oben. Wie immer.', 'Liquidiert, dann drehte der Kurs.'] };
+
+// ---------------------------------------------------------------- audio
+let ac = null, muted = store.get('hamstr-muted', false), nb = null, master = null;
+function audio() { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = muted ? 0 : 1; master.connect(ac.destination); } catch (e) {} } if (ac && ac.state === 'suspended') ac.resume(); }
+function tone(type, f0, f1, dur, vol, at = 0) {
+  const t = at > 1e-9 && at > ac.currentTime ? at : ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g).connect(master); o.start(t); o.stop(t + dur + .02);
+}
+function noise(dur, f0, f1, vol, at = 0) {
+  if (!nb) { nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = nb.getChannelData(0), r = S.rng(7); for (let i = 0; i < d.length; i++) d[i] = r() * 2 - 1; }
+  const t = at || ac.currentTime, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = nb; f.type = 'bandpass';
+  f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(f).connect(g).connect(master); s.start(t); s.stop(t + dur);
+}
+let combo = 0, comboT = 0;
+const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
+function sfx(k) {
+  if (!ac || muted) return;
+  const n = ac.currentTime;
+  if (k === 'jump') tone('triangle', 330, 660, .13, .09);
+  else if (k === 'slide') noise(.28, 1800, 500, .12);
+  else if (k === 'land') noise(.06, 300, 150, .12);
+  else if (k === 'coin') { const f = 784 * 2 ** (SCALE[Math.min(combo, 10)] / 12); tone('sine', f, f, .12, .07); tone('sine', f * 2, f * 2, .08, .025); }
+  else if (k === 'shield') [523, 784, 1047].forEach((f, i) => tone('triangle', f, f, .16, .08, n + .001 + i * .07));
+  else if (k === 'saved') { tone('square', 500, 1200, .2, .05); noise(.2, 3000, 6000, .1); }
+  else if (k === 'dead') { tone('sawtooth', 420, 60, .55, .08); noise(.35, 700, 120, .2); }
+  else if (k === 'news') { tone('sine', 1175, 1175, .1, .035); tone('sine', 1568, 1568, .16, .03, n + .09); }
+  else if (k === 'win') [523, 659, 784, 1047, 1319].forEach((f, i) => tone('triangle', f, f, .24, .1, n + .001 + i * .11));
+}
+// small own loop: bass, soft arpeggio and hats, scheduled a little ahead
+let mNext = 0, mStep = 0; const ROOT = [110, 87.31, 130.81, 98];
+function music() {
+  if (!ac || muted || ac.state !== 'running') return;
+  if (mNext < ac.currentTime) mNext = ac.currentTime + .05;
+  while (mNext < ac.currentTime + .18) {
+    const bar = ROOT[(mStep >> 4) % 4], s = mStep % 16;
+    if (s % 4 === 0) tone('sine', 130, 42, .13, .13, mNext);
+    if (s % 4 === 2) { tone('triangle', bar, bar, .16, .085, mNext); noise(.03, 8000, 7000, .035, mNext); }
+    const a = [0, 7, 12, 16, 12, 7, 19, 12][mStep % 8]; const f = bar * 2 * 2 ** ((a === 16 && bar === 110 ? 15 : a) / 12);
+    if (s !== 7 && s !== 15) tone('square', f, f, .07, .012, mNext);
+    mNext += 60 / 132 / 4; mStep++;
+  }
+}
+const buzz = p => { try { if (!muted && navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
+
+// ---------------------------------------------------------------- state
+let data = null, T = null, s = null, state = 'load', paused = false, wait = 0;
+let queue = [], inputs = [], film = null, filmPos = 0, acc = 0, px = 0, py = 0, deadT = 0, lastRun = null, news = [], newsNow = null, newsI = 0;
+let parts = [], shake = 0, flash = 0, squash = 0, camY = 0, camX = 0, clock = 0, saveT = 0;
+const bests = () => store.get('candle-runner-best', {});
+let touch = matchMedia('(pointer: coarse)').matches;   // laptops with a touch screen switch over on the first touch
+const setTouch = v => { touch = v; document.body.classList.toggle('touch', v);
+  UI('keys').innerHTML = v ? '<b>Tippen</b> = springen, länger halten = höher. <b>Runter wischen</b> oder Knopf = rutschen, in der Luft schnell runter.'
+    : '<b>Leertaste</b> oder <b>↑</b> = springen, länger halten = höher. <b>↓</b> = rutschen, in der Luft schnell runter.'; };
+addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && !touch) setTouch(true); }, true); setTouch(touch);
+
+function load(seed) {
+  T = S.buildTrack(data, 'hype2017', seed); s = S.create(T); fx = S.rng(seed ^ 0x5bd1e995);
+  px = s.x; py = s.y; camY = s.y; acc = 0; queue = []; inputs = []; parts = []; deadT = 0; combo = 0; newsI = 0; newsNow = null; shake = flash = 0; saveT = 0;
+  // headlines: known events plus price marks read from the data
+  const ev = NEWS[T.id] || {}, marks = [1000, 2000, 5000, 10000, 15000]; let m = 0; news = [];
+  T.C.forEach((k, i) => { const d = iso(k.day); if (ev[d]) news.push({ i, t: `${nice(k.day).slice(0, -5)}: ${ev[d]}` });
+    if (i > 3) { let hit = 0; while (m < marks.length && k.c >= marks[m]) hit = marks[m++]; if (hit) news.push({ i, t: `Kurs über ${usd(hit)}` }); } });
+  news.sort((a, b) => a.i - b.i);
+}
+function show(id) { ['menu', 'result', 'pause'].forEach(o => UI(o).classList.toggle('hidden', o !== id)); }
+function startRun() { if (!data) return; audio(); film = null; load(newSeed()); state = 'run'; paused = false; wait = 0; show(''); document.body.classList.add('run'); document.activeElement?.blur?.(); }
+function startFilm(r) { if (!r) return; audio(); load(r.seed); film = r; filmPos = 0; state = 'run'; paused = false; wait = 0; show(''); document.body.classList.remove('run'); document.activeElement?.blur?.(); }
+function showMenu() { state = 'menu'; paused = false; film = null; document.body.classList.remove('run'); load(20170101); renderMenu(); show('menu'); }
+function togglePause() {
+  if (state !== 'run' || s.end) return;
+  if (!paused) { paused = true; release(); show('pause'); }
+  else { paused = false; wait = film ? 0 : 1.2; show(''); }
+}
+function press(code) { if (state === 'run' && !film && !paused && !s.end) queue.push(code); }
+function release() { if (state === 'run' && !film && s && !s.end) { if (s.held) queue.push(S.JUMP_UP); if (s.duckHeld) queue.push(S.DUCK_UP); } UI('slide').classList.remove('on'); }
+
+function tick() {
+  let inp;
+  if (film) { inp = []; while (filmPos < film.inputs.length && film.inputs[filmPos][0] === s.t) inp.push(film.inputs[filmPos++][1]); }
+  else { inp = queue; queue = []; for (const c of inp) inputs.push([s.t, c]); }
+  px = s.x; py = s.y; const wasSlide = s.slide > 0 && s.ground;
+  S.step(T, s, inp);
+  if (s.ground && s.slide > 0 && !wasSlide) { sfx('slide'); buzz(8); }
+  for (const e of s.ev) react(e);
+  while (newsI < news.length && news[newsI].i <= s.day) { newsNow = { ...news[newsI++], a: clock }; sfx('news'); }
+}
+function react(e) {
+  if (e !== 'coin') sfx(e);
+  if (e === 'jump') { squash = -.22; dust(6); buzz(8); }
+  else if (e === 'land') { squash = .25; dust(7); }
+  else if (e === 'coin') { combo = clock - comboT < .7 ? combo + 1 : 0; comboT = clock; sfx('coin'); burst(s.x + 8, s.y + 30, 5, ['#ffd45e', '#fff3c4'], 120); }
+  else if (e === 'shield') { burst(s.x, s.y + 25, 16, ['#8fe9ff', '#fff'], 200); toastIn('DIAMOND HANDS! 1 Fehler frei'); }
+  else if (e === 'saved') { flash = .5; shake = 9; saveT = clock; burst(s.x, s.y + 20, 24, ['#8fe9ff', '#fff'], 280); buzz([30, 30, 30]); toastIn('DIAMOND HANDS gerettet!'); }
+  else if (e === 'dead') { flash = .7; shake = 14; burst(s.x, s.y + 20, 26, ['#ff5a6e', '#ffd45e', '#fff'], 300); buzz(120); finish(); }
+  else if (e === 'win') { for (let i = 0; i < 90; i++) parts.push({ x: s.x + fr(-120, 420), y: s.y + fr(160, 460), vx: fr(-60, 60), vy: fr(-60, 120), r: fr(3, 6), c: ['#ffd45e', '#f7931a', '#35e08c', '#ff7ab8', '#8fe9ff'][i % 5], t: fr(1.6, 3), g: 260 }); buzz([40, 40, 40, 40, 90]); finish(); }
+}
+let tin = null; const toastIn = t => tin = { t, a: clock };
+function burst(x, y, n, cs, v) { if (parts.length > 160) return; for (let i = 0; i < n; i++) { const vx = fr(-v, v), vy = fr(-v * .4, v); parts.push({ x, y, vx, vy, r: fr(2, 4.5), c: cs[i % cs.length], t: fr(.3, .7), g: 600 }); } }
+function dust(n) { for (let i = 0; i < n; i++) parts.push({ x: s.x + fr(-14, 6), y: s.y + 3, vx: fr(-120, -10), vy: fr(10, 90), r: fr(2.5, 5), c: 'rgba(255,240,220,.75)', t: fr(.2, .45), g: 200 }); }
+
+function finish() {
+  document.body.classList.remove('run'); state = 'end'; deadT = 0;
+  if (film) return;
+  lastRun = S.pack(T, s, inputs); store.set('candle-runner-last', lastRun);
+  const b = bests(), old = b[T.id], first = s.end === 'win' && !(old && old.win), rec = !old || lastRun.score > old.score;
+  const pay = lastRun.coins + (first ? 100 : 0); if (pay) wallet.add(pay);
+  lastRun.pay = pay; lastRun.first = first; lastRun.rec = rec && !!old;
+  if (rec || first) b[T.id] = { score: Math.max(lastRun.score, old ? old.score : 0), days: Math.max(lastRun.days, old ? old.days : 0), win: lastRun.win || !!(old && old.win), run: rec ? S.pack(T, s, inputs) : old.run };
+  store.set('candle-runner-best', b);
+}
+const pct = d => Math.min(100, Math.floor(d / T.N * 100));
+function showResult() {
+  const r = film || lastRun, w = r.win, k = T.C[Math.min(T.N - 1, r.days)];
+  UI('resImg').src = '../hodl-boom/assets/hamstr-' + (w ? 'cheer' : 'ko') + '.webp';
+  UI('resTitle').textContent = w ? 'Allzeithoch!' : 'Rekt am ' + nice(k.day);
+  const J = JOKES[s.why] || JOKES.gap;
+  UI('resSub').textContent = w ? `17. Dez 2017, ${usd(T.C[T.N - 1].h)}. Hamstr ist auf dem Papier Millionär. Was soll da noch schiefgehen?` : `${J[s.t % J.length]} Kurs: ${usd(k.o)}`;
+  UI('stScore').innerHTML = r.score.toLocaleString('de-CH') + (!film && r.rec ? ' <small class="rec">Neuer Rekord!</small>' : '');
+  UI('stPct').textContent = pct(r.days) + ' %'; UI('stSats').textContent = (film ? '' : '+') + (film ? r.coins : r.pay);
+  if (!film && r.first) UI('stSats').insertAdjacentHTML('beforeend', '<small>inkl. 100 Bonus</small>');
+  show('result');
+}
+function renderMenu() {
+  const b = bests().hype2017;
+  UI('chs').innerHTML = PLAN.map(([id, n]) => id ? `<div class="ch on">${n}<small>1. Jan bis 17. Dez 2017: von 966 $ zum Allzeithoch</small><div class="bar"><b style="width:${b ? pct(b.days) : 0}%"></b></div><small>${b ? `Rekord: ${b.score.toLocaleString('de-CH')} Punkte, ${pct(b.days)} %${b.win ? ' 🏆' : ''}` : 'Noch kein Rekord'}</small></div>` : `<div class="ch">${n}<small>Bald</small></div>`).join('');
+  UI('bestRun').style.display = b && b.run && b.run.v === S.VERSION ? '' : 'none';   // runs from older rules cannot be replayed
+}
+// ---------------------------------------------------------------- input
+const cv = UI('c'), g = cv.getContext('2d', { alpha: false }), ptr = new Map();
+cv.addEventListener('pointerdown', e => {
+  if (e.button) return; e.preventDefault(); audio();
+  if (state === 'end') { if (deadT > .5) startRun(); return; }
+  if (film) { state = 'end'; deadT = 9; showMenu(); return; }
+  try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+  ptr.set(e.pointerId, { y: e.clientY, d: 0 }); press(S.JUMP);
+});
+cv.addEventListener('pointermove', e => { const p = ptr.get(e.pointerId); if (!p) return; if (e.clientY < p.y && !p.d) p.y = e.clientY; if (!p.d && e.clientY - p.y > 20) { p.d = 1; press(S.DUCK); } });
+const lift = e => { const p = ptr.get(e.pointerId); if (!p) return; ptr.delete(e.pointerId); press(p.d ? S.DUCK_UP : S.JUMP_UP); };
+cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift);
+const sb = UI('slide');
+sb.addEventListener('pointerdown', e => { e.preventDefault(); audio(); try { sb.setPointerCapture(e.pointerId); } catch (_) {} sb.classList.add('on'); press(S.DUCK); });
+['pointerup', 'pointercancel'].forEach(n => sb.addEventListener(n, () => { if (sb.classList.contains('on')) { sb.classList.remove('on'); press(S.DUCK_UP); } }));
+document.addEventListener('contextmenu', e => { if (e.target === cv || sb.contains(e.target)) e.preventDefault(); });
+const UPK = ['Space', 'ArrowUp', 'KeyW'], DNK = ['ArrowDown', 'KeyS'], held = new Set();
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return; const k = e.code;
+  if (UPK.includes(k) || DNK.includes(k)) { if (!(k === 'Space' && e.target.closest?.('a'))) e.preventDefault(); }
+  if (e.repeat) return;
+  if (k === 'KeyM') return toggleMute(); if (k === 'KeyF') return fullscreen();
+  const go = k === 'Enter' || k === 'Space' || k === 'ArrowUp';
+  if (visible('pause')) { if (go || k === 'Escape' || k === 'KeyP') { e.preventDefault(); togglePause(); } return; }
+  if (visible('menu')) { if (k === 'Escape') location.href = '/games'; else if (go) { e.preventDefault(); startRun(); } return; }
+  if (state === 'end') { if (k === 'Escape') showMenu(); else if (go && deadT > .5) { e.preventDefault(); startRun(); } return; }
+  if (k === 'Escape' && film) return showMenu();
+  if (k === 'Escape' || k === 'KeyP') return togglePause();
+  if (UPK.includes(k)) { held.add(k); press(S.JUMP); } else if (DNK.includes(k)) { held.add(k); press(S.DUCK); }
+});
+addEventListener('keyup', e => { if (!held.delete(e.code)) return; press(UPK.includes(e.code) ? S.JUMP_UP : S.DUCK_UP); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'run' && !paused) togglePause(); });
+function toggleMute() { muted = !muted; UI('mute').textContent = muted ? '🔇' : '🔊'; store.set('hamstr-muted', muted); if (master) master.gain.value = muted ? 0 : 1; }
+function fullscreen() { const d = document, r = d.documentElement; if (!d.fullscreenElement) (r.requestFullscreen || r.webkitRequestFullscreen || (() => {})).call(r); else (d.exitFullscreen || d.webkitExitFullscreen).call(d); }
+UI('start').onclick = UI('again').onclick = startRun;
+UI('bestRun').onclick = () => startFilm(bests().hype2017?.run);
+UI('watch').onclick = () => startFilm(film || lastRun);
+UI('toMenu').onclick = UI('pMenu').onclick = showMenu;
+UI('resume').onclick = togglePause; UI('toHub').onclick = () => { location.href = '/games'; };
+UI('pauseBtn').onclick = e => { togglePause(); e.currentTarget.blur(); };
+UI('mute').onclick = e => { audio(); toggleMute(); e.currentTarget.blur(); };
+UI('fs').onclick = e => { fullscreen(); e.currentTarget.blur(); };
+if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) UI('fs').style.display = 'none';
+const themeIcon = () => UI('theme').textContent = document.documentElement.dataset.theme === 'dark' ? '☀️' : '🌙';
+UI('theme').onclick = e => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.setItem('hamstr-theme', t); } catch (_) {} themeIcon(); e.currentTarget.blur(); };
+UI('share').onclick = async () => {
+  const r = film || lastRun, url = 'https://hamstr.online/games/candle-runner', k = T.C[Math.min(T.N - 1, r.days)];
+  const text = r.win ? `Ich bin im 2017 Hype bis zum Allzeithoch gerannt: ${r.score} Punkte in Candle Runner 🐹🚀 Schaffst du mehr?` : `Ich bin im 2017 Hype bis zum ${nice(k.day)} gekommen (${pct(r.days)} %, ${r.score} Punkte) 🐹🕯️ Schaffst du es bis zum Allzeithoch?`;
+  if (navigator.share && touch) { try { await navigator.share({ title: 'Candle Runner', text, url }); } catch (e) {} return; }
+  try { await navigator.clipboard.writeText(text + ' ' + url); toast('Kopiert! Jetzt einfach einfügen.'); } catch (e) { toast('Kopieren ging leider nicht.'); }
+};
+
+// ---------------------------------------------------------------- drawing
+const HAM = new Image(); HAM.src = '../hodl-boom/assets/hamsters.webp';
+const BG = new Image(); BG.src = '../tanks/assets/map-tokyo.webp';
+let quality = 1, slow = 0, seen = 0, VW = 500, VH = 800, K = 1, bgc = null, sil = null, coinC = null, soil = null;
+function fit() {
+  const r = cv.getBoundingClientRect(); if (r.width < 10 || r.height < 10) return;
+  const dpr = Math.min(devicePixelRatio || 1, 2) * quality, as = r.width / r.height;
+  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  VW = clamp(as * 560, 500, 1150); K = cv.width / VW; VH = cv.height / K; prep();
+}
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+function prep() {     // everything heavy is painted once at screen size, frames only copy it
+  if (BG.complete && BG.naturalWidth) {
+    const sh = 676 / 900 * BG.naturalHeight, w = Math.round(Math.max(BG.naturalWidth * cv.height * .86 / sh, cv.width * 1.25)), h = Math.round(sh * w / BG.naturalWidth);
+    bgc = mk(w, cv.height); const c = bgc.getContext('2d'); c.fillStyle = '#120a38'; c.fillRect(0, 0, w, cv.height); c.drawImage(BG, 0, 0, BG.naturalWidth, sh, 0, 0, w, h);
+    const f = c.createLinearGradient(0, h * .45, 0, cv.height); f.addColorStop(0, 'rgba(18,8,52,.12)'); f.addColorStop(1, 'rgba(18,8,52,.88)'); c.fillStyle = f; c.fillRect(0, 0, w, cv.height);
+  }
+  const R = S.rng(42), sw = 1400; sil = mk(sw * K, 300 * K); { const c = sil.getContext('2d'); c.scale(K, K);
+    for (let x = 0; x < sw;) { const w = 50 + R() * 70, h = 90 + R() * 190, ww = Math.min(w, sw - x); c.fillStyle = '#1c0f4e'; c.fillRect(x, 300 - h, ww, h); c.fillStyle = 'rgba(255,190,90,.35)';
+      for (let yy = 312 - h; yy < 290; yy += 18) for (let xx = x + 9; xx < x + ww - 12; xx += 15) if (R() < .3) c.fillRect(xx, yy, 6, 8); x += w + (R() < .3 ? 26 : 3); } }
+  coinC = mk(34 * K, 34 * K); { const c = coinC.getContext('2d'); c.scale(K, K); c.translate(17, 17); c.fillStyle = INK; c.beginPath(); c.arc(0, 0, 15, 0, 7); c.fill();
+    const q = c.createRadialGradient(-4, -5, 2, 0, 0, 13); q.addColorStop(0, '#fff0b8'); q.addColorStop(.5, '#ffc53a'); q.addColorStop(1, '#f08a10'); c.fillStyle = q; c.beginPath(); c.arc(0, 0, 12.5, 0, 7); c.fill();
+    c.fillStyle = '#7d3f00'; c.font = `900 16px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('₿', 0, 1); }
+  soil = g.createLinearGradient(0, VH * .35, 0, VH); soil.addColorStop(0, '#33206e'); soil.addColorStop(1, '#150a38');
+}
+function rr(x, y, w, h, r) { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); }
+function label(t, x, y, size, col, back, align = 'center') {
+  g.font = `900 ${size}px ${FONT}`; g.textAlign = align; g.textBaseline = 'middle';
+  if (back) { const w = g.measureText(t).width + size * 1.1, l = align === 'center' ? x - w / 2 : align === 'left' ? x - size * .55 : x - w + size * .55; g.fillStyle = back; rr(l, y - size * .85, w, size * 1.7, size * .7); g.fill(); }
+  g.fillStyle = col; g.fillText(t, x, y + size * .06);
+}
+function draw() {
+  if (!T) { g.fillStyle = '#120a38'; g.fillRect(0, 0, cv.width, cv.height); return; }
+  const a = state === 'run' && !paused && !wait ? clamp(acc * S.TPS, 0, 1) : 1, x = lerp(px, s.x, a), y = lerp(py, s.y, a);
+  const hx = VW < 640 ? VW * .2 : VW * .24;
+  camX = x - hx;
+  const sx = shake && !CALM ? Math.sin(clock * 90) * shake : 0, sy = shake && !CALM ? Math.cos(clock * 77) * shake : 0;
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  if (bgc) g.drawImage(bgc, -Math.round((bgc.width - cv.width) * clamp((camX + 200) / (T.end + 200), 0, 1)), bgc.h0 || 0); else { g.fillStyle = '#120a38'; g.fillRect(0, 0, cv.width, cv.height); }
+  g.setTransform(K, 0, 0, K, 0, 0);
+  if (sil) { const w = 1400, oy = VH * .60 + clamp(camY * .05, 0, VH * .12); let o = -((camX * .3) % w); if (o > 0) o -= w; g.globalAlpha = .8; for (; o < VW; o += w) g.drawImage(sil, o, oy, w + .5, 300); g.globalAlpha = 1; g.fillStyle = '#1c0f4e'; if (oy + 300 < VH) g.fillRect(0, oy + 299, VW, VH); }
+  const base = VH * .62, SY = wy => base - (wy - camY) + sy, SX = wx => wx - camX + sx;
+  const i0 = Math.max(0, S.idx(T.X, camX - 40)), i1 = Math.min(T.N - 1, S.idx(T.X, camX + VW + 40));
+  // glow in the abysses
+  for (const o of T.obs) if (o.t === 'gap' && o.b > camX - 40 && o.a < camX + VW + 40) {
+    const l = SX(o.a), w = o.b - o.a, top = SY(T.Y[o.j + 1]) - 10, q = g.createLinearGradient(0, top, 0, top + 260); q.addColorStop(0, 'rgba(255,50,80,0)'); q.addColorStop(1, 'rgba(255,50,80,.75)');
+    g.fillStyle = q; g.fillRect(l, top, w, VH - top);
+    const d = (T.C[o.j].c / T.C[o.i].o - 1) * 100; label(`${d.toFixed(0).replace('-', '−')} %`, l + w / 2, top + 74, 21, '#ffd9de');
+  }
+  // before the first and after the last day
+  g.fillStyle = soil; if (camX < 0) g.fillRect(-20, SY(T.Y[0]), SX(0) + 21, VH);
+  if (i1 === T.N - 1) g.fillRect(SX(T.end), SY(T.Y[T.N]), VW, VH);
+  // ground: one column per day, its top is the candle body
+  const TH = 30;
+  // (batched: a handful of large fills per frame instead of several per day)
+  g.fillStyle = soil; g.beginPath();
+  for (let i = i0; i <= i1; i++) { if (T.C[i].gap) continue; let j = i; while (j < i1 && !T.C[j + 1].gap) j++;
+    g.moveTo(SX(T.X[i]), VH + 20); for (let q = i; q <= j + 1; q++) g.lineTo(SX(T.X[q]), SY(T.Y[q])); g.lineTo(SX(T.X[j + 1]), VH + 20); i = j; }
+  g.fill();
+  for (const up of [true, false]) {
+    const each = f => { g.beginPath(); for (let i = i0; i <= i1; i++) { const k = T.C[i]; if (!k.gap && (k.c >= k.o) === up) f(SX(T.X[i]), SX(T.X[i + 1]), SY(T.Y[i]), SY(T.Y[i + 1])); } g.fill(); };
+    const band = (a, b) => (l, r, yl, yr) => { g.moveTo(l + 1, yl + a); g.lineTo(r - 1, yr + a); g.lineTo(r - 1, yr + b); g.lineTo(l + 1, yl + b); g.closePath(); };
+    g.fillStyle = up ? 'rgba(60,240,150,.10)' : 'rgba(255,80,110,.10)'; each((l, r, yl, yr) => { const t = Math.max(yl, yr) + TH + 8; if (t < VH) g.rect(l + 5, t, r - l - 10, VH - t); });
+    g.fillStyle = up ? '#17b868' : '#e23a55'; each(band(0, TH)); g.fillStyle = up ? '#0d8a4c' : '#a81f3a'; each(band(TH - 9, TH));
+  }
+  // bright running edge, so the way is always clear to see
+  g.lineJoin = 'round'; g.lineCap = 'round';
+  for (const [w, up, col] of [[8, 0, INK], [4, 1, '#8dffc6'], [4, -1, '#ffc0c9']]) {
+    g.strokeStyle = col; g.lineWidth = w; g.beginPath(); let on = false;
+    if (up === 0 && camX < 0) { g.moveTo(-20, SY(T.Y[0])); g.lineTo(SX(0), SY(T.Y[0])); on = true; }
+    for (let i = i0; i <= i1; i++) { const k = T.C[i]; if (k.gap || (up && (k.c >= k.o ? 1 : -1) !== up)) { on = false; continue; } if (!on) g.moveTo(SX(T.X[i]), SY(T.Y[i])); g.lineTo(SX(T.X[i + 1]), SY(T.Y[i + 1])); on = true; }
+    if (up === 0 && i1 === T.N - 1) g.lineTo(SX(T.end) + VW, SY(T.Y[T.N]));
+    g.stroke();
+  }
+  g.strokeStyle = '#ffe7b0'; g.lineWidth = 4;
+  if (camX < 0) { g.beginPath(); g.moveTo(-20, SY(T.Y[0])); g.lineTo(SX(0), SY(T.Y[0])); g.stroke(); }
+  if (i1 === T.N - 1) { g.beginPath(); g.moveTo(SX(T.end), SY(T.Y[T.N])); g.lineTo(SX(T.end) + VW, SY(T.Y[T.N])); g.stroke(); flag(SX(T.end - 40), SY(S.lineY(T.X, T.Y, T.end - 40))); }
+  // month marks
+  for (let i = i0; i <= i1; i++) { const d = dateOf(T.C[i].day); if (d.getUTCDate() === 1 && !T.C[i].gap) label(MON[d.getUTCMonth()].toUpperCase(), SX(T.X[i]) + 34, SY(Math.min(T.Y[i], T.Y[i + 1])) + 62, 17, 'rgba(255,255,255,.72)'); }
+  // wicks
+  let firstS = null, firstH = null, firstG = null;
+  for (const o of T.obs) { if (o.t === 'gap') { firstG ??= o; continue; } if (o.t === 'spike') firstS ??= o; else firstH ??= o;
+    if (o.a > camX - 60 && o.a < camX + VW + 60) (o.t === 'spike' ? spike : hang)(SX(o.a), SY(S.lineY(T.X, T.Y, o.a)), o); }
+  if (state === 'run') { const tip = (o, t, dy) => { if (o && o.a > camX - 100 && o.a < camX + VW + 100) label(t, Math.max(SX(o.a) - 70, 118), SY(S.lineY(T.X, T.Y, o.a)) - dy, 17, '#fff', 'rgba(22,10,44,.85)'); };
+    tip(firstG, touch ? 'TIPPEN: SPRINGEN' : 'LEERTASTE: SPRINGEN', 175); tip(firstH, touch ? 'WISCHEN ↓ RUTSCHEN' : '↓ RUTSCHEN', 175); tip(firstS, 'ÜBER DEN DOCHT SPRINGEN', 175); }
+  // sats and diamonds
+  for (let q = s.ii; q < T.items.length; q++) { const it = T.items[q]; if (it.x > camX + VW + 30) break; if (s.got[q]) continue;
+    const cx = SX(it.x), cy = SY(it.y) + Math.sin(clock * 5 + it.x * .02) * 2.5;
+    if (it.k) diamond(cx, cy, 19 + Math.sin(clock * 6) * 1.5); else { const w = 34 * (.62 + .38 * Math.abs(Math.cos(clock * 3 + it.x * .01))); g.drawImage(coinC, cx - w / 2, cy - 17, w, 34); } }
+  hamster(SX(x), SY(y), x);
+  for (const p of parts) { g.globalAlpha = clamp(p.t * 3, 0, 1); g.fillStyle = p.c; g.beginPath(); g.arc(SX(p.x), SY(p.y), p.r, 0, 7); g.fill(); } g.globalAlpha = 1;
+  if (flash > 0) { g.fillStyle = `rgba(255,255,255,${flash * .6})`; g.fillRect(0, 0, VW, VH); }
+  if (state !== 'menu') hud(x);
+}
+function spike(x, y, o) {
+  const h = o.h;
+  g.lineJoin = 'round';
+  for (const [dx, f, w] of [[-13, .42, 8], [13, .42, 8], [0, 1, 11]]) {
+    const b = y + (T.C[o.i].c >= T.C[o.i].o ? -1 : 1) * dx * Math.min(1, Math.abs(T.Y[o.i + 1] - T.Y[o.i]) / T.C[o.i].w) * 1 + 3;
+    g.beginPath(); g.moveTo(x + dx - w, b); g.lineTo(x + dx, y - h * f); g.lineTo(x + dx + w, b); g.closePath(); g.strokeStyle = INK; g.lineWidth = 7; g.stroke();
+    g.fillStyle = '#ff4d6d'; g.fill(); g.beginPath(); g.moveTo(x + dx - w * .55, b); g.lineTo(x + dx, y - h * f); g.lineTo(x + dx - w * .02, b); g.closePath(); g.fillStyle = '#ffd3da'; g.fill();
+  }
+}
+function hang(x, y, o) {       // a candle hanging upside down, its wick points at you
+  const tip = y - S.CLEAR - 3, neck = tip - Math.min(70, o.h * .7), top = neck - 74, sw = Math.sin(clock * 2 + o.a) * 0;
+  g.strokeStyle = INK; g.lineWidth = 9; g.beginPath(); g.moveTo(x + sw, top); g.lineTo(x, -20); g.stroke(); g.strokeStyle = '#ff8fa2'; g.lineWidth = 3.5; g.stroke();
+  g.beginPath(); g.moveTo(x - 10, neck); g.lineTo(x, tip); g.lineTo(x + 10, neck); g.closePath(); g.strokeStyle = INK; g.lineWidth = 7; g.lineJoin = 'round'; g.stroke(); g.fillStyle = '#ffd3da'; g.fill();
+  g.fillStyle = INK; rr(x - 23, top - 4, 46, 82, 11); g.fill(); g.fillStyle = '#e23a55'; rr(x - 19, top, 38, 74, 8); g.fill(); g.fillStyle = '#ff7d90'; rr(x - 14, top + 6, 8, 60, 4); g.fill();
+}
+function diamond(x, y, r) {
+  g.fillStyle = 'rgba(143,233,255,.25)'; g.beginPath(); g.arc(x, y, r * 1.5, 0, 7); g.fill();
+  g.beginPath(); g.moveTo(x - r, y - r * .25); g.lineTo(x - r * .55, y - r * .8); g.lineTo(x + r * .55, y - r * .8); g.lineTo(x + r, y - r * .25); g.lineTo(x, y + r); g.closePath();
+  g.strokeStyle = INK; g.lineWidth = 6; g.lineJoin = 'round'; g.stroke(); g.fillStyle = '#5fdcff'; g.fill();
+  g.fillStyle = '#d9f8ff'; g.beginPath(); g.moveTo(x - r * .4, y - r * .25); g.lineTo(x, y - r * .8); g.lineTo(x + r * .4, y - r * .25); g.lineTo(x, y + r); g.closePath(); g.fill();
+}
+function flag(x, y) {
+  g.strokeStyle = INK; g.lineWidth = 10; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - 170); g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 5; g.stroke();
+  const w = Math.sin(clock * 5) * 6; g.beginPath(); g.moveTo(x + 3, y - 168); g.quadraticCurveTo(x + 45, y - 180 + w, x + 92, y - 164 + w); g.lineTo(x + 92, y - 112 + w); g.quadraticCurveTo(x + 45, y - 126 + w, x + 3, y - 114); g.closePath();
+  g.strokeStyle = INK; g.lineWidth = 6; g.stroke(); g.fillStyle = '#f7931a'; g.fill(); label('ATH', x + 47, y - 143 + w * .6, 25, '#fff');
+}
+function hamster(x, y, wx) {
+  const cw = HAM.naturalWidth / 6, chh = HAM.naturalHeight / 4; if (!cw) return;
+  const dead = s.end === 'dead', win = s.end === 'win', menu = state === 'menu', low = !dead && s.ground && (s.slide > 0 || s.duckHeld), col = dead ? 4 : win || menu ? 5 : 3, H = 70;
+  if (dead && s.why === 'gap') y += Math.min(400, deadT * deadT * 900);
+  let rot = 0, kx = 1, ky = 1, bob = 0;
+  if (s.ground && !dead) {
+    if (menu) bob = Math.abs(Math.sin(clock * 5)) * 8;
+    else if (win) bob = Math.abs(Math.sin(clock * 7)) * 18;
+    else { const sl = (S.lineY(T.X, T.Y, wx + 14) - S.lineY(T.X, T.Y, wx - 14)) / 28; rot = -Math.atan(sl) * .8; const c = wx * .055; if (!low) { bob = Math.abs(Math.sin(c)) * 6; rot += Math.sin(c * 2) * .07; } }
+  } else if (!dead) rot = clamp(-s.vy / 2600, -.3, .35);
+  if (low) { kx = 1.22; ky = .5; }
+  kx *= 1 + squash * .6; ky *= 1 - squash;
+  if (s.safe > 0 && !dead && Math.floor(clock * 14) % 2) g.globalAlpha = .45;
+  g.save(); g.translate(x, y - bob); g.rotate(rot); g.scale(kx, ky); g.drawImage(HAM, col * cw, 0, cw, chh, -H / 2, -H + 4, H, H); g.restore(); g.globalAlpha = 1;
+  if (low) { g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 3; g.beginPath(); for (let q = 0; q < 3; q++) { const o = (clock * 300 + q * 23) % 50; g.moveTo(x - 34 - o, y - 8 - q * 9); g.lineTo(x - 52 - o, y - 8 - q * 9); } g.stroke(); }
+  if (s.shield && !dead) { g.strokeStyle = `rgba(143,233,255,${.65 + Math.sin(clock * 6) * .2})`; g.lineWidth = 3.5; g.beginPath(); g.ellipse(x, y - 28 * ky, 40, 40 * (low ? .6 : 1), 0, 0, 7); g.stroke(); }
+}
+function hud(x) {
+  const k = T.C[S.idx(T.X, clamp(x, 0, T.end - 1))], f = clamp(x / T.end, 0, 1), b = bests()[T.id], m = 16, w = VW - m * 2;
+  // progress
+  g.fillStyle = 'rgba(22,10,44,.7)'; rr(m, 14, w, 12, 6); g.fill(); g.fillStyle = '#f7931a'; rr(m + 2, 16, Math.max(8, (w - 4) * f), 8, 4); g.fill();
+  if (b && b.days > 3) { g.fillStyle = '#fff'; g.fillRect(m + w * Math.min(.995, T.X[Math.min(b.days, T.N)] / T.end) - 1.5, 11, 3, 18); }
+  label(s.score.toLocaleString('de-CH'), m, 50, 27, '#fff', null, 'left');
+  g.drawImage(coinC, VW - m - 26, 37, 26, 26); label(String(s.coins), VW - m - 32, 50, 22, '#ffdf8a', null, 'right');
+  for (let q = 0; q < s.shield; q++) diamond(VW - m - 14 - q * 32, 84, 11);
+  // where in history are we
+  const t1 = nice(k.day), t2 = usd(k.c), up = k.c >= k.o; g.font = `900 15px ${FONT}`; const w1 = g.measureText(t1).width, w2 = g.measureText(t2).width, W = w1 + w2 + 54, bx = VW - W - 12, by = VH - 44;
+  g.fillStyle = 'rgba(22,10,44,.82)'; rr(bx, by, W, 32, 16); g.fill(); label(t1, bx + 16, by + 16, 15, '#fff', null, 'left'); label((up ? '▲ ' : '▼ ') + t2, bx + W - 14, by + 16, 15, up ? '#7dffbe' : '#ffa3b1', null, 'right');
+  const pop = (o, d) => o && clock - o.a < d ? clamp(Math.min((clock - o.a) * 8, (d - clock + o.a) * 4), 0, 1) : 0;
+  let q = pop(newsNow, 2.6); if (q) { g.globalAlpha = q; let z = VW < 640 ? 17 : 20; g.font = `900 ${z}px ${FONT}`; z = Math.min(z, z * (VW - 60) / g.measureText(newsNow.t).width); label(newsNow.t, VW / 2, 118 - (1 - q) * 12, z, '#fff', 'rgba(247,120,10,.94)'); }
+  q = pop(tin, 1.7); if (q) { g.globalAlpha = q; label(tin.t, VW / 2, 158, 17, '#0b2a3a', '#a5efff'); } g.globalAlpha = 1;
+  if (film && state === 'run') label('WIEDERHOLUNG · tippen zum Beenden', VW / 2, VH - 74, 15, '#fff', 'rgba(22,10,44,.85)');
+  if (wait > 0) label(String(Math.ceil(wait / .4)), VW / 2, VH * .34, 90, '#fff');
+}
+
+// ---------------------------------------------------------------- loop
+let last = 0;
+function frame(ts) {
+  const dt = clamp((ts - last) / 1000 || 0, 0, .1); last = ts;
+  // weak device: if many frames come late, draw with fewer pixels instead of stuttering
+  if (state === 'run' && !paused && dt < .09) { seen++; if (dt > .021) slow++; if (seen >= 90) { if (slow > 30 && quality > .55) { quality *= .8; fit(); } seen = slow = 0; } } step(dt); draw(); requestAnimationFrame(frame);
+}
+function step(dt) {
+  if (paused || !T) return;
+  clock += dt;
+  if (wait > 0) { wait = Math.max(0, wait - dt); return; }
+  if (state === 'run') { music(); acc += dt; const h = 1 / S.TPS; while (acc >= h && state === 'run') { acc -= h; tick(); } }
+  else if (state === 'end') { const b = deadT; deadT += dt; const at = s.end === 'win' ? 1.6 : .65; if (b < at && deadT >= at) showResult(); }
+  const ty = s.y * .45 + S.lineY(T.X, T.Y, s.x + VW * .3) * .55; camY += (ty - camY) * (1 - Math.exp(-dt * 5));
+  shake = shake > .3 ? shake * Math.exp(-dt * 9) : 0; flash = Math.max(0, flash - dt * 2.5); squash *= Math.exp(-dt * 12);
+  for (let i = parts.length; i--;) { const p = parts[i]; p.t -= dt; if (p.t <= 0) { parts[i] = parts[parts.length - 1]; parts.pop(); continue; } p.vy -= p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; }
+}
+UI('mute').textContent = muted ? '🔇' : '🔊'; themeIcon();
+{ const b = wallet.load(); if (b === -1) toast('Willkommen! 500 Sats Startguthaben (Spielgeld).'); else if (b > 0) toast(`Tagesbonus: +${b} Sats`); }
+BG.onload = prep; new ResizeObserver(fit).observe(cv); fit(); if (document.fonts) document.fonts.ready.then(prep);
+UI('start').disabled = true;
+fetch('assets/btc-daily.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => { data = d; UI('start').disabled = false; showMenu(); }).catch(() => toast('Kursdaten konnten nicht geladen werden. Bitte neu laden.', 9000));
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

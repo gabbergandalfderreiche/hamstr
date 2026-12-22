@@ -18,6 +18,7 @@ const nextConfig: NextConfig = {
       { source: "/games/hodl-boom", destination: "/games/hodl-boom/index.html" },
       { source: "/games/tanks", destination: "/games/tanks/index.html" },
       { source: "/games/rekt-burger", destination: "/games/rekt-burger/index.html" },
+      { source: "/games/candle-runner", destination: "/games/candle-runner/index.html" },
     ];
   },
   turbopack: {
