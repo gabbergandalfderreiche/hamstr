@@ -198,7 +198,7 @@
   @media (max-width:365px){ .brand b{display:none} }
   @media (max-width:430px){.brand b{display:none}}
 </style>
-<script src="/games/look.js?v=2"></script>
+<script src="/games/look.js?v=3"></script>
 <script>
   (function(){try{var t=localStorage.getItem('hamstr-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}})();
 </script>
@@ -346,8 +346,8 @@ function toast(msg, ms = 2600) {
 const CHARS = ['hamstr', 'sora', 'kuro', 'yuki'];
 const IMG = {};
 // customer sprite atlas (hamsters in three moods + hats); rects are [x, y, w, h]
-const SHEET = new Image(); SHEET.src = 'assets/customers.webp';
-const SPR = {"hamstr-wait":[4,19,247,218],"sora-wait":[262,21,244,213],"kuro-wait":[519,22,242,211],"yuki-wait":[775,22,242,211],"hamstr-happy":[1,271,254,226],"sora-happy":[261,274,245,220],"kuro-happy":[516,276,247,216],"yuki-happy":[772,276,247,216],"hamstr-angry":[0,527,256,226],"sora-angry":[260,528,247,223],"kuro-angry":[516,530,248,220],"yuki-angry":[772,530,248,220],"cap":[11,814,233,164],"crown":[277,812,214,167],"hood":[775,773,241,246]};
+const SHEET = new Image(); SHEET.src = 'assets/customers.webp?v=2';
+const SPR = {"hamstr-wait":[3,3,211,192],"sora-wait":[259,3,211,193],"kuro-wait":[515,3,212,193],"yuki-wait":[771,3,211,193],"hamstr-happy":[3,259,210,216],"sora-happy":[259,259,211,215],"kuro-happy":[515,259,211,215],"yuki-happy":[771,259,212,215],"hamstr-angry":[3,515,250,192],"sora-angry":[259,515,249,192],"kuro-angry":[515,515,249,192],"yuki-angry":[771,515,249,192],"cap":[3,771,207,164],"crown":[259,771,229,169],"laser":[515,771,244,108],"hood":[771,771,221,210]};
 function sprite(k, x, y, w) {
   const r = SPR[k]; if (!r || !SHEET.complete || !SHEET.naturalWidth) return false;
   ctx.drawImage(SHEET, r[0], r[1], r[2], r[3], x - w / 2, y, w, w * r[3] / r[2]); return true;
@@ -383,7 +383,7 @@ const TOPS = {
 const TOP_IDS = ['cheese', 'salad', 'ketchup'];
 const PRICE = { burger:5, top:1, dbl:3, fries:3, drink:3 };
 const COOK_OK = 5, COOK_BURN = 12, FRY_T = 3.6, FILL_T = 1.5, COIN_AUTO = 9;
-const ACCS = ['none', 'none', 'cap', 'shades', 'laser', 'beanie'];
+const ACCS = ['none', 'none', 'none', 'cap', 'cap', 'laser', 'beanie', 'shades', 'round', 'hearts', 'pixel', 'moustache', 'monocle', 'patch', 'ski', 'straw', 'builder', 'cowboy', 'flowers', 'headband', 'party'];
 const SAY = {
   arrive: ['Einmal das Bärenmarkt-Menü.', 'Zahle in Sats, ok?', 'Wen Burger?', 'Rabatt für HODLer?', 'Bitte schnell, mein Hebel läuft.', 'Nicht dein Grill, nicht dein Burger.', 'Ich bin nur hier, bis mein Altcoin pumpt.', 'Gm! Hunger.', 'Ich hab bei 69k gekauft. Den Burger auch?'],
   happy: ['WAGMI!', 'Bullisch!', 'LFG!', 'To the moon!', '10/10, würde wieder kaufen.', 'Besser als mein Portfolio.', 'Diamond Hands, Burger Hands!'],
@@ -490,7 +490,7 @@ let progress = store.get('rektburger-progress', { unlocked: 1, stars: Array(DAYS
 let selDay = Math.min(progress.unlocked, DAYS.length) - 1;
 let bgCv = document.createElement('canvas'), bgDirty = true;
 // painted backdrops per location (focus point fx/fy = what stays in view when cropped)
-const BGIMG = { gasse: { src: 'assets/bg-gasse.webp', fx: .52, fy: .42 } };
+const BGIMG = { gasse: { src: 'assets/bg-gasse.webp', fx: .52, fy: .42 }, konf: { src: 'assets/bg-konf.webp', fx: .5, fy: .41 }, mine: { src: 'assets/bg-mine.webp', fx: .5, fy: .4 }, mond: { src: 'assets/bg-mond.webp', fx: .5, fy: .43 } };
 for (const k in BGIMG) { const im = new Image(); im.onload = () => { bgDirty = true; }; im.src = BGIMG[k].src; BGIMG[k].im = im; }
 function photoBg(g, kind, top) {
   const b = BGIMG[kind]; if (!b || !b.im.complete || !b.im.naturalWidth) return false;
@@ -935,7 +935,7 @@ function endShift(fired) {
 }
 function showResult(stars, pass, fired, sats) {
   const last = day + 1 >= DAYS.length, locDone = pass && (day % 3 === 2);
-  const lk = HLook.mine(); HLook.put(UI('resImg'), lk, pass ? 'cheer' : 'ko');
+  const lk = HLook.mine(); HLook.put(UI('resImg'), lk, pass ? 'cheer' : 'ko', !!pass);
   [...UI('resStars').children].forEach((el, i) => { el.classList.toggle('on', i < stars); el.style.animationDelay = `${0.15 + i * 0.2}s`; });
   UI('resTitle').textContent = pass ? (last ? 'Mond erreicht! 🚀' : locDone ? 'Beförderung!' : stars === 3 ? 'Perfekte Schicht!' : stars === 2 ? 'Starke Schicht!' : 'Geschafft!') : fired ? 'Zu viele sauer!' : 'Knapp daneben!';
   UI('resSub').textContent = fired ? 'Drei Kunden sind hungrig abgezogen. Tipp: Pattys vorbraten und Brötchen bereitlegen.'
@@ -1205,7 +1205,7 @@ function neonChart(g, x, y, w, h) {
   g.restore();
 }
 function drawLiveScenery() {
-  if (loc.bg === 'mine') {
+  if (loc.bg === 'mine' && !BGIMG.mine.im.naturalWidth) {
     for (let x = 20, k = 0; x < W; x += 150) for (let y = 62; y < L.counter - 20; y += 34, k++) {
       const on = Math.sin(time * 6 + k * 1.7) > 0;
       ctx.fillStyle = on ? '#5cff6a' : '#1d4a22'; ctx.fillRect(x + 48, y + 10, 6, 6);
@@ -1396,7 +1396,7 @@ function drawCustomer(c) {
   let drawn = false;
   ctx.save();
   if (mood === 'angry' && c.mood === 'angry') { ctx.shadowColor = 'rgba(229,57,53,.85)'; ctx.shadowBlur = 18; }
-  drawn = sprite(`${c.char}-${mood}`, x, y, sw * (SPR[`${c.char}-${mood}`] ? SPR[`${c.char}-${mood}`][2] / 247 : 1));
+  drawn = sprite(`${c.char}-${mood}`, x, y, sw * (SPR[`${c.char}-${mood}`] ? SPR[`${c.char}-${mood}`][2] / 211 : 1));
   ctx.restore();
   if (!drawn) {
     const im = IMG[`${c.char}-${c.state === 'out' && c.mood === 'happy' ? 'wink' : 'idle'}`];
@@ -1421,8 +1421,12 @@ function drawCustomer(c) {
     ctx.fillStyle = '#8b6cf0'; ctx.beginPath(); ctx.ellipse(hx, hy + 3, s * .37, s * .21, 0, Math.PI, 0); ctx.fill();
     ctx.fillStyle = '#6a4fd0'; rr(ctx, hx - s * .4, hy - s * .02, s * .8, s * .08, 8); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(hx, hy - s * .2, s * .055, 0, 7); ctx.fill(); ctx.stroke();
+  } else if (c.acc === 'laser' && drawn) {
+    sprite('laser', hx, y + s * .19, s * (.98 + Math.sin(time * 14) * .04));
+  } else if (HLook.ITEMS[c.acc] && drawn) {   // things from the Hamstr shop
+    HLook.wear(ctx, { [HLook.ITEMS[c.acc].slot]: c.acc }, 'guest', x - s * .56, y, s * 1.12);
   } else if (c.acc === 'shades' || c.acc === 'laser') {
-    const ey = y + s * .44;
+    const ey = y + s * .4;
     if (c.acc === 'laser') {
       ctx.globalCompositeOperation = 'lighter';
       for (const d of [-1, 1]) { const g = ctx.createLinearGradient(hx + d * s * .16, ey, hx + d * s * .7, ey - s * .5); g.addColorStop(0, 'rgba(255,40,40,.9)'); g.addColorStop(1, 'rgba(255,40,40,0)'); ctx.strokeStyle = g; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(hx + d * s * .16, ey); ctx.lineTo(hx + d * s * .7, ey - s * .5); ctx.stroke(); }
@@ -1787,7 +1791,7 @@ function drawStreet(I, g, cw, ch, u, t, sx, sy) {
       const squash = t < 2.7 ? 1 - Math.sin(span(t, 2.4, 2.7) * Math.PI) * .18 : 1;
       const mood = t < 6 ? 'wait' : t < 10.1 ? 'angry' : 'happy';
       const r = SPR[`hamstr-${mood}`];
-      if (r && SHEET.complete) { const w = 240, h = w * r[3] / r[2] * squash; g.drawImage(SHEET, r[0], r[1], r[2], r[3], 60 - w / 2, 175 - h + 20, w, h); }
+      if (r && SHEET.complete) { const w = 240 * r[2] / 211, h = w * r[3] / r[2] * squash; g.drawImage(SHEET, r[0], r[1], r[2], r[3], 60 - w / 2, 175 - h + 20, w, h); }
       // dazed stars
       if (t < 6) for (let k = 0; k < 3; k++) { const a = t * 4 + k * 2.1; star(g, 60 + Math.cos(a) * 90, 20 + Math.sin(a) * 22, 13); }
       // personal rain cloud

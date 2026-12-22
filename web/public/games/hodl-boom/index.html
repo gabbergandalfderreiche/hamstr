@@ -307,7 +307,7 @@
   @media (max-width:430px){.brand b{display:none}}
   @media (max-width:360px){.pc{min-width:0;overflow:hidden}}
 </style>
-<script src="/games/look.js?v=2"></script>
+<script src="/games/look.js?v=3"></script>
 <script>
   // theme before first paint (shared with /games)
   (function(){try{var t=localStorage.getItem('hamstr-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}})();
@@ -562,7 +562,7 @@ let grid, crateKind, pupGrid, flameGrid, iceGrid, bombs, players, particles, exp
 let state = 'menu';   // menu | intro | play | over
 let camX = 0;
 // online state (friend link). host = runs the game in this browser; guests only draw what the host sends.
-const net = { on:false, host:false, me:0, code:'', ws:null, dead:false, peers:new Set(), fill:true, inputs:{}, looks:{}, fx:[], sendT:0, lastIn:'', bombN:0, started:false, lastTick:99 };
+const net = { emoAt:{}, on:false, host:false, me:0, code:'', ws:null, dead:false, peers:new Set(), fill:true, inputs:{}, looks:{}, fx:[], sendT:0, lastIn:'', bombN:0, started:false, lastTick:99 };
 // looks: who plays which hamster (free choice in the shop), seat i keeps its place on the field
 const lookOf = i => net.on ? (i === net.me ? HLook.mine() : net.looks[i] || null) : i === 0 ? HLook.mine() : null;
 const castOf = seats => { const c = HLook.cast(seats.map(s => ({ i:s.i, look: s.bot ? null : lookOf(s.i) }))); return i => ROSTER.find(r => r.char === c[i]); };
@@ -1608,7 +1608,7 @@ function draw() {
   }
 
   drawParticles();
-  drawFlameTops();
+  drawFlameTops(); drawEmotes();
   if (state === 'intro') { ctx.setTransform(1, 0, 0, 1, 0, OY); drawCountdown(); }
   ctx.restore();
 }
@@ -1735,15 +1735,15 @@ function drawFlameTops() {
 }
 
 // pose with a light sticker rim, so every hamster stands out on the dark floor (built once per pose)
-const OPAD = 5, OTOP = 78, OSIDE = 30, HS = 128, OUTCACHE = {};
+const OPAD = 5, OTOP = 78, OSIDE = 40, HS = 128, OUTCACHE = {};
 function hamster(char, col, look) {
-  const id = char + col + (look ? [look.head, look.face, look.neck, HLook.ready].join() : '');
+  const id = char + col + (look ? [look.head, look.face, look.neck, look.back, HLook.ready].join() : '');
   if (OUTCACHE[id]) return OUTCACHE[id];
   if (!HAM.complete || !HAM.naturalWidth) return null;
   const row = ROSTER.findIndex(r => r.char === char);
   const c = document.createElement('canvas'); c.width = HS + OPAD*2 + OSIDE*2; c.height = HS + OPAD*2 + OTOP;
   const g = c.getContext('2d'), sil = document.createElement('canvas'), pic = document.createElement('canvas'); sil.width = pic.width = HS + OSIDE*2; sil.height = pic.height = HS + OTOP;
-  const pg = pic.getContext('2d'); pg.drawImage(HAM, col*HS, row*HS, HS, HS, OSIDE, OTOP, HS, HS); HLook.wear(pg, look, Object.keys(POSE)[col], OSIDE, OTOP, HS);
+  const pg = pic.getContext('2d'); HLook.behind(pg, look, Object.keys(POSE)[col], OSIDE, OTOP, HS, 122); pg.drawImage(HAM, col*HS, row*HS, HS, HS, OSIDE, OTOP, HS, HS); HLook.wear(pg, look, Object.keys(POSE)[col], OSIDE, OTOP, HS);
   const sg = sil.getContext('2d'); sg.drawImage(pic, 0, 0);
   sg.globalCompositeOperation = 'source-in'; sg.fillStyle = '#fff4e2'; sg.fillRect(0, 0, HS + OSIDE*2, HS + OTOP);
   for (let a = 0; a < 16; a++) { const t = a / 16 * Math.PI * 2; g.drawImage(sil, OPAD + Math.cos(t)*3.5, OPAD + Math.sin(t)*3.5); }
@@ -1775,6 +1775,9 @@ function drawPlayer(p) {
   sx *= Math.min(1, sp * 1.6) * el; sy *= Math.min(1, sp * 1.6) * el;
   if (!p.alive) { const d = Math.min(1, p.deadT / .45); bob = Math.sin(d * Math.PI) * 26; rot = Math.sin(p.deadT * 9) * .07; sx = 1; sy = p.deadT > .45 && p.deadT < .6 ? .88 : 1; alpha = 1 - Math.max(0, (p.deadT - 1.1) / 0.5); }
   if (p.inv > 0 && Math.floor(time * 16) % 2) alpha *= 0.45;
+
+  if (p.alive && p.look && p.look.win && p.celebrate) HLook.win(ctx, p.look.win, cx, base + 4, size, time - (p.winT || (p.winT = time))); else p.winT = 0;
+  if (p.alive && p.look && p.look.pet) { const q = HLook.leash(p, cx, base + 1, T * (p.look.back ? .85 : .62)); HLook.pet(ctx, p.look.pet, q.x, q.y, T * .62, q.d, time + p.id, !q.go); }
 
   // shadow
   ctx.fillStyle = 'rgba(122,64,20,.22)';
@@ -1818,6 +1821,7 @@ function drawPlayer(p) {
     ctx.fillText(label, cx, ty - 7);
   }
 }
+function drawEmotes() { for (const p of players) if (p.emo) { const r = renderPos(p), x = Math.min((r.x + .5) * T + 12, COLS * T - T * 1.35), y = Math.max((r.y + .1) * T, T * 1.25); if (!HLook.emote(ctx, p.emo.id, x, y, T * 1.35, (performance.now() - p.emo.at) / 1000)) p.emo = null; } }
 
 function drawParticles() {
   for (const q of particles) {
@@ -1988,7 +1992,7 @@ function showResult(winner, aliveCount) {
   if (state !== 'over') return;
   const champ = winner && wins[winner.id] >= WIN_TARGET;
   const you = winner && (net.on ? winner.id === net.me : !winner.bot);
-  HLook.put(UI('resImg'), winner ? { ...winner.look, c:winner.char } : { c:'kuro' }, winner ? 'cheer' : 'ko');
+  HLook.put(UI('resImg'), winner ? { ...winner.look, c:winner.char } : { c:'kuro' }, winner ? 'cheer' : 'ko', !!winner);
   if (winner) {
     UI('resTitle').innerHTML = champ ? `<span style="color:${winner.color}">${winner.name}</span> ist Champion!` : `<span style="color:${winner.color}">${winner.name}</span> holt die Runde!`;
     UI('resSub').textContent = champ ? (you ? 'Diamond Paws. Du hast den ganzen Bau gestapelt. 💎' : winner.bot ? 'Die CPU hodlt besser. Revanche?' : `${winner.name} hodlt besser. Revanche?`)
@@ -2133,6 +2137,10 @@ function lostConnection(msg) {
   renderLobby();
 }
 
+// emotes: seen by everyone in the room, the host passes them on
+function showEmote(seat, id) { const p = players && players.find(q => q.id === seat); if (p && HLook.isEmote(id)) { p.emo = { id, at: performance.now() }; sfx('pick'); } }
+HLook.emoteBar(id => { showEmote(net.on ? net.me : 0, id); if (net.on) netSend(net.host ? { t:'e', i: net.me, e: id } : { t:'e', e: id }); }, () => state !== 'menu' && !paused && !net.dead);
+function hostEmote(from, id) { const n = performance.now(); if (!HLook.isEmote(id) || n - (net.emoAt[from] || 0) < 800) return; net.emoAt[from] = n; showEmote(from, id); netSend({ t:'e', i: from, e: id }); }
 function onNet(m) {
   switch (m.t) {
     case 'welcome':
@@ -2158,6 +2166,7 @@ function onNet(m) {
     }
     case undefined:
       if (net.host && m.from !== undefined && m.m && m.m.t === 'look' && net.peers.has(m.from)) { net.looks[m.from] = HLook.clean(m.m.l); hostBroadcastLobby(); }
+      if (net.host && m.from !== undefined && m.m && m.m.t === 'e') hostEmote(m.from, m.m.e);
       if (net.host && m.from !== undefined && m.m && m.m.t === 'i') {
         const inp = net.inputs[m.from] || (net.inputs[m.from] = { d:'', b:0, seen:0 });
         inp.d = DIRS[m.m.d] ? m.m.d : '';
@@ -2166,6 +2175,7 @@ function onNet(m) {
       }
       break;
     // ---- guest side
+    case 'e': if (!net.host && m.i !== net.me) showEmote(m.i, m.e); break;
     case 'lobby':
       if (net.host) break;
       net.peers = new Set(m.peers); net.fill = m.fill; net.looks = m.looks || {}; net.started = m.started;

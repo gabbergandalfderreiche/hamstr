@@ -378,7 +378,7 @@
   @media (pointer:coarse) and (min-width:561px) and (min-height:561px){ .cg button{width:52px;height:50px;font-size:22px} #fire{min-height:58px;padding:0 34px} }
   @media (max-width:430px){.brand b{display:none}}
 </style>
-<script src="/games/look.js?v=2"></script>
+<script src="/games/look.js?v=3"></script>
 <script>
   // theme before first paint (shared with /games)
   (function(){try{var t=localStorage.getItem('hamstr-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}})();
@@ -653,7 +653,7 @@ const MAPS = [
   { id:'vulkan', focus:.52, name:'Liquidations-Vulkan', info:'Die Lava steigt! Wer zu tief steht, wird liquidiert.', grav:420, wind:1, soft:1, fall:'ember', night:true, lava:true,
     pal:{ dirt:['#5a3436','#432529','#2f181c','#1b0c10'], crust:'#ff8a34', crustDark:'#a83618', speck:'rgba(255,120,50,.5)', outline:'#14070a', smoke:'#8a6a66' } },
 ];
-const PAINTED = ['tokyo', 'vulkan', 'mond', 'farm'];   // e.g. ['fuji', 'tokyo'] -> assets/map-fuji.webp, assets/map-tokyo.webp
+const PAINTED = ['fuji', 'tokyo', 'vulkan', 'mond', 'farm'];   // id -> assets/map-<id>.webp
 const BACKDROP = {};
 for (const id of PAINTED) { const im = BACKDROP[id] = new Image(); im.onload = () => { if (MAP.id === id) renderSky(); }; im.src = `assets/map-${id}.webp`; }
 let MAP = MAPS[0], C = MAP.pal, GRAV = MAP.grav;
@@ -750,7 +750,7 @@ function setWorld(dims) {
 let terrainDirty = true, turnN = 0;
 let bot = null;
 // online (see "Online" below): the host's browser runs the match, guests mirror it
-const net = { on:false, host:false, me:0, code:'', ws:null, dead:false, peers:new Set(), bots:1, looks:{}, fx:[], sendT:0, fired:false, lastAim:'', aimT:0, beat:0, sendHm:false, lastSnapAt:0, lastStep:0 };
+const net = { emoAt:{}, on:false, host:false, me:0, code:'', ws:null, dead:false, peers:new Set(), bots:1, looks:{}, fx:[], sendT:0, fired:false, lastAim:'', aimT:0, beat:0, sendHm:false, lastSnapAt:0, lastStep:0 };
 // looks: who plays which hamster (free choice in the shop), seat i keeps its place on the field
 const lookOf = i => net.on ? (i === net.me ? HLook.mine() : net.looks[i] || null) : i === 0 ? HLook.mine() : null;
 const castOf = seats => { const c = HLook.cast(seats.map(s => ({ i:s.i, look: s.bot ? null : lookOf(s.i) }))); return i => ROSTER.find(r => r.char === c[i]); };
@@ -1612,7 +1612,7 @@ function tankSprite(g, char, angleDeg, tilt, recoil, alive, pose, bob, look) {
   if (!alive) { spr(g, 'wreck', 0, -24, 66); return true; }
   // the hamster leans away from the barrel, so you always see where it points
   const im = IMG[`${char}-${pose}`], lean = -8 * Math.cos(angleDeg * Math.PI / 180), k = pose === 'cheer' ? 1.12 : 1;
-  if (im && im.complete) { g.drawImage(im, lean - 22 * k, -67 - (k - 1) * 56 + bob, 44 * k, 44 * k); HLook.wear(g, look, pose, lean - 22 * k, -67 - (k - 1) * 56 + bob, 44 * k); }
+  if (im && im.complete) { HLook.behind(g, look, pose, lean - 22 * k, -67 - (k - 1) * 56 + bob, 44 * k); g.drawImage(im, lean - 22 * k, -67 - (k - 1) * 56 + bob, 44 * k, 44 * k); HLook.wear(g, look, pose, lean - 22 * k, -67 - (k - 1) * 56 + bob, 44 * k); }
   g.save(); g.translate(0, -PIVOT_Y); g.rotate(-tilt - angleDeg * Math.PI / 180);
   const bw = BARREL + 6; spr(g, 'barrel', bw / 2 - 4 - recoil, 0, bw); g.restore();
   spr(g, hull, 0, -20, 62);
@@ -1620,6 +1620,14 @@ function tankSprite(g, char, angleDeg, tilt, recoil, alive, pose, bob, look) {
 }
 function drawTank(t) {
   drawTankExtras(t);
+  if (t.alive && t.look) {
+    if (t.look.win && t === champT && state === 'over') HLook.win(ctx, t.look.win, t.x, t.y - 26 * TS, 46 * TS, time - (t.winT || (t.winT = time))); else t.winT = 0;
+    if (t.look.pet) { // sits behind the tank, on the side away from the barrel
+      const sd = t.angle > 90 ? 1 : -1, ok = d => { const x = t.x + d * 52 * TS; return x > 14 && x < W - 14 && Math.abs(groundAt(x) - t.y) < 42; }, by = ok(sd) || ok(-sd);
+      const to = by ? t.x + (ok(sd) ? sd : -sd) * 52 * TS : clamp(t.x + sd * 40 * TS, 14, W - 14), was = t.petX ?? to; t.petX = Math.abs(to - was) > 200 ? to : was + clamp((to - was) * .12, -3, 3);
+      const go = Math.abs(to - t.petX) > 2; HLook.pet(ctx, t.look.pet, t.petX, (by ? groundAt(t.petX) : t.y) + 2, 34 * TS, go ? to - t.petX : t.angle > 90 ? -1 : 1, time + t.id, !go);
+    }
+  }
   const tilt = t.alive ? tankTilt(t) : 0.25;
   ctx.save();
   ctx.translate(t.x, t.y);
@@ -1664,6 +1672,8 @@ function drawTank(t) {
   if (!t.alive) return;
   drawTankLabel(t);
 }
+function drawEmotes() { for (const t of tanks) if (t.emo && !HLook.emote(ctx, t.emo.id, Math.min(t.x + 18, W - 66 * pxE()), Math.max(t.y - 62, 70 * pxE()), 62 * pxE(), (performance.now() - t.emo.at) / 1000)) t.emo = null; }
+const pxE = () => clamp(pxK(), 1, 1.8);
 function drawTankLabel(t) {
   // hp bar + name
   const by = t.y - 108 - HLook.top(t.look) * 50, lk = clamp(pxK() * .82, 1, 1.75);
@@ -1833,7 +1843,7 @@ function draw() {
   drawAim();
   for (const s of shots) drawShot(s);
   drawBlasts();
-  drawParticles();
+  drawParticles(); drawEmotes();
   drawBanner();
   ctx.restore();
 }
@@ -1970,7 +1980,7 @@ function showShopFor(t) {
   shopT = t; shopUndo = []; shopTab = 'w';
   const solo = selH === 1, w = shopWinner, who = solo ? 'Du' : t.name;
   UI('shImg').hidden = solo;
-  HLook.put(UI('shImg'), { ...t.look, c:t.char }, w === t ? 'cheer' : 'new');
+  HLook.put(UI('shImg'), { ...t.look, c:t.char }, w === t ? 'cheer' : 'new', w === t);
   UI('shImg').style.borderColor = t.color;
   UI('shRound').textContent = `Runde ${roundNo} von ${rounds} vorbei`;
   UI('shTitle').textContent = solo ? 'Waffen-Shop' : `${t.name} kauft ein`;
@@ -2047,7 +2057,9 @@ function showMenu() {
   UI('menu').classList.remove('hidden'); UI('result').classList.add('hidden'); UI('pause').classList.add('hidden'); UI('shop').classList.add('hidden');
   renderMenu(); renderCtrl();
 }
+let champT = null;   // gets the victory effect
 function endMatch(winner) {
+  champT = winner;
   state = 'over'; cur = null; renderCtrl();
   if (net.on && net.host) netSend({ t:'res', w: winner ? winner.id : -1 });
   const you = winner && local(winner), solo = selH === 1 && !net.on, paid = solo || net.on;
@@ -2056,7 +2068,7 @@ function endMatch(winner) {
   if (you && solo) pay += pot;
   if (paid && pay > 0) wallet.add(pay);
   setTimeout(() => {
-    HLook.put(UI('resImg'), winner ? { ...winner.look, c:winner.char } : { c:'kuro' }, winner ? 'cheer' : 'ko');
+    HLook.put(UI('resImg'), winner ? { ...winner.look, c:winner.char } : { c:'kuro' }, winner ? 'cheer' : 'ko', !!winner);
     if (winner) {
       UI('resTitle').innerHTML = `<span style="color:${winner.color}">${winner.name}</span> ${you && (solo || net.on) ? 'gewinnt, das bist du!' : 'gewinnt!'}`;
       UI('resSub').textContent = you ? (paid ? 'Dip gekauft, Gegner getankt. Sauber gezielt.' : 'Letzter Panzer im Feld.')
@@ -2184,6 +2196,10 @@ function lostConnection(msg) {
   renderLobby();
 }
 
+// emotes: seen by everyone in the room, the host passes them on
+function showEmote(seat, id) { const p = tanks.find(q => (net.on ? q.peer : q.id) === seat && (!net.on || !q.bot)); if (p && HLook.isEmote(id)) { p.emo = { id, at: performance.now() }; sfx('coin'); } }
+HLook.emoteBar(id => { showEmote(net.on ? net.me : 0, id); if (net.on) netSend(net.host ? { t:'e', i: net.me, e: id } : { t:'e', e: id }); }, () => state !== 'menu' && !paused && !net.dead && state !== 'shop');
+function hostEmote(from, id) { const n = performance.now(); if (!HLook.isEmote(id) || n - (net.emoAt[from] || 0) < 800) return; net.emoAt[from] = n; showEmote(from, id); netSend({ t:'e', i: from, e: id }); }
 function onNet(m) {
   switch (m.t) {
     case 'welcome':
@@ -2216,6 +2232,7 @@ function onNet(m) {
       if (net.host && m.from !== undefined && m.m) hostGuestMsg(m.from, m.m);
       break;
     // ---- guest side
+    case 'e': if (!net.host && m.i !== net.me) showEmote(m.i, m.e); break;
     case 'lobby':
       if (net.host) break;
       net.peers = new Set(m.peers); net.bots = m.bots; net.looks = m.looks || {};
@@ -2228,6 +2245,7 @@ function onNet(m) {
 }
 
 function hostGuestMsg(from, g) {
+  if (g.t === 'e') hostEmote(from, g.e);
   if (g.t === 'look' && net.peers.has(from)) { net.looks[from] = HLook.clean(g.l); hostBroadcastLobby(); }
   if ((g.t === 'a' || g.t === 'f') && state === 'aim' && cur && !cur.bot && cur.peer === from) {
     if (isFinite(g.a)) cur.angle = clamp(+g.a, 0, 180);

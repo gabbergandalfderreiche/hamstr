@@ -139,7 +139,7 @@
     .stats{margin:8px 0}#slide{width:80px;height:80px;left:14px;bottom:14px}
   }
 </style>
-<script src="/games/look.js?v=2"></script>
+<script src="/games/look.js?v=3"></script>
 <script>
   (function(){try{var t=localStorage.getItem('hamstr-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}})();
 </script>
@@ -359,7 +359,7 @@ function react(e) {
   else if (e === 'dead') { flash = .7; shake = 14; burst(s.x, s.y + 20, 26, ['#ff5a6e', '#ffd45e', '#fff'], 300); buzz(120); finish(); }
   else if (e === 'win') { for (let i = 0; i < 90; i++) parts.push({ x: s.x + fr(-120, 420), y: s.y + fr(160, 460), vx: fr(-60, 60), vy: fr(-60, 120), r: fr(3, 6), c: ['#ffd45e', '#f7931a', '#35e08c', '#ff7ab8', '#8fe9ff'][i % 5], t: fr(1.6, 3), g: 260 }); buzz([40, 40, 40, 40, 90]); finish(); }
 }
-let look = HLook.mine(), ribbon = [];   // looks only, the run itself does not know about them
+let look = HLook.mine(), ribbon = [], winAt = 0;   // looks only, the run itself does not know about them
 addEventListener('hamstr-look', () => { look = HLook.mine(); });
 let tin = null; const toastIn = t => tin = { t, a: clock };
 function burst(x, y, n, cs, v) { if (parts.length > 160) return; for (let i = 0; i < n; i++) { const vx = fr(-v, v), vy = fr(-v * .4, v); parts.push({ x, y, vx, vy, r: fr(2, 4.5), c: cs[i % cs.length], t: fr(.3, .7), g: 600 }); } }
@@ -379,7 +379,7 @@ const pct = d => Math.min(100, Math.floor(d / T.N * 100));
 UI('chs').addEventListener('click', e => { const b = e.target.closest('[data-ch]'); if (b) pickChapter(b.dataset.ch); });
 function showResult() {
   const r = film || lastRun, w = r.win, k = T.C[Math.min(T.N - 1, r.days)];
-  HLook.put(UI('resImg'), look, w ? 'cheer' : 'ko');
+  HLook.put(UI('resImg'), look, w ? 'cheer' : 'ko', !!w);
   UI('resTitle').textContent = w ? I.win : 'Rekt am ' + nice(k.day);
   const J = JOKES[s.why] || JOKES.gap;
   UI('resSub').textContent = w ? I.say(usd(T.C[T.N - 1][I.end || (I.dir > 0 ? 'h' : 'l')])) : `${J[s.t % J.length]} Kurs: ${usd(k.o)}`;
@@ -541,7 +541,11 @@ function draw() {
   for (let q = s.ii; q < T.items.length; q++) { const it = T.items[q]; if (it.x > camX + VW + 30) break; if (s.got[q]) continue;
     const cx = SX(it.x), cy = SY(it.y) + Math.sin(clock * 5 + it.x * .02) * 2.5;
     if (it.k) diamond(cx, cy, 19 + Math.sin(clock * 6) * 1.5); else { const w = 34 * (.62 + .38 * Math.abs(Math.cos(clock * 3 + it.x * .01))); g.drawImage(coinC, cx - w / 2, cy - 17, w, 34); } }
-  if (look.trail && state === 'run') { const l = ribbon[ribbon.length - 1]; if (!l || x - l[0] > 13) ribbon.push([x, y + 24]); if (ribbon.length > 13) ribbon.shift(); HLook.trail(g, look.trail, [...ribbon.map(p => [SX(p[0]), SY(p[1])]), [SX(x), SY(y + 24)]], 30); }
+  if ((look.trail || look.pet) && state === 'run') { const l = ribbon[ribbon.length - 1]; if (!l || x - l[0] > 13) ribbon.push([x, y + 24]); if (ribbon.length > 13) ribbon.shift(); }
+  if (look.pet && !s.end) { // the pet runs the same way a moment later
+    const px = x - 58, i = ribbon.findIndex(p => p[0] >= px), a = ribbon[i - 1], b = ribbon[i]; let py = state === 'run' && i > 0 ? a[1] + (b[1] - a[1]) * (px - a[0]) / (b[0] - a[0]) - 24 : null;
+    if (py === null) py = S.lineY(T.X, T.Y, Math.max(px, T.X[0])); HLook.pet(g, look.pet, SX(px), SY(py) + 2, 40, 1, clock, state !== 'run'); }
+  if (look.trail && state === 'run') { HLook.trail(g, look.trail, [...ribbon.map(p => [SX(p[0]), SY(p[1])]), [SX(x), SY(y + 24)]], 30); }
   hamster(SX(x), SY(y), x);
   for (const p of parts) { g.globalAlpha = clamp(p.t * 3, 0, 1); g.fillStyle = p.c; g.beginPath(); g.arc(SX(p.x), SY(p.y), p.r, 0, 7); g.fill(); } g.globalAlpha = 1;
   if (I.snow) snow(); else if (I.rain) rain();
@@ -607,7 +611,8 @@ function hamster(x, y, wx) {
   if (low) { kx = 1.22; ky = .5; }
   kx *= 1 + squash * .6; ky *= 1 - squash;
   if (s.safe > 0 && !dead && Math.floor(clock * 14) % 2) g.globalAlpha = .45;
-  g.save(); g.translate(x, y - bob); g.rotate(rot); g.scale(kx, ky); g.drawImage(HAM, col * cw, HLook.CHARS.indexOf(look.c) * chh, cw, chh, -H / 2, -H + 4, H, H); HLook.wear(g, look, dead ? 'ko' : col === 5 ? 'cheer' : 'side', -H / 2, -H + 4, H); g.restore(); g.globalAlpha = 1;
+  if (win && look.win) HLook.win(g, look.win, x, y + 4, H, clock - (winAt ||= clock)); else winAt = 0;
+  g.save(); g.translate(x, y - bob); g.rotate(rot); g.scale(kx, ky); HLook.behind(g, look, dead ? 'ko' : col === 5 ? 'cheer' : 'side', -H / 2, -H + 4, H); g.drawImage(HAM, col * cw, HLook.CHARS.indexOf(look.c) * chh, cw, chh, -H / 2, -H + 4, H, H); HLook.wear(g, look, dead ? 'ko' : col === 5 ? 'cheer' : 'side', -H / 2, -H + 4, H); g.restore(); g.globalAlpha = 1;
   if (low) { g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 3; g.beginPath(); for (let q = 0; q < 3; q++) { const o = (clock * 300 + q * 23) % 50; g.moveTo(x - 34 - o, y - 8 - q * 9); g.lineTo(x - 52 - o, y - 8 - q * 9); } g.stroke(); }
   if (s.shield && !dead) { g.strokeStyle = `rgba(143,233,255,${.65 + Math.sin(clock * 6) * .2})`; g.lineWidth = 3.5; g.beginPath(); g.ellipse(x, y - 28 * ky, 40, 40 * (low ? .6 : 1), 0, 0, 7); g.stroke(); }
 }
