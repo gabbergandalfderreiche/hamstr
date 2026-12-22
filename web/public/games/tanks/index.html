@@ -603,6 +603,8 @@ const $L = HL.t;   // $L(German, English)
 // Basics
 // ======================================================================
 let W = 1280, H = 720; // the world; phones in portrait get a taller, narrower one (see setWorld)
+let VW = W, VH = H, SC = 1; // what the canvas shows; squad battles play in a world SC times as wide and high, the camera moves over it
+const BIG = 1.4, cam = { x:0, y:0, z:1, id:-1, at:0, boom:null, last:0 };
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 cv.width = W; cv.height = H;
 const UI = id => document.getElementById(id);
@@ -746,7 +748,7 @@ function setMap(id) { MAP = MAPS.find(m => m.id === id) || MAPS[0]; C = MAP.pal;
 // three different maps per match; it always opens on the ice, where ground and background are easiest to tell apart
 function drawMaps() {
   const mix = a => a.map(v => [Math.random(), v]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
-  const first = 'farm';
+  const first = selM === 'team' ? pick(['farm', 'farm', 'tokyo', 'mond', 'vulkan']) : 'farm';
   return [first, ...mix(MAPS.map(m => m.id).filter(id => id !== first))];
 }
 
@@ -826,12 +828,13 @@ function tallWorld() {
   const s = fieldSpace();
   return clamp(Math.round(720 * s.h / s.w / 20) * 20, 720, 1100);
 }
-function setWorld(dims) {
+function setWorld(dims, scale) {
+  const sc = dims ? scale || 1 : squad > 1 ? BIG : 1;
   const portrait = innerHeight > innerWidth * 1.1 && innerWidth < 760;
-  const [w, h] = dims || (portrait ? [720, tallWorld()] : [1280, 720]);
-  if (w === W && h === H && heights.length === w) return false;
-  W = w; H = h;
-  cv.width = terrainCv.width = skyCv.width = W; cv.height = terrainCv.height = skyCv.height = H;
+  const [w, h] = dims || (portrait ? [720, tallWorld()] : [1280, 720]).map(v => Math.round(v * sc));
+  if (sc === SC && w === W && h === H && heights.length === w) return false;
+  W = w; H = h; SC = sc; VW = Math.round(W / SC); VH = Math.round(H / SC); Object.assign(cam, { x:0, y:0, z:1 / SC, boom:null });
+  cv.width = VW; cv.height = VH; terrainCv.width = skyCv.width = W; terrainCv.height = skyCv.height = H;
   heights = new Float32Array(W);
   renderSky();
   return true;
@@ -858,7 +861,66 @@ const getW = id => id === 'halfling' ? { ...WMAP.halving, id:'halfling', r:26, d
 // ======================================================================
 // Terrain
 // ======================================================================
+// Squad battles: every round another landform, mixed anew each time. All chance comes from one seed.
+const FORMS = {
+  inseln: $L('Inseln', 'Islands'), canyon: $L('Schlucht', 'Canyon'), treppe: $L('Terrassen', 'Terraces'), tuerme: $L('Felstürme', 'Rock towers'),
+  berg: $L('Großer Berg', 'Big mountain'), kessel: $L('Talkessel', 'Basin'), klippen: $L('Klippen', 'Cliffs'), wild: $L('Wildnis', 'Wilderness'),
+};
+let form = '', formSeed = 0, lastForms = [];
+function genForm(seed) {
+  let q = seed % 2147483646 + 1; const R = () => ((q = q * 16807 % 2147483647) - 1) / 2147483646, rr = (a, b) => a + R() * (b - a), ri = (a, b) => Math.floor(rr(a, b + 1));
+  const top = H * .33, sea = H - 62, deep = H - 24, low = sea - 46;   // top: highest summit, low: lowest dry land
+  const Y = k => low + (top - low) * k;                               // 0 = beach, 1 = summit
+  const ids = Object.keys(FORMS).filter(k => !lastForms.includes(k)); form = ids[Math.floor(R() * ids.length)];
+  const pts = []; let x = 0;                                          // corner points; the third value rounds the way there (1) or keeps it straight (0)
+  const to = (dx, y, soft = 1) => { x += dx; pts.push([x, y, soft]); };
+  const land = (w, k, k2 = k) => { to(rr(14, 40), Y(k), 1); to(w * .5, Y((k + k2) / 2 + rr(-.07, .07))); to(w * .5, Y(k2)); };
+  const n = Math.max(3, Math.round(W / 430));                         // how many big pieces fit
+  pts.push([0, Y(rr(.1, .6)), 1]);
+  if (form === 'inseln') { const m = n + ri(-1, 0) || 2, g = rr(110, 190); pts.length = 0; pts.push([0, Y(rr(.15, .5)), 1]); for (let i = 0; i < m; i++) { const w = (W - g * (m - 1)) / m * rr(.78, 1.12) - 60, k = rr(.12, .85); if (i) land(w, k, rr(.1, .7)); else { to(w * .5, Y(k)); to(w * .5, Y(rr(.1, .5))); } if (i < m - 1) { to(rr(24, 50), deep); to(g * rr(.5, .9), deep); } } }
+  else if (form === 'canyon') { const a = W * rr(.24, .36), b = W * rr(.26, .38), k = rr(.55, .95), k2 = rr(.4, .9); pts[0][1] = Y(k - rr(.1, .4)); to(a * .55, Y(k)); to(a * .45, Y(k - rr(0, .15))); to(rr(20, 60), Y(rr(.05, .2))); const m = (W - a - b); to(m * rr(.15, .25), deep); if (R() < .75) { to(rr(24, 60), Y(rr(.3, .7))); to(rr(60, 110), Y(rr(.3, .7))); to(rr(24, 60), deep); } x = Math.max(x, W - b - 70); to(20, Y(rr(.02, .15))); to(rr(20, 50), Y(k2)); to(b * .6, Y(k2 + rr(-.2, .05))); }
+  else if (form === 'treppe') { const m = ri(n + 1, n + 3); let k = rr(.0, .12); pts[0][1] = Y(k); const peak = R() < .45 ? ri(2, m - 2) : m; for (let i = 0; i < m; i++) { const w = W / m * rr(.7, 1.25); to(w, Y(k + rr(-.03, .03))); k = clamp(k + (i < peak ? 1 : -1) * rr(.12, .3), .02, 1); to(rr(4, 16), Y(k), 0); } }
+  else if (form === 'tuerme') { while (x < W - 40) { const w = rr(70, 170), k = rr(.35, 1); to(rr(14, 34), Y(k), 0); to(w, Y(k + rr(-.05, .05))); to(rr(14, 34), R() < .35 ? deep : Y(rr(0, .15)), 0); to(rr(40, 150), R() < .3 ? deep : Y(rr(0, .2))); } }
+  else if (form === 'berg') { const c = rr(.25, .75) * W; pts[0][1] = Y(rr(.05, .4)); to(c * rr(.35, .5), Y(rr(.02, .3))); if (R() < .6) { const l = (c - x) * .5; to(l * .4, Y(rr(.4, .6))); to(l * .6, Y(rr(.45, .6))); } x = Math.max(x + 40, c - 40); to(0, Y(rr(.85, 1))); to(rr(40, 110), Y(rr(.85, 1))); const l = W - x; if (R() < .6) { to(l * .2, Y(rr(.4, .65))); to(l * .2, Y(rr(.4, .65))); } to(l * .22, Y(rr(0, .2))); to(l * .2, Y(rr(0, .4))); }
+  else if (form === 'kessel') { const k = rr(.65, 1), a = W * rr(.14, .24); pts[0][1] = Y(k); to(a, Y(k - rr(0, .2))); to(rr(60, 150), Y(rr(.2, .4))); const e = W - a - rr(60, 180); const m = ri(2, n); for (let i = 1; i <= m; i++) { const px = x + (e - x) / (m - i + 1) * rr(.7, 1); to(Math.max(30, px - x), i === Math.ceil(m / 2) && R() < .7 ? deep : Y(rr(0, .4))); } x = Math.max(x, e); to(rr(40, 110), Y(rr(.6, 1))); to(a, Y(rr(.55, 1))); }
+  else if (form === 'klippen') { let k = rr(.1, .9); pts[0][1] = Y(k); while (x < W) { to(rr(100, 260), Y(clamp(k + rr(-.12, .12), 0, 1))); const nk = rr(0, 1); k = Math.abs(nk - k) < .25 ? (k > .5 ? k - .4 : k + .4) : nk; to(rr(6, 70), R() < .12 ? deep : Y(k), R() < .5 ? 0 : 1); } }
+  else { let k = rr(.1, .8); pts[0][1] = Y(k); while (x < W) { k = clamp(k + rr(-.55, .55), 0, 1); to(rr(50, 230), R() < .1 ? deep : Y(k), R() < .7 ? 1 : 0); } }
+  if (x < W + 2) to(W + 2 - x + 1, Y(rr(.1, .6)));
+  const flip = R() < .5;
+  for (let i = 0, j = 0; i < W; i++) {
+    while (j < pts.length - 2 && pts[j + 1][0] <= i) j++;
+    const [ax, ay] = pts[j], [bx, by, soft] = pts[j + 1]; let k = clamp((i - ax) / Math.max(1, bx - ax), 0, 1); if (soft) k = k * k * (3 - 2 * k);
+    heights[flip ? W - 1 - i : i] = ay + (by - ay) * k;
+  }
+  // the ground itself: small bumps everywhere, and what belongs to this place
+  const am = MAP.id === 'mond' ? 5 : rr(5, 12), ws = [90, 47, 23].map((l, i) => [am / (i + 1), 6.283 / (l * rr(.8, 1.3)), rr(0, 6.3)]);
+  if (MAP.id !== 'tokyo') for (let i = 0; i < W; i++) if (heights[i] < sea - 20) for (const [a, w, p] of ws) heights[i] -= a * Math.sin(i * w + p);
+  if (MAP.id === 'tokyo') {                                           // roofs follow the landform, with narrow alleys between the houses
+    for (let a = 0; a < W;) { const w = Math.round(rr(80, 200)), e = W - a - w < 80 ? W : a + w; let m = 0; for (let i = a; i < e; i++) m += heights[i]; m /= e - a; const wetHere = m > sea - 24, y = Math.min(low + 14, Math.round(m / 26) * 26 + rr(-9, 9));
+      for (let i = a; i < e; i++) heights[i] = wetHere ? deep : y; if (!wetHere && R() < .4 && w > 110) { const b = Math.round(a + rr(16, w - 70)), bw = rr(26, 48), bh = rr(24, 52); for (let i = b; i < Math.min(e, b + bw); i++) heights[i] -= bh; }
+      const g = Math.round(rr(10, 26)); if (R() < .6) for (let i = e; i < Math.min(W, e + g); i++) heights[i] = deep; a = e + g; if (e < W) for (let i = e; i < Math.min(W, a); i++) if (heights[i] < y) heights[i] = deep; }
+  } else if (MAP.id === 'mond' || MAP.id === 'vulkan') {              // craters; the volcano gets a few with a rim to hide behind
+    for (let k = 0, m = MAP.id === 'mond' ? ri(3, 6) : ri(1, 2); k < m; k++) { const cx = rr(.06, .94) * W, r = rr(38, 86), d = r * rr(.5, .8); for (let i = Math.max(0, Math.floor(cx - r * 1.6)); i < Math.min(W, cx + r * 1.6); i++) { const u = Math.abs(i - cx) / r; if (heights[i] < sea) heights[i] += u < 1 ? d * (1 - u * u) - 18 * u * u : -18 * Math.max(0, 1 - (u - 1) / .6); } }
+  } else if (MAP.id === 'farm') {                                     // ice spikes
+    for (let k = 0, m = ri(2, 5); k < m; k++) { const cx = rr(.05, .95) * W, hh = rr(50, 130), wd = rr(16, 34); for (let i = Math.max(0, Math.floor(cx - wd)); i < Math.min(W, cx + wd); i++) if (heights[i] < sea) heights[i] -= hh * (1 - Math.abs(i - cx) / wd); }
+  } else for (let k = 0, m = ri(1, 3); k < m; k++) { const cx = rr(.05, .95) * W, hh = rr(30, 80), wd = rr(50, 110); for (let i = 0; i < W; i++) if (heights[i] < sea) heights[i] -= hh * Math.exp(-(((i - cx) / wd) ** 2)); }   // round knolls
+  let dry = 0, hi = H, lo = 0;
+  for (let i = 0; i < W; i++) { heights[i] = clamp(heights[i], H * .27, H - 20); if (heights[i] < sea - 34) { dry++; lo = Math.max(lo, heights[i]); hi = Math.min(hi, heights[i]); } }
+  return dry > W * .6 && lo - hi > H * .17;
+}
+// dry places for everybody: thrown at random, as far apart as the land allows
+function spawnSpots(n) {
+  for (let gap = W / n * .92; ; gap *= .93) for (let tries = 0; tries < 30; tries++) {
+    const out = [];
+    for (let k = 0; k < 90 && out.length < n; k++) { const x = Math.round(rnd(80, W - 80)); let ok = !out.some(o => Math.abs(o - x) < gap); for (let i = x - 30; ok && i <= x + 30; i += 6) if (groundAt(i) > H - 62 - 40) ok = false; if (ok) out.push(x); }
+    if (out.length === n) return out; if (gap < 50) return null;
+  }
+}
 function genTerrain() {
+  if (squad > 1) {
+    for (let k = 0; k < 40; k++) { formSeed = Math.random() * 2147483646 | 0; if (genForm(formSeed)) break; }
+    lastForms = [form, ...lastForms].slice(0, 4); terrainDirty = true; return;
+  }
   const top = H * 0.44, bottom = H - (squad > 1 ? 92 : 58);
   const waves = (n, amp) => Array.from({ length: n }, (_, i) => ({ a: rnd(14, 60) * amp / (i * 0.7 + 1), f: rnd(0.6, 1.4) * (i + 1) * Math.PI * 2 / W, p: rnd(0, 6.3) }));
   const hills = (base, ws) => { for (let x = 0; x < W; x++) { let y = base; for (const w of ws) y -= w.a * Math.sin(x * w.f + w.p); heights[x] = y; } };
@@ -1013,7 +1075,7 @@ const pick2 = (r, a) => a[Math.floor(r() * a.length) % a.length];
 // petals, snow or embers drifting with the wind (only for the eye)
 function drawWeather() {
   const f = MAP.fall; if (!f) return;
-  const n = f === 'snow' ? 60 : 30;
+  const n = (f === 'snow' ? 60 : 30) * SC * SC | 0;
   for (let i = 0; i < n; i++) {
     const a = i * 137.5, sp = 26 + (i * 53) % 34, up = f === 'ember';
     let y = (a * 7.3 + time * sp * (f === 'snow' ? 1.6 : 1)) % (H + 40) - 20; if (up) y = H - y;
@@ -1041,19 +1103,19 @@ function renderTerrain() {
   g.lineTo(W, H); g.closePath();
   g.save();
   g.clip();
-  const gr = g.createLinearGradient(0, H * 0.46, 0, H);
+  const gr = g.createLinearGradient(0, H * (SC > 1 ? .36 : .46), 0, H);
   gr.addColorStop(0, C.dirt[0]); gr.addColorStop(0.45, C.dirt[1]); gr.addColorStop(0.75, C.dirt[2]); gr.addColorStop(1, C.dirt[3]);
   g.fillStyle = gr; g.fillRect(0, 0, W, H);
   // strata lines
   g.strokeStyle = 'rgba(0,0,0,.08)'; g.lineWidth = 3;
-  for (let k = 0; k < 6; k++) {
+  for (let k = SC > 1 ? -3 : 0; k < 6 * SC; k++) {
     g.beginPath();
     for (let x = 0; x <= W; x += 10) g.lineTo(x, H * 0.45 + k * 52 + Math.sin(x * 0.012 + k) * 10);
     g.stroke();
   }
   // seeds and coins in the ground (deterministic)
   let s = 99; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
-  for (let i = 0; i < 260; i++) {
+  for (let i = 0; i < 260 * SC * SC; i++) {
     let x = r() * W, y = H * 0.25 + r() * H * 0.75; const rot = r() * 3;
     if (MAP.id === 'tokyo') { x = Math.round(x / 22) * 22 + 6; y = Math.round(y / 26) * 26; if (i % 4) { g.fillStyle = i % 7 ? 'rgba(255,217,138,.75)' : 'rgba(127,232,255,.75)'; g.fillRect(x, y, 9, 13); } continue; }
     if (MAP.id === 'vulkan' && i % 5 === 0) { g.strokeStyle = 'rgba(255,110,40,.55)'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 12, y + 14 * r()); g.lineTo(x + 26, y - 8 + 20 * r()); g.stroke(); continue; }
@@ -1112,8 +1174,8 @@ function startRound() {
   crates = []; sinceCrate = 0; lap = 1; lapLeft = tanks.length; lavaY = shownLava = !wet() ? 1e4 : MAP.lava ? H - 34 : H - 62;
   const n = tanks.length;
   // random spawn slots so nobody always starts on the left
-  const slots = Array.from({ length: n }, (_, i) => i).sort(() => Math.random() - 0.5);
-  tanks.forEach((t, k) => { t.x = Math.round(W * (slots[k] + 0.5) / n + rnd(-.18, .18) * W / n); flatten(t.x, 28); if (groundAt(t.x) > lavaY - 30) for (let x = Math.max(0, t.x - 34); x <= Math.min(W - 1, t.x + 34); x++) heights[x] = H * .76; });
+  const slots = Array.from({ length: n }, (_, i) => i).sort(() => Math.random() - 0.5), spots = squad > 1 ? spawnSpots(n) : null;
+  tanks.forEach((t, k) => { t.x = spots ? spots[k] : Math.round(W * (slots[k] + 0.5) / n + rnd(-.18, .18) * W / n); flatten(t.x, 28); if (groundAt(t.x) > lavaY - 30) for (let x = Math.max(0, t.x - 34); x <= Math.min(W - 1, t.x + 34); x++) heights[x] = H * .76; });
   for (const t of tanks) if (t.k) { const q = lead(t); for (const f of ['maxHp', 'fuelMax', 'shieldNext', 'chutes']) t[f] = q[f]; }   // what the leader bought is for everyone
   for (const t of tanks) {
     Object.assign(t, { y:groundAt(t.x), vx:0, vy:0, air:false, say:null, falling:false, chute:false, hp:t.maxHp, shownHp:t.maxHp, alive:true, deadT:0, hurtT:0,
@@ -1126,7 +1188,7 @@ function startRound() {
   renderHud(true);
   ['menu','result','pause','lobby','shop'].forEach(id => UI(id).classList.add('hidden'));
   paused = false;
-  banner = { t:0, top: (rounds > 1 ? (roundNo === rounds ? $L('Letzte Runde', 'Final round') : $L(`Runde ${roundNo} von ${rounds}`, `Round ${roundNo} of ${rounds}`)) : $L('Eine Runde', 'One round')) + (squad > 1 ? $L(` · Trupps zu ${squad}`, ` · Squads of ${squad}`) : ''), name:MAP.name, info:MAP.info };
+  banner = { t:0, top: (rounds > 1 ? (roundNo === rounds ? $L('Letzte Runde', 'Final round') : $L(`Runde ${roundNo} von ${rounds}`, `Round ${roundNo} of ${rounds}`)) : $L('Eine Runde', 'One round')) + (squad > 1 ? ` · ${FORMS[form]}` : ''), name:MAP.name, info:MAP.info };
   nextTurn();
   if (net.on && net.host) hostSendRound();
 }
@@ -1145,7 +1207,7 @@ const CREW = [['Nugget', 'Pixel'], ['Dip', 'Fomo'], [$L('Krümel', 'Crumb'), 'Bl
 function mkTank(r, i, bot, x, peer, look, k = 0) {
   if (k && look) look = { ...look, pet:undefined };   // one pet per squad is enough
   return { id:i + k * 4, team:i, k, look: look || null, char:r.char, name: k ? CREW[i][k - 1] : r.name, color:r.color, bot, peer, x, y:groundAt(x), vy:0, falling:false, fallFrom:0,
-    hp:baseHp, shownHp:baseHp, maxHp:baseHp, alive:true, angle: x < W / 2 ? 50 : 130, power:60, fuel:FUEL, fuelMax:FUEL, wsel:'sat',
+    hp:baseHp, shownHp:baseHp, maxHp:baseHp, alive:true, angle: x < W / 2 ? 50 : 130, power:60, fuel:FUEL * (squad > 1 ? 1.5 : 1), fuelMax:FUEL * (squad > 1 ? 1.5 : 1), wsel:'sat',
     ammo: Object.fromEntries(WEAPONS.map(w => [w.id, rounds > 1 ? (START_MULTI[w.id] || 0) : w.n])), dmgDealt:0,
     tokens:START_TOK, wins:0, tDmg:0, rDmg:0, rKills:0, shield:0, shieldNext:0, chutes:0, chute:false, lastBy:null, gain:0, hurtT:0, deadT:0, tag: bot ? 'CPU' : (humans === 1 ? $L('DU', 'YOU') : `${i+1}P`) };
 }
@@ -1219,7 +1281,7 @@ function say(t, kind, i) { if (!t || !t.alive && kind !== 'own') return; const l
 function drawSay(t) {
   if (!t.say || !t.alive) return; const a = time - t.say.at; if (a > 2.3 || a < 0) { t.say = null; return; }
   const k = clamp(pxK() * .9, 1, 2), s = Math.min(1, a * 7) * (a > 2 ? (2.3 - a) / .3 : 1); ctx.save(); ctx.font = `900 15px ${FONT}`; const w = ctx.measureText(t.say.s).width + 24;
-  ctx.translate(clamp(t.x, w * k / 2 + 8, W - w * k / 2 - 8), Math.max(62 * k, t.y - 128 - HLook.top(t.look) * 50)); ctx.scale(k * s, k * s); ctx.lineWidth = 3; ctx.strokeStyle = '#2a1e14'; ctx.fillStyle = '#fff';
+  ctx.translate(clamp(t.x, cam.x + w * k / 2 + 8, cam.x + VW / cam.z - w * k / 2 - 8), Math.max(cam.y + 62 * k, t.y - 128 - HLook.top(t.look) * 50)); ctx.scale(k * s, k * s); ctx.lineWidth = 3; ctx.strokeStyle = '#2a1e14'; ctx.fillStyle = '#fff';
   rrect(-w / 2, -34, w, 28, 12); ctx.stroke(); ctx.fill(); ctx.beginPath(); ctx.moveTo(-7, -8); ctx.lineTo(0, 5); ctx.lineTo(8, -8); ctx.stroke(); ctx.fill(); ctx.fillStyle = '#2a1e14'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t.say.s, 0, -19); ctx.restore();
 }
 function healFx(t, n) {
@@ -1339,7 +1401,7 @@ function explode(x, y, w, owner) {
     const a = rnd(0, Math.PI * 2), sp = rnd(60, 240);
     particles.push({ k:'spark', x, y, vx:Math.cos(a) * sp, vy:Math.sin(a) * sp - 60, life:rnd(.3,.6), max:.6, size:rnd(3,6), color:pick(['#fff3b0','#ffd36b','#ffb7c2','#ffffff']), g:300 });
   }
-  shake = Math.min(18, shake + w.r / 6);
+  shake = Math.min(18, shake + w.r / 6); cam.boom = { x, y, t:time };
   sfx('boom', Math.min(1, w.r / 70));
   // damage (only where the match runs: on the host or offline)
   if (isGuest()) return;
@@ -1393,7 +1455,7 @@ function settleTanks(dt) {
       if (t.y < groundAt(t.x) && t.airT < 6) { if (t.y > lavaY + 8) t.hp = 0; continue; }
       if (t.vy < 0 && t.airT < 6) { t.y = groundAt(t.x) - .1; continue; }
       t.air = false; const dist = groundAt(t.x) - t.fallFrom, soft = t.chute; t.y = groundAt(t.x); t.vx = t.vy = 0; t.chute = false;
-      if (dist > 90 && !soft) { hurt(t, Math.round((dist - 90) * .2) + 1, null); shake = Math.max(shake, 4); }
+      if (dist > 90 && !soft) { hurt(t, Math.min(28, Math.round((dist - 90) * .2) + 1), null); shake = Math.max(shake, 4); }
       for (let i = 0; i < 8; i++) particles.push({ k:'smoke', x:t.x + rnd(-20, 20), y:t.y, vx:rnd(-60, 60), vy:rnd(-40, -10), life:rnd(.3,.6), max:.6, size:rnd(5,9) });
     }
     const g = groundAt(t.x);
@@ -1406,7 +1468,7 @@ function settleTanks(dt) {
       t.y = Math.min(g, t.y + t.vy * dt); moving = true;
       if (t.y >= g) {
         const dist = t.y - t.fallFrom, soft = t.chute; t.falling = false; t.vy = 0; t.chute = false;
-        if (dist > 40 && !soft) { const dmg = Math.round((dist - 40) * 0.22); if (dmg > 0) hurt(t, dmg, null); shake = Math.max(shake, 4); }
+        if (dist > 40 && !soft) { const dmg = Math.min(squad > 1 ? 28 : 999, Math.round((dist - 40) * 0.22)); if (dmg > 0) hurt(t, dmg, null); shake = Math.max(shake, 4); }
         for (let i = 0; i < 8; i++) particles.push({ k:'smoke', x:t.x + rnd(-20, 20), y:t.y, vx:rnd(-60, 60), vy:rnd(-40, -10), life:rnd(.3,.6), max:.6, size:rnd(5,9) });
       }
     } else t.y = g;
@@ -1428,7 +1490,7 @@ function dropCrate() {
 function stepCrates(dt) {
   for (const c of crates) {
     const g = groundAt(c.x);
-    if (c.y < g - 1) { c.y = Math.min(g, c.y + (c.landed ? 420 : 210) * dt); if (c.y >= g - 1) c.landed = true; } else { c.y = g; c.landed = true; }
+    if (c.y < g - 1) { c.y = Math.min(g, c.y + (c.landed ? 420 : 210) * SC * dt); if (c.y >= g - 1) c.landed = true; } else { c.y = g; c.landed = true; }
   }
   if (!isGuest() && wet()) crates = crates.filter(c => c.y < lavaY + 6);
 }
@@ -1501,7 +1563,7 @@ function planBot(t) {
   // bots get better the more often they shoot at the same target (like a real player adjusting)
   t.streak = t.lastTarget === target.id ? (t.streak || 0) + 1 : 0;
   t.lastTarget = target.id;
-  const learn = [2.2, 1.4, 1, 0.8][Math.min(3, t.streak)];
+  const learn = [2.2, 1.4, 1, 0.8][Math.min(3, t.streak)] * (SC > 1 ? clamp(400 / Math.abs(target.x - t.x), .5, 1) : 1);
   let best = null;
   const dirRight = target.x > t.x;
   for (let ang = 15; ang <= 165; ang += 2.5) {
@@ -1635,7 +1697,7 @@ function cycleWeapon(d) {
 let drag = null;
 function canvasPos(e) {
   const r = cv.getBoundingClientRect();
-  return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height };
+  return { x: cam.x + (e.clientX - r.left) * VW / r.width / cam.z, y: cam.y + (e.clientY - r.top) * VH / r.height / cam.z };
 }
 cv.addEventListener('pointerdown', e => {
   audio();
@@ -1833,7 +1895,7 @@ function drawEmotes() { for (const t of tanks) if (t.emo && !HLook.emote(ctx, t.
 const pxE = () => clamp(pxK(), 1, 1.8);
 function drawTankLabel(t) {
   // hp bar + name
-  const by = t.y - 108 - HLook.top(t.look) * 50, lk = clamp(pxK() * .82, 1, 1.75);
+  const by = t.y - 108 + (SC > 1 ? 14 : 0) - HLook.top(t.look) * 50, lk = clamp(pxK() * .82, 1, SC > 1 ? 2.2 : 1.75);
   ctx.save(); ctx.translate(t.x, by + 13); ctx.scale(lk, lk); ctx.translate(-t.x, -by - 13);
   ctx.font = `800 12px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
   // squads: name and health in the colour of the squad; on small screens only the one on turn shows its name
@@ -1864,7 +1926,7 @@ function drawAim() {
   ctx.fillStyle = MAP.night ? 'rgba(255,240,220,.9)' : 'rgba(59,36,20,.75)';
   for (let i = 0; i < 26; i++) {
     vy += GRAV * dt; x += vx * dt; y += vy * dt;
-    if (i % 2 === 0) { ctx.globalAlpha = 1 - i / 28; ctx.beginPath(); ctx.arc(x, y, 3.2, 0, 7); ctx.fill(); }
+    if (i % 2 === 0) { ctx.globalAlpha = 1 - i / 28; ctx.beginPath(); ctx.arc(x, y, 3.2 * SC, 0, 7); ctx.fill(); }
     if (y >= groundAt(x)) break;
   }
   ctx.globalAlpha = 1;
@@ -1921,7 +1983,7 @@ function drawParticles() {
     const a = Math.max(0, q.life / q.max);
     if (q.k === 'text') {
       ctx.globalAlpha = Math.min(1, a * 2);
-      ctx.font = `900 20px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = `900 ${20 * (SC > 1 ? clamp(pxK() * .8, 1, 2) : 1)}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.lineWidth = 5; ctx.strokeStyle = C.outline; ctx.strokeText(q.text, q.x, q.y);
       ctx.fillStyle = q.color; ctx.fillText(q.text, q.x, q.y);
     } else if (q.k === 'ring') {
@@ -1948,15 +2010,15 @@ function drawParticles() {
 // map name at the start of a round, painted on the field (sized for the real screen, so phones can read it)
 let banner = null;
 const hideBanner = () => { if (banner && banner.t < 3) banner.t = 3; };   // out of the way as soon as you aim
-const pxK = () => W / (cv.clientWidth || W);
+const pxV = () => VW / (cv.clientWidth || VW), pxK = () => pxV() / cam.z;   // field units per css pixel: of the picture, of the world
 function drawBanner() {
   if (!banner) return;
   const a = Math.min(1, banner.t * 5, (3.4 - banner.t) * 2.5); if (a <= 0) { if (banner.t > 1) banner = null; return; }
-  const k = clamp(pxK(), 1, 2.6), cx = W / 2, f = n => `900 ${n * k}px ${FONT}`;
+  const k = clamp(pxV(), 1, 2.6), cx = VW / 2, f = n => `900 ${n * k}px ${FONT}`;
   ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.font = f(13); const lines = ['']; const max = Math.min(W - 60, 460 * k);
+  ctx.font = f(13); const lines = ['']; const max = Math.min(VW - 60, 460 * k);
   for (const w of banner.info.split(' ')) { const q = lines[lines.length - 1]; if (q && ctx.measureText(q + ' ' + w).width > max - 36 * k) lines.push(w); else lines[lines.length - 1] = q ? q + ' ' + w : w; }
-  const h = (68 + lines.length * 18) * k, y = H * .14 + 10 * k;
+  const h = (68 + lines.length * 18) * k, y = VH * .14 + 10 * k;
   ctx.fillStyle = 'rgba(20,14,10,.78)'; rrect(cx - max / 2, y, max, h, 18 * k); ctx.fill();
   ctx.strokeStyle = '#f7931a'; ctx.lineWidth = 3; ctx.stroke();
   ctx.font = f(12); ctx.fillStyle = '#ffb85c'; ctx.fillText(banner.top, cx, y + 17 * k);
@@ -1966,9 +2028,9 @@ function drawBanner() {
 }
 function drawWindFlag() {
   // little flag in the sky corner, mirrors the HUD wind
-  const x = 60, y = 46, w = wind;
+  const x = 60, y = 46, w = wind; ctx.globalAlpha = flagA;
   if (atlasOk()) {
-    ctx.save(); ctx.globalAlpha = w === 0 ? 0.55 : 1;
+    ctx.save(); ctx.globalAlpha = (w === 0 ? 0.55 : 1) * flagA;
     spr(ctx, 'sock', x + (w < 0 ? -10 : 10) + 14, y + 22, 62 + Math.min(10, Math.abs(w)) * 2, 0, w < 0); ctx.restore();
     const t = !MAP.wind ? $L('KEIN WIND', 'NO WIND') : w === 0 ? $L('WIND: STILL', 'WIND: CALM') : `WIND ${w > 0 ? '→' : '←'} ${Math.abs(w)}`;
     ctx.font = '900 22px "M PLUS Rounded 1c", system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
@@ -1989,13 +2051,37 @@ function drawWindFlag() {
   ctx.fillStyle = Math.abs(w) >= 7 ? '#ff7a6b' : '#fff'; ctx.fillText(t, bx + 12, by + 1);
 }
 
+// The camera of the squad battle: a close look at whoever is up, then a view that holds everyone still alive, and close to every hit.
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+function stepCam() {
+  const now = performance.now(), dt = Math.min(.1, (now - cam.last) / 1000); cam.last = now;
+  if (SC === 1) { cam.x = cam.y = 0; cam.z = 1; return; }
+  const min = 1 / SC, near = Math.min(1, VW < 1000 ? .95 : 1), alive = tanks.filter(t => t.alive);
+  let z = min, cx = W / 2, cy = H / 2, sp = 3.2;
+  if (state !== 'menu' && alive.length) {
+    if (cam.id !== turnN) { cam.id = turnN; cam.at = time; }
+    const xs = alive.map(t => t.x), ys = alive.map(t => t.y);
+    if (state === 'fly') for (const s of shots) { xs.push(clamp(s.x, 0, W)); ys.push(clamp(s.y, 40, H)); }
+    const x0 = Math.min(...xs) - 120, x1 = Math.max(...xs) + 120, y0 = Math.min(...ys) - 250, y1 = Math.max(...ys) + 80;
+    z = clamp(Math.min(VW / (x1 - x0), VH / (y1 - y0)), min, near); cx = (x0 + x1) / 2; cy = Math.min((y0 + y1) / 2, y1 - VH / z / 2 + 40);
+    if (!calm.matches && !paused) {
+      const flying = tanks.find(t => t.alive && t.air), b = cam.boom;
+      if (state !== 'aim' && flying) { z = near; cx = flying.x; cy = flying.y - 40; sp = 5; }
+      else if (state !== 'aim' && b && time - b.t < 1.1) { z = near; cx = b.x; cy = b.y - 30; sp = 5; }
+      else if (state === 'aim' && cur && time - cam.at < .85) { z = near; cx = cur.x; cy = cur.y - 90; sp = 5; }
+    }
+  }
+  const k = calm.matches ? 1 : 1 - Math.exp(-dt * sp), ox = cam.x + VW / cam.z / 2, oy = cam.y + VH / cam.z / 2, nx = ox + (cx - ox) * k, ny = oy + (cy - oy) * k;
+  cam.z += (z - cam.z) * k; cam.x = clamp(nx - VW / cam.z / 2, 0, Math.max(0, W - VW / cam.z)); cam.y = clamp(ny - VH / cam.z / 2, 0, Math.max(0, H - VH / cam.z));
+}
+let flagA = 1;   // the flag steps aside for a hamster in its corner (the wind is also shown above the field)
 function draw() {
+  stepCam();
   ctx.save();
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.setTransform(cam.z, 0, 0, cam.z, -cam.x * cam.z, -cam.y * cam.z);
   if (shake > 0) ctx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake);
   ctx.drawImage(skyCv, 0, 0);
   ctx.drawImage(terrainCv, 0, 0);
-  drawWindFlag();
   drawCrates();
   for (const t of tanks) if (t !== cur) drawTank(t);
   if (cur && tanks.includes(cur)) drawTank(cur);
@@ -2004,7 +2090,7 @@ function draw() {
   for (const s of shots) drawShot(s);
   drawBlasts();
   drawParticles(); for (const t of tanks) drawSay(t); drawEmotes();
-  drawBanner();
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; { const near = SC > 1 && tanks.some(t => t.alive && (t.x - cam.x) * cam.z < 230 && (t.y - 120 - cam.y) * cam.z < 160); flagA += ((near ? 0 : 1) - flagA) * .1; if (flagA > .03) drawWindFlag(); } drawBanner();
   ctx.restore();
 }
 
@@ -2482,12 +2568,12 @@ function snapBody() {
 }
 const heightsOut = () => Array.from(heights, h => Math.round(h * 10) / 10);
 function hostSendRound(to) {
-  const body = { t:'round', W, H, map:MAP.id, order, sq:squad, bh:baseHp, tl: tanks.map(t => [t.team, t.bot ? 1 : 0, t.peer, t.char, t.look, t.k]), ...snapBody(), hm: heightsOut() };
+  const body = { t:'round', W, H, vs:SC, fo:form, map:MAP.id, order, sq:squad, bh:baseHp, tl: tanks.map(t => [t.team, t.bot ? 1 : 0, t.peer, t.char, t.look, t.k]), ...snapBody(), hm: heightsOut() };
   netSend(to === undefined ? body : { to, ...body });
 }
 
 function applyRound(m) {
-  setMap(m.map); setWorld([m.W, m.H]); renderSky();
+  setMap(m.map); setWorld([m.W, m.H], m.vs); renderSky();
   crates = []; lap = 1; lavaY = shownLava = m.lv ?? 1e4;
   for (let i = 0; i < W; i++) heights[i] = m.hm[i];
   rounds = 1; roundNo = 1;
@@ -2500,7 +2586,7 @@ function applyRound(m) {
   fit();
   applySnap(m, true);
   renderHud(true);
-  banner = { t:0, top:squad > 1 ? $L(`Trupps zu ${squad}`, `Squads of ${squad}`) : $L('Eine Runde', 'One round'), name:MAP.name, info:MAP.info };
+  banner = { t:0, top:squad > 1 ? FORMS[m.fo] || $L(`Trupps zu ${squad}`, `Squads of ${squad}`) : $L('Eine Runde', 'One round'), name:MAP.name, info:MAP.info };
 }
 
 function applyFx(list) {
