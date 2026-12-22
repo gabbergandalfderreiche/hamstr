@@ -273,6 +273,6 @@ window.HLook = {
   save: function (l) { var o = get(OWN) || [], k = kept(o); if (k !== o) set(OWN, k); set(LOOK, clean(l)); changed(); },
   // pays with play sats; false = not enough, already owned or storage is full
   buy: function (id) { var w = get(SATS), o = owned(); if (!has(id) || !w || o.indexOf(id) >= 0 || w.bal < ITEMS[id].price) return false;
-    if (!set(OWN, o.concat(id))) return false; w.bal -= ITEMS[id].price; if (!set(SATS, w)) { set(OWN, o); return false; } changed(); return true; }
+    if (!set(OWN, o.concat(id))) return false; w.bal -= ITEMS[id].price; if (!set(SATS, w)) { set(OWN, o); return false; } changed(); if (window.HS) HS('buy', id); return true; }
 };
 })();

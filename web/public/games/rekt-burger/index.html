@@ -200,10 +200,11 @@
   @media (max-width:430px){.brand b{display:none}}
 </style>
 <script src="/games/i18n.js?v=2"></script>
-<script src="/games/look.js?v=6"></script>
+<script src="/games/look.js?v=7"></script>
 <script>
   (function(){try{var t=localStorage.getItem('hamstr-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}})();
 </script>
+<script src="/hs.js" defer></script>
 </head>
 <body>
 <div class="stage" id="stage">
@@ -545,6 +546,7 @@ function resetKitchen() {
 }
 
 function newShift(i) {
+  window.HS && HS('start', 'rekt-burger');
   day = i; cfg = DAYS[i]; loc = LOCS[cfg.loc];
   setWorld(); fit();
   resetKitchen();
@@ -955,7 +957,7 @@ function update(dt) {
 }
 function endShift(fired) {
   if (state !== 'play') return;
-  state = 'over'; sel = null; drag = null;
+  state = 'over'; sel = null; drag = null; window.HS && HS('end', 'rekt-burger');
   for (let i = 0; i < 3; i++) if (coins[i]) collect(i, true);
   for (const c of cust) if (c && c.state !== 'out') { c.state = 'out'; c.tx = c.x < W / 2 ? -220 : W + 220; }
   const stars = fired ? 0 : money >= cfg.goal * 1.7 ? 3 : money >= cfg.goal * 1.3 ? 2 : money >= cfg.goal ? 1 : 0;
@@ -1945,7 +1947,7 @@ drawHero();
 requestAnimationFrame(loop);
 })();
 </script>
-<script src="/games/quests.js?v=1" defer></script>
+<script src="/games/quests.js?v=2" defer></script>
 <script src="/games/purse.js?v=4" defer></script>
 </body>
 </html>

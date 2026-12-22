@@ -19,3 +19,13 @@ Der Code selbst wird nicht gespeichert, nur sein Hash als Name des Objekts.
 - Der Abgleich im Browser steckt in `web/public/games/purse.js`
 - Grenzen: 50'000 verdiente Sats pro Tag und Börse, Tagesbonus einmal pro Börse
 - Der Server prüft nicht, ob Sats wirklich erspielt wurden. Für Ranglisten oder echte Werte reicht das nicht.
+
+## Besucherzahlen (`src/stats.js`)
+
+Anonyme Zählung für hamstr.online, bet.hamstr.online, price.hamstr.online und die Spiele, zu sehen auf hamstr.online/admin.
+Gezählt wird über `web/public/hs.js`. Gespeichert werden nur Tagessummen, höchstens 400 Tage.
+
+- Passwort setzen oder ändern: `npx wrangler secret put ADMIN_KEY` (mindestens 12 Zeichen). Ein neues Passwort loggt alle Geräte aus.
+- Bremse: höchstens 45'000 Schreibvorgänge pro Tag, damit die Spiele nie unter der Zählung leiden.
+- Lokal testen: `npx wrangler dev --port 8787 --var ADMIN_KEY:irgendwas-langes --var STATS_DEV:1` und im Browser `localStorage['hs-dev']='1'`.
+- Neue Hamstr-Seite dazunehmen: Adresse in `HOSTS` (stats.js) und in `hs.js` ergänzen, dort `<script src="https://www.hamstr.online/hs.js" defer></script>` einbauen.

@@ -11,12 +11,15 @@
       // Sats-Börse (Spielgeld): ein Objekt pro geheimem Code, siehe src/wallet.js
       { "name": "WALLET", "class_name": "Wallet" },
       // Candle Runner, Strecke des Tages: ein Objekt pro Tag, siehe src/daily.js
-      { "name": "DAILY", "class_name": "Daily" }
+      { "name": "DAILY", "class_name": "Daily" },
+      // Besucherzahlen aller Hamstr-Seiten: ein einziges Objekt, siehe src/stats.js
+      { "name": "STATS", "class_name": "Stats" }
     ]
   },
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["Room"] },
     { "tag": "v2", "new_sqlite_classes": ["Wallet"] },
-    { "tag": "v3", "new_sqlite_classes": ["Daily"] }
+    { "tag": "v3", "new_sqlite_classes": ["Daily"] },
+    { "tag": "v4", "new_sqlite_classes": ["Stats"] }
   ]
 }

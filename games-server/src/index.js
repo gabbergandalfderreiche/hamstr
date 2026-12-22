@@ -10,6 +10,8 @@ import { walletApi } from './wallet.js';
 export { Wallet } from './wallet.js';
 import { dailyApi } from './daily.js';
 export { Daily } from './daily.js';
+import { statsApi } from './stats.js';
+export { Stats } from './stats.js';
 
 const MAX_SEATS = 4;
 const CODE_RE = /^[A-Z0-9]{4,8}$/;
@@ -31,6 +33,8 @@ export default {
       if (!ALLOWED_ORIGIN.test(from)) return new Response('forbidden', { status: 403 });
       return dailyApi(req, env, d[1], from);
     }
+    const st = url.pathname.match(/^\/stats\/(hit|login|data)$/);
+    if (st) return statsApi(req, env, st[1]);
     const m = url.pathname.match(/^\/room\/([A-Za-z0-9]+)$/);
     if (!m) return new Response('not found', { status: 404 });
     const code = m[1].toUpperCase();

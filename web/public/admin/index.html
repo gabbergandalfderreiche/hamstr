@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Hamstr Admin</title>
+<link rel="icon" href="/games/logo.svg" type="image/svg+xml">
+<script>(function(){var t;try{t=localStorage.getItem('hamstr-theme');}catch(e){}document.documentElement.dataset.theme=t==='dark'||t==='light'?t:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';})();</script>
+<style>
+  :root{--bg:#fbf7f1;--card:#fff;--ink:#241a14;--muted:#6d5f54;--line:#e9dfd3;--soft:#f5eee5;--bar:#d9730d;--good:#0f7a4c;--bad:#b3341f;color-scheme:light}
+  :root[data-theme="dark"]{--bg:#15110e;--card:#201a16;--ink:#f6eee5;--muted:#b7a899;--line:#372e27;--soft:#2a221c;--bar:#f7931a;--good:#4fd39b;--bad:#ff8f7a;color-scheme:dark}
+  *{box-sizing:border-box} [hidden]{display:none!important}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
+  main,header{max-width:1120px;margin:0 auto} button,select,input{font:inherit;color:inherit} button{cursor:pointer} :focus-visible{outline:3px solid var(--bar);outline-offset:2px}
+  header{display:flex;align-items:center;gap:10px;margin-bottom:16px} header img{width:36px;height:36px} h1{font-size:20px;margin:0;flex:1} .btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 13px;min-height:40px}
+  .bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px} .seg{display:flex;background:var(--soft);border-radius:12px;padding:3px;overflow-x:auto} .seg button{border:0;background:none;border-radius:9px;padding:8px 14px;white-space:nowrap;color:var(--muted);min-height:38px} .seg [aria-pressed="true"]{background:var(--card);color:var(--ink);font-weight:650;box-shadow:0 1px 3px rgba(0,0,0,.14)}
+  .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;transition:opacity .15s} .grid.busy{opacity:.55} .c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;grid-column:span 4;min-width:0} .c.k{grid-column:span 3} .c.w{grid-column:span 12} .c.h{grid-column:span 6}
+  .c h2{font-size:15px;margin:0 0 2px} .sub{margin:0 0 12px;color:var(--muted);font-size:13px} .k small{color:var(--muted);font-size:13px} .k b{display:block;font-size:32px;line-height:1.15;font-weight:680} .k span{font-size:13px;color:var(--muted)} .up{color:var(--good)!important} .down{color:var(--bad)!important}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--muted);margin-right:6px} .dot.on{background:var(--good)}
+  .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;padding:6px 0;font-size:14px} .row span{overflow-wrap:anywhere} .row b{font-variant-numeric:tabular-nums;font-weight:650} .row i{grid-column:1/-1;height:6px;border-radius:0 4px 4px 0;background:var(--bar);min-width:2px} .empty{color:var(--muted);font-size:14px;margin:0}
+  .chart{position:relative} .chart svg{display:block;width:100%;height:220px;overflow:visible} .chart text{fill:var(--muted);font-size:12px} .chart .g{stroke:var(--line)} .chart rect.b{fill:var(--bar)} .chart g:hover .b,.chart g:focus .b{opacity:.75} .chart g:focus{outline:none} .chart g:focus .hit{stroke:var(--bar);stroke-width:2}
+  .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:9px;padding:7px 11px;font-size:13px;white-space:nowrap;transform:translate(-50%,-100%)} .tip b{display:block;font-size:15px}
+  .scroll{overflow-x:auto} table{border-collapse:collapse;width:100%;font-size:14px} th,td{text-align:right;padding:8px 10px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap} th{border:0;color:var(--muted);font-weight:500;font-size:13px} th:first-child,td:first-child{text-align:left;padding-left:0} details{margin-top:10px;font-size:14px} summary{cursor:pointer;color:var(--muted)}
+  .login{max-width:380px;margin:12vh auto 0;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px} .login img{width:64px;display:block;margin:0 auto 10px} .login h1{text-align:center;margin-bottom:16px} .login input{width:100%;padding:12px;border-radius:11px;border:1px solid var(--muted);background:var(--bg);margin:5px 0 12px} .go{width:100%;border:0;border-radius:11px;padding:13px;font-weight:700;background:#f7931a;color:#241203} .msg{color:var(--bad);min-height:1.4em;margin:10px 0 0;font-size:14px}
+  .note{color:var(--muted);font-size:13px;margin:18px 0 0} .note label{display:flex;align-items:center;gap:9px;color:var(--ink);font-size:14px;margin-bottom:8px;min-height:36px} .note input{width:20px;height:20px;accent-color:#f7931a} .warn{background:var(--soft);border-left:4px solid var(--bar);padding:10px 14px;border-radius:8px;margin:0 0 14px}
+  @media (max-width:860px){.c,.c.h{grid-column:span 12}.c.k{grid-column:span 6;padding:13px}.k b{font-size:27px}} @media (max-width:520px){.seg{max-width:100%}.seg button{padding:8px 11px}header h1{font-size:17px;white-space:nowrap}header .btn{padding:8px 10px;font-size:14px}}
+</style>
+</head>
+<body>
+<form class="login" id="login" hidden>
+  <img src="/games/logo.svg" alt=""><h1>Hamstr Admin</h1>
+  <input type="text" name="username" value="hamstr-admin" autocomplete="username" hidden>
+  <label>Passwort<input type="password" id="pw" autocomplete="current-password" required></label>
+  <button class="go">Einloggen</button><p class="msg" id="msg" role="alert"></p>
+</form>
+<div id="app" hidden>
+  <header><img src="/games/logo.svg" alt=""><h1>Hamstr Admin</h1><button class="btn" id="theme" type="button" aria-label="Hell oder dunkel">🌓</button><button class="btn" id="out" type="button">Ausloggen</button></header>
+  <main>
+    <div class="bar"><div class="seg" id="days" role="group" aria-label="Zeitraum"></div><div class="seg" id="sites" role="group" aria-label="Seite"></div></div>
+    <p class="warn" id="warn" hidden></p>
+    <div class="grid" id="grid"></div>
+    <div class="note"><label><input type="checkbox" id="off"> Dieses Gerät nicht mitzählen (gilt für alle Hamstr-Seiten)</label>
+      Ein Besucher zählt pro Tag einmal. Bei 7 Tagen oder mehr sind die Tageswerte addiert, wer an drei Tagen kommt, zählt also dreimal. Tage beginnen um Mitternacht in Zürich.</div>
+  </main>
+</div>
+<script>
+(function(){
+'use strict';
+var $=function(i){ return document.getElementById(i); }, local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname), API=local?'http://localhost:8787':'https://hamstr-games.hamstr-games-server.workers.dev';
+var SITES=[['*','Alle'],['hamstr','Hamstr'],['games','Games'],['bet','Bet'],['price','price']], DAYS=[[1,'Heute'],[7,'7 Tage'],[30,'30 Tage'],[90,'90 Tage']], NAME={hamstr:'Hamstr',games:'Games',bet:'Bet',price:'price'};
+var PAGE={'games/':'Übersicht','games/tanks':'Tank the Dip','games/hodl-boom':'HODL BOOM','games/rekt-burger':'Rekt Burger','games/candle-runner':'Candle Runner','games/stampede':'Hamster Stampede','games/shop':'Shop','hamstr/':'Startseite','hamstr/app':'App','bet/':'Startseite','price/':'Preisvergleich'};
+var GAMES=[['candle-runner','Candle Runner'],['candle-daily','davon Strecke des Tages'],['tanks','Tank the Dip'],['hodl-boom','HODL BOOM'],['rekt-burger','Rekt Burger'],['stampede','Hamster Stampede']];
+var QUEST={'cr-daily':'Strecke des Tages','tk-win':'Tanks: Runde gewinnen','hb-win':'HODL BOOM: Runde gewinnen','hb-play':'HODL BOOM: 3 Runden','rb-day':'Burger: Schicht schaffen','rb-star':'Burger: 2 Sterne','chest':'Tageskiste (alle drei)'};
+var days=7, site='*', D=null, wait=0;
+function get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } } function set(k,v){ try{ v===null?localStorage.removeItem(k):localStorage.setItem(k,v); }catch(e){} }
+var num=function(n){ return new Intl.NumberFormat('de-CH').format(n); }, land; try{ land=new Intl.DisplayNames(['de'],{type:'region'}); }catch(e){}
+function el(tag,cls,text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
+function ask(path,body){ return fetch(API+'/stats/'+path,{method:'POST',headers:path==='data'?{Authorization:'Bearer '+get('hamstr-admin')}:{},body:JSON.stringify(body)}).then(function(r){ return r.json().then(function(j){ if(!r.ok){ var e=new Error(j.error||''); e.status=r.status; throw e; } return j; }); }); }
+function show(on){ $('login').hidden=on; $('app').hidden=!on; if(!on) $('pw').focus(); }
+$('login').onsubmit=function(e){ e.preventDefault(); $('msg').textContent=''; ask('login',{pw:$('pw').value}).then(function(j){ set('hamstr-admin',j.token); $('pw').value=''; show(true); load(); }).catch(function(x){ $('msg').textContent=x.status===401?'Das Passwort stimmt nicht.':x.status===429?'Zu viele Versuche. Warte 15 Minuten.':x.status===503?'Auf dem Server ist noch kein Passwort gesetzt, oder es ist kürzer als 12 Zeichen.':'Der Server antwortet gerade nicht.'; }); };
+$('out').onclick=function(){ set('hamstr-admin',null); D=null; show(false); };
+$('theme').onclick=function(){ var r=document.documentElement; r.dataset.theme=r.dataset.theme==='dark'?'light':'dark'; set('hamstr-theme',r.dataset.theme); };
+var dom=local?'':'; domain=.hamstr.online; secure'; $('off').checked=/(^|; )hs_off=1/.test(document.cookie); $('off').onchange=function(){ document.cookie='hs_off=1; path=/; samesite=lax; max-age='+(this.checked?31536000:0)+dom; };
+function seg(id,list,cur,pick){ $(id).textContent=''; list.forEach(function(x){ var b=el('button','',x[1]); b.type='button'; b.setAttribute('aria-pressed',x[0]===cur); b.onclick=function(){ pick(x[0]); }; $(id).append(b); }); }
+function bars(){ seg('days',DAYS,days,function(v){ days=v; bars(); load(); }); seg('sites',SITES,site,function(v){ site=v; bars(); draw(); }); }
+function load(){ var my=++wait; $('grid').classList.add('busy'); ask('data',{days:days}).then(function(j){ if(my!==wait) return; D=j; draw(); $('warn').hidden=!j.full; $('warn').textContent=j.full?'Die Bremse ist aktiv: Für heute ist das Gratis-Kontingent der Zählung verbraucht. Ab Mitternacht wird wieder gezählt, die Spiele laufen normal weiter.':''; }).catch(function(e){ if(my!==wait) return; if(e.status===401||e.status===503){ set('hamstr-admin',null); show(false); } else { $('warn').hidden=false; $('warn').textContent='Die Zahlen konnten nicht geladen werden. Ich versuche es in einer Minute nochmal.'; } }).finally(function(){ if(my===wait) $('grid').classList.remove('busy'); }); }
+// numbers for the chosen site; '*' counts a person once, even on several sites
+function sum(rows,dim,s){ return rows.reduce(function(a,r){ return a+(r.dim===dim&&(r.site===s||s==='*'&&dim!=='v'&&r.site!=='*')?r.n:0); },0); }
+function list(dim,name){ var m={}; D.sums.forEach(function(r){ if(r.dim!==dim) return; var inAll=dim==='page'||dim==='min'?r.site!=='*':r.site==='*'; if(site==='*'?!inAll:r.site!==site) return; var k=name?name(r):r.key; m[k]=(m[k]||0)+r.n; }); return Object.keys(m).map(function(k){ return [k,m[k]]; }).sort(function(a,b){ return b[1]-a[1]; }); }
+function pageName(r){ var k=r.site+r.key; if(r.key==='/') k=r.site+'/'; var n=PAGE[k]||r.key; return site==='*'?NAME[r.site]+' · '+n:n; }
+function card(cls,title,sub){ var c=el('section','c '+(cls||'')); if(title) c.append(el('h2','',title)); if(sub) c.append(el('p','sub',sub)); $('grid').append(c); return c; }
+function kpi(label,value,note,cls){ var c=el('section','c k'); c.append(el('small','',label),el('b','',value),el('span',cls||'',note||'\u00a0')); $('grid').append(c); return c; }
+function rows(c,items,fmt,max){ if(!items.length){ c.append(el('p','empty','Noch nichts gezählt.')); return; } var top=items[0][1]; items.slice(0,max||8).forEach(function(x){ var r=el('div','row'), i=el('i'); r.append(el('span','',x[0]),el('b','',(fmt||num)(x[1]))); i.style.width=Math.max(1,x[1]/top*100)+'%'; r.append(i); c.append(r); });
+  if(items.length>(max||8)){ var d=el('details'); d.append(el('summary','','Alle '+items.length+' zeigen')); items.slice(max||8).forEach(function(x){ var r=el('div','row'); r.append(el('span','',x[0]),el('b','',(fmt||num)(x[1]))); d.append(r); }); c.append(d); } }
+function mins(n){ return n<60?num(n)+' Min.':num(Math.round(n/6)/10)+' Std.'; }
+function delta(now,was){ if(!was||D.since>addDay(D.from,-D.days)) return ['','']; if(D.days===1) return ['gestern ganzer Tag: '+num(was),'']; var p=Math.round((now-was)/was*100); return [(p>0?'▲ +':p<0?'▼ ':'')+p+' % zum Zeitraum davor',p>0?'up':p<0?'down':'']; }
+function addDay(d,n){ return new Date(Date.parse(d)+n*864e5).toISOString().slice(0,10); }
+function dayName(d,long){ return new Date(d+'T12:00:00Z').toLocaleDateString('de-CH',long?{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}:{day:'numeric',month:'numeric',timeZone:'UTC'}); }
+function chart(c,data,unit){      // data: [label, long label, value]
+  var box=el('div','chart'), NS='http://www.w3.org/2000/svg', s=document.createElementNS(NS,'svg'), tip=el('div','tip'); tip.hidden=true; box.append(s,tip); c.append(box);
+  var W=Math.max(280,box.clientWidth), H=220, L=38, B=24, top=Math.max.apply(0,data.map(function(d){ return d[2]; }).concat(4)), p=Math.pow(10,Math.floor(Math.log10(top))), st=[.25,.5,1,2,5].map(function(x){ return Math.max(1,x*p); }).find(function(x){ return top/x<=4; }); top=Math.ceil(top/st)*st;
+  s.setAttribute('viewBox','0 0 '+W+' '+H); s.setAttribute('role','group'); s.setAttribute('aria-label',unit);
+  function mk(t,a,par){ var e=document.createElementNS(NS,t); for(var k in a) e.setAttribute(k,a[k]); (par||s).append(e); return e; }
+  for(var v=0;v<=top;v+=st){ var y=8+(H-B-8)*(1-v/top); mk('line',{class:'g',x1:L,x2:W,y1:y,y2:y}); mk('text',{x:L-8,y:y+4,'text-anchor':'end'}).textContent=num(v); }
+  var w=(W-L)/data.length, bw=Math.min(24,Math.max(2,w-2)), step=Math.ceil(data.length/Math.floor((W-L)/46));
+  data.forEach(function(d,i){ var x=L+w*i, h=(H-B-8)*d[2]/top, g=mk('g',{tabindex:'0',role:'img','aria-label':d[1]+': '+num(d[2])+' '+unit}), r=Math.min(4,bw/2,h), X=x+(w-bw)/2, Y=H-B-h;
+    mk('rect',{class:'hit',x:x,y:8,width:w,height:H-B-8,fill:'transparent'},g); if(h>0) mk('path',{class:'b',fill:'var(--bar)',d:'M'+X+' '+(H-B)+'V'+(Y+r)+'Q'+X+' '+Y+' '+(X+r)+' '+Y+'H'+(X+bw-r)+'Q'+(X+bw)+' '+Y+' '+(X+bw)+' '+(Y+r)+'V'+(H-B)+'Z'},g);
+    if((data.length-1-i)%step===0) mk('text',{x:x+w/2,y:H-6,'text-anchor':'middle'}).textContent=d[0];
+    function on(){ tip.textContent=''; tip.append(el('b','',num(d[2])+' '+unit),d[1]); tip.hidden=false; var half=tip.offsetWidth/2; tip.style.left=Math.min(W-half,Math.max(half,x+w/2))+'px'; tip.style.top=Math.max(48,Y-8)+'px'; }
+    g.addEventListener('pointerenter',on); g.addEventListener('focus',on); g.addEventListener('pointerleave',off); g.addEventListener('blur',off); });
+  function off(){ tip.hidden=true; }
+  var t=el('details'); t.append(el('summary','','Als Tabelle')); table(t,['',unit],data.slice().reverse().map(function(d){ return [d[1],num(d[2])]; })); c.append(t);
+}
+function table(c,head,body){ var o=el('div','scroll'), t=el('table'), r=el('tr'); head.forEach(function(h){ var x=el('th','',h); x.scope='col'; r.append(x); }); t.append(r); body.forEach(function(b){ r=el('tr'); b.forEach(function(x){ r.append(el('td','',x)); }); t.append(r); }); o.append(t); c.append(o); }
+function draw(){
+  if(!D) return; var y=scrollY; $('grid').textContent='';
+  var v=sum(D.line,'v',site), pv=sum(D.line,'pv',site), d=delta(v,sum(D.before,'v',site)), e=delta(pv,sum(D.before,'pv',site)), m=list('min',function(){ return 'x'; }).reduce(function(a,x){ return a+x[1]; },0), on=D.live.filter(function(l){ return site==='*'||l.site===site; }), n=on.reduce(function(a,l){ return a+l.n; },0);
+  var k=kpi('Gerade online',num(n),on.slice(0,2).map(function(l){ return pageName({site:l.site,key:l.page})+(l.n>1?' ('+l.n+')':''); }).join(', ')); k.querySelector('small').prepend(el('i','dot'+(n?' on':'')));
+  kpi('Besucher',num(v),d[0],d[1]); kpi('Seitenaufrufe',num(pv),e[0],e[1]); kpi('Zeit pro Besucher',v?mins(Math.round(m/v)):'–',m?mins(m)+' insgesamt':'');
+  if(D.days===1){ var hr={}; D.sums.forEach(function(r){ if(r.dim==='hour') hr[+r.key]=r.n; }); chart(card('w','Seitenaufrufe pro Stunde','Heute, alle Hamstr-Seiten zusammen'),Array.from({length:24},function(_,i){ return [i+'h',i+' bis '+(i+1)+' Uhr',hr[i]||0]; }),'Aufrufe'); }
+  else { var a=[]; for(var i=0;i<D.days;i++){ var x=addDay(D.from,i); a.push([dayName(x),dayName(x,true),sum(D.line.filter(function(r){ return r.day===x; }),'v',site)]); } chart(card('w','Besucher pro Tag',SITES.find(function(s){ return s[0]===site; })[1]==='Alle'?'Alle Hamstr-Seiten, jede Person pro Tag einmal':NAME[site]),a,'Besucher'); }
+  if(site==='*'){ rows(card('','Welche Seite','Besucher je Bereich. Wer zwei Seiten nutzt, zählt bei beiden.'),SITES.slice(1).map(function(s){ return [s[1],sum(D.line,'v',s[0])]; }).filter(function(x){ return x[1]; }).sort(function(p,q){ return q[1]-p[1]; }));
+    rows(card('','Wege','Wer von einer Hamstr-Seite zur anderen geht'),list('flow',function(r){ var f=r.key.split('>'); return NAME[f[0]]+' → '+NAME[f[1]]; })); }
+  rows(card('','Woher','Über welche Seite sie kamen'),list('ref')); rows(card('','Beliebteste Seiten','Seitenaufrufe'),list('page',pageName));
+  rows(card('','Länder','Besucher'),list('land',function(r){ try{ return /^[A-Z]{2}$/.test(r.key)&&r.key!=='XX'?land.of(r.key):'Unbekannt'; }catch(x){ return r.key; } })); rows(card('','Geräte','Besucher'),list('dev'));
+  if(site==='*'||site==='games') games(); scrollTo(0,y);
+}
+function games(){
+  var ev={}, mi={}; D.sums.forEach(function(r){ if(r.dim==='ev') ev[r.key]=r.n; if(r.dim==='min'&&r.site==='games') mi[r.key.slice(1)]=r.n; });
+  var c=card('w','Spiele','Fertig heisst: bis zum Ergebnis gespielt, nicht vorher abgebrochen');
+  table(c,['Spiel','Gestartet','Fertig','Fertig in %','Online-Partien','Spielzeit'],GAMES.map(function(g){ var s=ev['start:'+g[0]]||0, f=ev['end:'+g[0]]||0; return [g[1],num(s),num(f),s?Math.min(100,Math.round(f/s*100))+' %':'–',/tanks|boom/.test(g[0])?num(ev['online:'+g[0]]||0):'–',g[0]==='candle-daily'?'–':mins(mi[g[0]]||0)]; }));
+  var pick=function(p,nm){ return Object.keys(ev).filter(function(k){ return k.indexOf(p)===0; }).map(function(k){ var id=k.slice(p.length); return [nm(id),ev[k]]; }).sort(function(a,b){ return b[1]-a[1]; }); };
+  rows(card('','Tagesaufgaben','So oft abgeholt'),pick('quest:',function(i){ return QUEST[i]||i; })); rows(card('','Shop','So oft mit Sats gekauft'),pick('buy:',function(i){ var t=window.HLook&&HLook.ITEMS[i]; return t?t.name[0]:i; }));
+  var b={}; D.back.forEach(function(r){ (b[r.day]=b[r.day]||{})[r.key]=r.n; }); var nw=0, d1=0, neu=0, alt=0;
+  for(var x=addDay(D.from,-1);x<=D.day;x=addDay(x,1)){ var t=b[x]||{}, nx=b[addDay(x,1)]||{}; if(x<D.day){ nw+=t['new']||0; d1+=nx.d1||0; } if(x>=D.from){ neu+=t['new']||0; alt+=(t.d1||0)+(t.week||0)+(t.later||0); } }
+  c=card('','Kommen sie wieder?','Nur Games, nach Browser gezählt'); if(!neu&&!alt){ c.append(el('p','empty','Noch nichts gezählt.')); return; }
+  [['Zum ersten Mal da',num(neu)],['Wiedergekommen',num(alt)],['Am nächsten Tag zurück',nw?Math.min(100,Math.round(d1/nw*100))+' %':'ab morgen']].forEach(function(z){ var r=el('div','row'); r.append(el('span','',z[0]),el('b','',z[1])); c.append(r); });
+}
+var rs=0; addEventListener('resize',function(){ clearTimeout(rs); rs=setTimeout(draw,150); });
+setInterval(function(){ if(!document.hidden&&!$('app').hidden&&!document.querySelector('details[open]')) load(); },60000); document.addEventListener('visibilitychange',function(){ if(!document.hidden&&!$('app').hidden) load(); });
+bars(); if(get('hamstr-admin')){ show(true); load(); } else show(false);
+})();
+</script>
+<script src="/games/look.js?v=7" defer></script>
+</body>
+</html>

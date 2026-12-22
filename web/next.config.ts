@@ -20,6 +20,8 @@ const nextConfig: NextConfig = {
       { source: "/games/rekt-burger", destination: "/games/rekt-burger/index.html" },
       { source: "/games/candle-runner", destination: "/games/candle-runner/index.html" },
       { source: "/games/stampede", destination: "/games/stampede/index.html" },
+      // Besucherzahlen aller Hamstr-Seiten (Login nötig), zählt über public/hs.js.
+      { source: "/admin", destination: "/admin/index.html" },
       { source: "/games/shop", destination: "/games/shop/index.html" },
     ];
   },

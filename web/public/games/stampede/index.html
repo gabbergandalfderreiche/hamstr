@@ -137,10 +137,11 @@
   @media (max-height:480px){.faces{grid-template-columns:repeat(12,minmax(0,1fr));margin:8px 0}.facts{margin-bottom:8px}#jumpB{width:88px;height:88px;bottom:12px}#diveB{right:112px;width:68px;height:68px}}
 </style>
 <script src="/games/i18n.js?v=2"></script>
-<script src="/games/look.js?v=6"></script>
+<script src="/games/look.js?v=7"></script>
 <script>
   (function(){try{var t=localStorage.getItem('hamstr-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}})();
 </script>
+<script src="/hs.js" defer></script>
 </head>
 <body>
 <div class="stage">
@@ -302,7 +303,7 @@ function load(r) {
   prev = w.h.map(h => ({ x: h.x, y: h.y, z: h.z, vis: 1, hop: 0, tilt: 0, sq: 0 })); cam.x = 0; cam.z = -13; shake = flash = 0; tin = null; seen = slow = 0;
 }
 function startMatch(f) {
-  audio(); film = f || null; look = film ? HLook.clean(film.look) : HLook.mine(); seed = film ? film.seed : newSeed(); fx = S.rng(seed ^ 0x5bd1e995); casting(); ids = [...Array(12).keys()]; tape = film ? film.tape : []; startRound(0);
+  audio(); film = f || null; if (!film) window.HS && HS('start', 'stampede'); look = film ? HLook.clean(film.look) : HLook.mine(); seed = film ? film.seed : newSeed(); fx = S.rng(seed ^ 0x5bd1e995); casting(); ids = [...Array(12).keys()]; tape = film ? film.tape : []; startRound(0);
 }
 function startRound(r) { load(r); state = 'count'; count = 3.2; paused = false; show(''); document.body.classList.toggle('run', !film); document.activeElement?.blur?.(); syncDir(); }
 function showMenu() {
@@ -346,7 +347,7 @@ function afterRound() {
     UI('bNext').textContent = round === 0 ? $L('Runde 2', 'Round 2') : $L('Ins Finale', 'To the final'); state = 'between'; show('between'); return;
   }
   const won = ok, place = round === 2 ? stand.indexOf(0) + 1 : (round === 1 ? 4 : 8) + stand.indexOf(0) - S.QUOTA[round] + 1;
-  if (!film) { const pay = won ? PAY[3] : PAY[round]; wallet.add(pay); lastRun = { v: S.VERSION, seed, look, tape, place, won, pay, falls: 0 }; const b = store.get('stampede-stats', { n: 0, w: 0, best: 12 }); b.n++; if (won) b.w++; b.best = Math.min(b.best, place); store.set('stampede-stats', b); store.set('stampede-last', { v: S.VERSION, seed, look, tape, place, won }); }
+  if (!film) { window.HS && HS('end', 'stampede'); const pay = won ? PAY[3] : PAY[round]; wallet.add(pay); lastRun = { v: S.VERSION, seed, look, tape, place, won, pay, falls: 0 }; const b = store.get('stampede-stats', { n: 0, w: 0, best: 12 }); b.n++; if (won) b.w++; b.best = Math.min(b.best, place); store.set('stampede-stats', b); store.set('stampede-last', { v: S.VERSION, seed, look, tape, place, won }); }
   const r = film || lastRun; HLook.put(UI('resImg'), look, won ? 'cheer' : 'ko', won);
   UI('resTitle').textContent = won ? $L('Die Krone gehört dir!', 'The crown is yours!') : $L(`Raus auf Platz ${place}`, `Out in place ${place}`);
   UI('resSub').textContent = won ? $L('Zwölf Hamster, eine Krone. Du hast sie alle abgehängt.', 'Twelve hamsters, one crown. You left them all behind.') : [$L('Die Herde war schneller. Diesmal.', 'The herd was faster. This time.'), $L('Knapp vorbei. Der Markt schläft nie, du auch nicht.', 'So close. The market never sleeps, neither do you.'), $L('Zweiter Sieger ist der erste Verlierer. Nochmal!', 'So close to the crown. Go again!')][round];

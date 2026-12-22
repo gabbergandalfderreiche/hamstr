@@ -161,10 +161,11 @@
     #board .card{padding:8px 16px}.tabs{margin:4px 0}.tabs button{padding:4px}.who{margin-top:4px;padding-top:5px}#dayRes{margin:0 0 7px;padding:5px 12px}}
 </style>
 <script src="/games/i18n.js?v=2"></script>
-<script src="/games/look.js?v=6"></script>
+<script src="/games/look.js?v=7"></script>
 <script>
   (function(){try{var t=localStorage.getItem('hamstr-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}})();
 </script>
+<script src="/hs.js" defer></script>
 </head>
 <body>
 <div class="stage">
@@ -413,7 +414,7 @@ function renderDaily() {
   UI('daySub').textContent = `${i.sub} · ${$L('neu in', 'new in')} ${h ? h + $L(' Std.', ' h') : Math.ceil(left / 6e4) + $L(' Min.', ' min')}`;
   UI('dayRank').textContent = place(lists[dayAt(0)]) || $L('Bestenliste', 'Leaderboard'); UI('dayGo').querySelector('.go').textContent = b ? $L('Nochmal', 'Again') : $L('Rennen', 'Run');
 }
-function startDaily() { if (!data) return; look = HLook.mine(); audio(); film = null; const id = dailyId(); load(S.dailySeed(id.slice(6)), id); state = 'run'; paused = false; wait = 0; closeBoard(); show(''); document.body.classList.add('run'); document.activeElement?.blur?.(); }
+function startDaily() { if (!data) return; look = HLook.mine(); audio(); film = null; const id = dailyId(); load(S.dailySeed(id.slice(6)), id); if (window.HS) { HS('start', 'candle-runner'); HS('start', 'candle-daily'); } state = 'run'; paused = false; wait = 0; closeBoard(); show(''); document.body.classList.add('run'); document.activeElement?.blur?.(); }
 function dayResult() {   // line under the result of a daily run
   const e = UI('dayRes'), id = T.id, on = isDaily(id) && !film; e.hidden = !on; UI('toBoard').style.display = isDaily(id) ? '' : 'none'; if (!on) return;
   const b = best(id), say = t => { if (T.id === id && !film) e.textContent = t; }, txt = j => (j.me && lastRun.score < j.me.score ? $L(`Dein Bestes heute: ${HL.num(j.me.score)} · `, `Your best today: ${HL.num(j.me.score)} · `) : '🏆 ') + place(j);
@@ -452,7 +453,7 @@ function load(seed, id = chap) {
   news.sort((a, b) => a.i - b.i);
 }
 function show(id) { ['menu', 'result', 'pause'].forEach(o => UI(o).classList.toggle('hidden', o !== id)); }
-function startRun() { if (!data) return; if (isDaily(chap)) return startDaily(); look = HLook.mine(); audio(); film = null; load(newSeed()); state = 'run'; paused = false; wait = 0; show(''); document.body.classList.add('run'); document.activeElement?.blur?.(); }
+function startRun() { if (!data) return; if (isDaily(chap)) return startDaily(); look = HLook.mine(); audio(); film = null; load(newSeed()); window.HS && HS('start', 'candle-runner'); state = 'run'; paused = false; wait = 0; show(''); document.body.classList.add('run'); document.activeElement?.blur?.(); }
 function startFilm(r) { if (!r) return; audio(); load(r.seed, r.chapter); film = r; filmPos = 0; state = 'run'; paused = false; wait = 0; show(''); document.body.classList.remove('run'); document.activeElement?.blur?.(); }
 function pickChapter(id) { if (!isOpen(id)) return; if (id !== chap) { load(20170101, id); store.set('candle-runner-chapter', id); } renderMenu(); }
 function showMenu() { state = 'menu'; paused = false; film = null; look = HLook.mine(); document.body.classList.remove('run'); if (isDaily(chap)) load(20170101, lastChap); else { lastChap = chap; load(20170101); } renderMenu(); renderDaily(); show('menu');
@@ -495,6 +496,7 @@ function dust(n) { for (let i = 0; i < n; i++) parts.push({ x: s.x + fr(-14, 6),
 function finish() {
   document.body.classList.remove('run'); state = 'end'; deadT = 0;
   if (film) return;
+  if (window.HS) { HS('end', 'candle-runner'); if (isDaily(T.id)) HS('end', 'candle-daily'); }
   lastRun = S.pack(T, s, inputs); store.set('candle-runner-last', lastRun); if (isDaily(T.id)) window.HQ && HQ.did('cr-daily');
   const b = bests(), old = best(T.id), won = !!(b[T.id] && b[T.id].win), first = s.end === 'win' && !won, rec = !old || lastRun.score > old.score;
   const bonus = isDaily(T.id) ? 200 : 100, pay = lastRun.coins + (first ? bonus : 0); if (pay) wallet.add(pay);
@@ -789,7 +791,7 @@ fetch('assets/btc-daily.json').then(r => { if (!r.ok) throw 0; return r.json(); 
 requestAnimationFrame(frame);
 })();
 </script>
-<script src="/games/quests.js?v=1" defer></script>
+<script src="/games/quests.js?v=2" defer></script>
 <script src="/games/purse.js?v=4" defer></script>
 </body>
 </html>

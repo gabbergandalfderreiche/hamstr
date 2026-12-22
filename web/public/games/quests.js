@@ -37,7 +37,7 @@ window.HQ = {
   today: function () { var s = load(); return { streak: s.streak, late: s.late || 0, chest: s.got.indexOf('chest') >= 0, q: list(s.day).map(function (id) { var d = DEF[id]; return { id: id, text: L(d.de, d.en), game: d.game, pay: d.pay, n: d.n, have: Math.min(d.n, s.c[id] || 0), got: s.got.indexOf(id) >= 0 }; }) }; },
   claim: function (id) { var s = load(), l = list(s.day), n = 0; if (s.got.indexOf(id) >= 0) return 0;
     if (id === 'chest') { if (l.every(function (q) { return s.got.indexOf(q) >= 0; })) n = CHEST; } else if (l.indexOf(id) >= 0 && (s.c[id] || 0) >= DEF[id].n) n = DEF[id].pay;
-    if (!n) return 0; s.got.push(id); if (!set(KEY, s)) return 0; pay(n); return n; },
+    if (!n) return 0; s.got.push(id); if (!set(KEY, s)) return 0; pay(n); if (window.HS) HS('quest', id); return n; },
   last: function () { var g = get('hamstr-last'); return typeof g === 'string' && /^(tanks|hodl-boom|rekt-burger|candle-runner)$/.test(g) ? g : ''; }
 };
 var m = /\/games\/(tanks|hodl-boom|rekt-burger|candle-runner)\/?$/.exec(location.pathname); if (m) set('hamstr-last', m[1]);
