@@ -963,6 +963,7 @@ function endShift(fired) {
   const newStars = Math.max(0, stars - (progress.stars[day] || 0));
   if (pass) { progress.stars[day] = Math.max(progress.stars[day] || 0, stars); progress.unlocked = Math.max(progress.unlocked, Math.min(DAYS.length, day + 2)); }
   store.set('rektburger-progress', progress);
+  if (pass && window.HQ) { HQ.did('rb-day'); if (stars >= 2) HQ.did('rb-star', 2); }
   const sats = Math.round(money / 4) + newStars * 10;
   if (sats > 0) wallet.add(sats);
   setTimeout(() => showResult(stars, pass, fired, sats), 900);
@@ -1944,6 +1945,7 @@ drawHero();
 requestAnimationFrame(loop);
 })();
 </script>
+<script src="/games/quests.js?v=1" defer></script>
 <script src="/games/purse.js?v=4" defer></script>
 </body>
 </html>

@@ -38,6 +38,7 @@ function fill() {
   var hub = !!document.getElementById('boerse'), safe = window.HamstrPurse && HamstrPurse.code;
   pop.innerHTML = '<b class="t">' + HL.t('So bekommst du mehr Sats', 'How to get more sats') + '</b>' +
     '<p><i>🎮</i><b>' + HL.t('Spielen', 'Play') + '</b><span>' + HL.t('In jedem Spiel verdienst du Sats.', 'You earn sats in every game.') + '</span></p>' +
+    '<p><i>📋</i><b>' + HL.t('Tagesaufgaben', 'Daily quests') + '</b><span>' + HL.t('Drei kleine Aufgaben und eine Kiste, jeden Tag neu.', 'Three small quests and a chest, new every day.') + '</span></p>' +
     '<p><i>🎁</i><b>' + HL.t('Jeden Tag vorbeischauen', 'Come back every day') + '</b><span>' + HL.t('+50 Sats geschenkt, unter ' + HL.num(1000) + ' Sats sogar +150.', '+50 sats for free, even +150 if you have less than ' + HL.num(1000) + '.') + '</span></p>' +
     '<a class="go" href="/games' + (hub ? '#gF' : '') + '">' + HL.t('Spiel aussuchen', 'Pick a game') + '</a>' +
     '<a class="k" href="/games#code">' + (safe ? HL.t('🔑 Dein Konto ist gesichert ✓', '🔑 Your purse is saved ✓') : HL.t('🔑 Sats mit einem Code sichern', '🔑 Keep your sats safe with a code')) + '</a>';

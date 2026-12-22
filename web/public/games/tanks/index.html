@@ -378,6 +378,13 @@
   @media (max-width:365px){ .brand b{display:none} }
   @media (pointer:coarse) and (min-width:561px) and (min-height:561px){ .cg button{width:52px;height:50px;font-size:22px} #fire{min-height:58px;padding:0 34px} }
   @media (max-width:430px){.brand b{display:none}}
+  .modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}.modes i{position:absolute;right:8px;top:-9px;font:900 11px/1 var(--f-round);background:#12805c;color:#fff;border-radius:99px;padding:4px 8px}.modes button{position:relative;text-align:left;border:2.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:10px 12px;cursor:pointer;font:500 12.5px/1.35 var(--f-body)}
+  .modes b{display:block;font:900 15.5px/1.2 var(--f-round);margin-bottom:3px}.modes small{color:var(--muted);font-size:12px}.modes button.on{border-color:var(--orange);background:var(--seg,var(--peach));box-shadow:0 3px 0 var(--orange-d)}.modes button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+  .pips{letter-spacing:1px;font-size:11px;margin-left:4px}
+  @media (max-height:480px){.modes{margin-bottom:5px}.modes button{padding:5px 10px}.modes small{display:none}.modes b{margin:0;font-size:14px}}
+  /* phones: the start button stays on screen without scrolling */
+  @media (max-width:560px) and (min-height:481px){#menu .hero{height:clamp(64px,13vh,130px);min-height:0}#menu .hero img{height:100%;object-fit:cover}#menu .title{font-size:30px;white-space:nowrap;margin:6px 0}#menu .title em{display:inline}#menu .tag{display:none}#menu .modes button{padding:8px 10px}#menu .modes b{font-size:14px}#menu .opt{margin-bottom:6px}#menu .seg button{padding-block:8px}#menu .keys{display:none}#menu .hint{font-size:12px;margin:4px 0 8px}}
+  @media (max-height:480px){#menu .hero,#menu .tag,#menu .keys{display:none}#menu .title{font-size:24px;white-space:nowrap;margin:0 0 6px}#menu .title em{display:inline}#menu .opt{margin-bottom:4px}#menu .seg button{padding-block:5px}#menu .hint{margin:3px 0 6px;font-size:12px}#menu .big{padding-block:9px}}
 </style>
 <script src="/games/i18n.js?v=2"></script>
 <script src="/games/look.js?v=6"></script>
@@ -442,15 +449,17 @@
     <div class="hero"><img src="assets/thumb.webp" alt="" width="800" height="500"></div>
     <div>
       <h1 class="title">TANK <em>THE DIP!</em></h1>
-      <p class="tag">Hamster in Panzern. Stell Winkel und Kraft ein, rechne den Wind mit und spreng den Boden unter den anderen weg. Wer als Letzter steht, gewinnt die Runde.</p>
-      <div class="opt"><label>Spieler</label><div class="seg" id="selH"></div></div>
-      <div class="opt"><label>Bots</label><div class="seg" id="selB"></div></div>
-      <div class="opt"><label>Bot-Level</label><div class="seg" id="selD"></div></div>
+      <p class="tag">Ziel, rechne den Wind mit und spreng die anderen vom Hügel oder ins Wasser. Wer übrig bleibt, gewinnt.</p>
+      <div class="modes" id="modes" role="group" aria-label="Spielart"><button type="button" data-m="solo"><b>🐹 Jeder gegen jeden</b><small>Ein Panzer pro Spieler, bis zu vier</small></button><button type="button" data-m="team"><b>🐹🐹🐹 Trupp-Kampf</b><small>3 gegen 3, mit Rückstoß und Wasser</small><i>NEU</i></button></div>
+      <div class="opt" id="optG"><label>Gegner</label><div class="seg" id="selG"></div></div>
+      <div class="opt" id="optH"><label>Spieler</label><div class="seg" id="selH"></div></div>
+      <div class="opt" id="optB"><label>Bots</label><div class="seg" id="selB"></div></div>
+      <div class="opt" id="optD"><label>Bot-Level</label><div class="seg" id="selD"></div></div>
       <div class="opt" id="optS"><label>Einsatz</label><div class="seg" id="selS"></div></div>
       <div class="hint" id="stakeHint"></div>
       <div class="row startrow"><button class="big" id="start" type="button">Los geht's!</button>
         <button class="ghost online" id="goOnline" type="button">🔗 Mit Freunden spielen</button></div>
-      <div class="keys" id="keyhelp">Fahren <kbd>A</kbd><kbd>D</kbd> · Rohr <kbd>W</kbd><kbd>S</kbd> · Kraft <kbd>↑</kbd><kbd>↓</kbd> · Zielen <kbd>←</kbd><kbd>→</kbd> · Bombe <kbd>Q</kbd><kbd>E</kbd> oder <kbd>1</kbd>–<kbd>9</kbd> · Feuer <kbd>Leertaste</kbd> halten = Kraft laden, loslassen = Schuss</div>
+      <div class="keys" id="keyhelp">Fahren <kbd>A</kbd><kbd>D</kbd> · Rohr <kbd>W</kbd><kbd>S</kbd> · Kraft <kbd>↑</kbd><kbd>↓</kbd> · Zielen <kbd>←</kbd><kbd>→</kbd> · Bombe <kbd>Q</kbd><kbd>E</kbd> oder <kbd>1</kbd>–<kbd>9</kbd> · Hamster wechseln <kbd>C</kbd> · Feuer <kbd>Leertaste</kbd> halten = Kraft laden, loslassen = Schuss</div>
     </div>
   </div>
 </div>
@@ -462,6 +471,7 @@
     <div class="linkbox"><code id="roomLink">…</code><button class="big" id="shareLink" type="button">Link teilen</button></div>
     <div class="seats" id="seats"></div>
     <div id="hostOpts">
+      <div class="opt"><label>Spielart</label><div class="seg" id="selM2"></div></div>
       <div class="opt"><label>Bots</label><div class="seg" id="selFill"></div></div>
       <div class="opt"><label>Bot-Level</label><div class="seg" id="selD2"></div></div>
     </div>
@@ -555,7 +565,15 @@ HL.page({
 "der grosse Knall ·": "the big bang ·",
 "baut einen Hügel.": "builds a hill.",
 "Tank the Dip ist ein Spiel von": "Tank the Dip is a game by",
-"Hamster in Panzern. Stell Winkel und Kraft ein, rechne den Wind mit und spreng den Boden unter den anderen weg. Wer als Letzter steht, gewinnt die Runde.": "Hamsters in tanks. Set angle and power, factor in the wind and blast the ground away under the others. Last one standing wins the round.",
+"Ziel, rechne den Wind mit und spreng die anderen vom Hügel oder ins Wasser. Wer übrig bleibt, gewinnt.": "Aim, mind the wind and blast the others off the hill or into the water. Last ones standing win.",
+"Spielart": "Mode",
+"🐹🐹🐹 Trupp-Kampf": "🐹🐹🐹 Squad battle",
+"3 gegen 3, mit Rückstoß und Wasser": "3 vs 3, with knockback and water",
+"NEU": "NEW",
+"🐹 Jeder gegen jeden": "🐹 Free for all",
+"Ein Panzer pro Spieler, bis zu vier": "One tank per player, up to four",
+"Gegner": "Rival",
+"· Hamster wechseln": "· Switch hamster",
 "Runden": "Rounds",
 "Fahren": "Drive",
 "· Rohr": "· Barrel",
@@ -643,9 +661,9 @@ const icoCss = k => { const c = CELL[k]; return c ? `background-image:url(assets
 const PIVOT_Y = 31, BARREL = 32; // barrel pivot height and length (tank units, before TS)
 const POWER_V = 8.6, WIND_A = 7, TURN_TIME = 20, FUEL = 100, DMG = 1.15, FLY = 1.25; // FLY: shells fly a little faster than real time
 const DIFF = {
-  easy:   { label:'Easy',   aErr:9, pErr:11, think:1 },
+  easy:   { label:$L('Leicht', 'Easy'),   aErr:9, pErr:11, think:1 },
   normal: { label:'Normal', aErr:4, pErr:5,  think:.8 },
-  hard:   { label:'Hard',   aErr:1.2, pErr:1.6, think:.6 },
+  hard:   { label:$L('Schwer', 'Hard'),   aErr:1.2, pErr:1.6, think:.6 },
 };
 // n = start ammo; price/pack = shop (tokens per purchase, shots per purchase)
 const WEAPONS = [
@@ -670,7 +688,7 @@ const EXTRAS = [
   { id:'shield',  name:$L('Schild', 'Shield'),      icon:'🛡️', price:120, desc:$L('Fängt in der nächsten Runde 40 Schaden ab.', 'Absorbs 40 damage in the next round.'), have:t => t.shieldNext ? t.shieldNext + ' HP' : 0, can:t => t.shieldNext + 40 <= 200, buy:t => { t.shieldNext += 40; }, undo:t => { t.shieldNext -= 40; } },
   { id:'shield2', name:$L('Mega-Schild', 'Mega Shield'), icon:'💠', price:220, desc:$L('Fängt in der nächsten Runde 90 Schaden ab.', 'Absorbs 90 damage in the next round.'), have:() => 0, can:t => t.shieldNext + 90 <= 200, buy:t => { t.shieldNext += 90; }, undo:t => { t.shieldNext -= 90; } },
   { id:'chute',   name:$L('Fallschirm', 'Parachute'),  icon:'🪂', price:40,  desc:$L('Kein Sturzschaden. Reicht für einen Sturz.', 'No fall damage. Good for one fall.'), have:t => t.chutes, can:t => t.chutes < 9, buy:t => { t.chutes++; }, undo:t => { t.chutes--; } },
-  { id:'armor',   name:$L('Panzerung', 'Armour'),   icon:'🧱', price:200, desc:$L('+20 maximales Leben, für das ganze Match.', '+20 max health for the whole match.'), have:t => t.maxHp > 100 ? t.maxHp + ' HP' : 0, can:t => t.maxHp < 160, buy:t => { t.maxHp += 20; }, undo:t => { t.maxHp -= 20; } },
+  { id:'armor',   name:$L('Panzerung', 'Armour'),   icon:'🧱', price:200, desc:$L('+20 maximales Leben, für das ganze Match.', '+20 max health for the whole match.'), have:t => t.maxHp > baseHp ? t.maxHp + ' HP' : 0, can:t => t.maxHp < baseHp + 60, buy:t => { t.maxHp += 20; }, undo:t => { t.maxHp -= 20; } },
   { id:'engine',  name:$L('Großer Tank', 'Big Fuel Tank'), icon:'⛽', price:80,  desc:$L('+50 Sprit pro Zug, für das ganze Match.', '+50 fuel per turn for the whole match.'), have:t => t.fuelMax > FUEL ? t.fuelMax : 0, can:t => t.fuelMax < FUEL + 150, buy:t => { t.fuelMax += 50; }, undo:t => { t.fuelMax -= 50; } },
 ];
 const ROUNDS = [1, 3, 5], START_TOK = 0;
@@ -708,26 +726,26 @@ function toast(msg, ms = 2600) {
 // Maps: own look, own ground shape and one simple twist each
 // ======================================================================
 const MAPS = [
-  { id:'fuji',  name:$L('Kirschblüten-Tal', 'Cherry Blossom Valley'), info:$L('Sanfte Hügel, klassischer Wind.', 'Gentle hills, classic wind.'), grav:420, wind:1, soft:1, fall:'petal', night:false,
+  { id:'fuji',  name:$L('Kirschblüten-Tal', 'Cherry Blossom Valley'), up:.07, hz:.617, haze:'214,232,255', liq:['#bff1ff','#4fb4e6','#2468b8'], info:$L('Sanfte Hügel, kräftiger Frühlingswind.', 'Gentle hills, strong spring wind.'), grav:420, wind:1.4, soft:1, fall:'petal', night:false,
     pal:{ dirt:['#b9784a','#965a38','#6d3f28','#472619'], crust:'#8fd16a', crustDark:'#4f9a45', speck:'rgba(255,230,210,.28)', outline:'#3b2414', smoke:'#fbeae0' } },
-  { id:'tokyo', focus:.55, name:$L('Tokio-Dächer', 'Tokyo Rooftops'), info:$L('Dächer auf verschiedenen Höhen, tiefe Schluchten.', 'Roofs at different heights, deep canyons.'), grav:420, wind:1, soft:1, fall:null, night:true,
+  { id:'tokyo', focus:.55, name:$L('Tokio-Dächer', 'Tokyo Rooftops'), up:.075, hz:.75, haze:'20,12,62', liq:['#a5f6ff','#8a4fe0','#3a1c8c'], info:$L('Dächer auf verschiedenen Höhen, tiefe Schluchten.', 'Roofs at different heights, deep canyons.'), grav:420, wind:1, soft:1, fall:null, night:true,
     pal:{ dirt:['#4a3d78','#392f62','#2a2149','#191231'], crust:'#5fe6ff', crustDark:'#2776a8', speck:'rgba(255,214,120,.55)', outline:'#120b22', smoke:'#a99cc8' } },
-  { id:'farm', focus:.52,  name:$L('Mining-Farm', 'Mining Farm'), info:$L('Eis bricht leichter: größere Krater, starker Wind.', 'Ice breaks easily: bigger craters, strong wind.'), grav:420, wind:1.5, soft:1.25, fall:'snow', night:true,
+  { id:'farm', focus:.52,  name:$L('Mining-Farm', 'Mining Farm'), up:.15, hz:.735, haze:'12,30,88', liq:['#dffbff','#3aa7d8','#134a92'], info:$L('Eis bricht leichter: größere Krater.', 'Ice breaks easily: bigger craters.'), grav:420, wind:1, soft:1.2, fall:'snow', night:true,
     pal:{ dirt:['#7fa4ea','#5479cf','#3a59ab','#263d82'], crust:'#ffffff', crustDark:'#b7def5', speck:'rgba(255,255,255,.4)', outline:'#10263f', smoke:'#e8f6ff' } },
-  { id:'mond', focus:.62,  name:'To the Moon', info:$L('Wenig Schwerkraft, kein Wind. Vorsichtig dosieren!', 'Low gravity, no wind. Go easy on the power!'), grav:215, wind:0, soft:1, fall:null, night:true,
+  { id:'mond', focus:.62,  name:'To the Moon', up:.08, hz:.74, haze:'24,16,56', info:$L('Wenig Schwerkraft, kein Wind. Vorsichtig dosieren!', 'Low gravity, no wind. Go easy on the power!'), grav:215, wind:0, soft:1, fall:null, night:true,
     pal:{ dirt:['#9a90bb','#756b9c','#51487c','#322b58'], crust:'#e9e6f6', crustDark:'#9a97b3', speck:'rgba(40,36,60,.28)', outline:'#1a1728', smoke:'#d5d2e4' } },
-  { id:'vulkan', focus:.52, name:$L('Liquidations-Vulkan', 'Liquidation Volcano'), info:$L('Die Lava steigt! Wer zu tief steht, wird liquidiert.', 'The lava is rising! Stand too low and you get liquidated.'), grav:420, wind:1, soft:1, fall:'ember', night:true, lava:true,
+  { id:'vulkan', focus:.52, name:$L('Liquidations-Vulkan', 'Liquidation Volcano'), up:.08, hz:.77, haze:'26,4,8', liq:['#ffd34a','#ff8a1f','#b3200f'], info:$L('Die Lava steigt! Wer zu tief steht, wird liquidiert.', 'The lava is rising! Stand too low and you get liquidated.'), grav:420, wind:1, soft:1, fall:'ember', night:true, lava:true,
     pal:{ dirt:['#5a3436','#432529','#2f181c','#1b0c10'], crust:'#ff8a34', crustDark:'#a83618', speck:'rgba(255,120,50,.5)', outline:'#14070a', smoke:'#8a6a66' } },
 ];
 const PAINTED = ['fuji', 'tokyo', 'vulkan', 'mond', 'farm'];   // id -> assets/map-<id>.webp
 const BACKDROP = {};
 for (const id of PAINTED) { const im = BACKDROP[id] = new Image(); im.onload = () => { if (MAP.id === id) renderSky(); }; im.src = `assets/map-${id}.webp`; }
-let MAP = MAPS[0], C = MAP.pal, GRAV = MAP.grav;
+let MAP = MAPS.find(m => m.id === 'farm'), C = MAP.pal, GRAV = MAP.grav;
 function setMap(id) { MAP = MAPS.find(m => m.id === id) || MAPS[0]; C = MAP.pal; GRAV = MAP.grav; }
-// three different maps per match; it always opens with one of the two gentle ones
+// three different maps per match; it always opens on the ice, where ground and background are easiest to tell apart
 function drawMaps() {
   const mix = a => a.map(v => [Math.random(), v]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
-  const first = pick(['fuji', 'tokyo']);
+  const first = 'farm';
   return [first, ...mix(MAPS.map(m => m.id).filter(id => id !== first))];
 }
 
@@ -782,18 +800,22 @@ function sfx(type, k = 1) {
 // ======================================================================
 // State
 // ======================================================================
+let selM = 'solo', selG = 'bot';   // team: squads of hamsters like in the good old artillery games, solo: everyone for themselves
+let squad = 1, baseHp = 100, humans = 1;
+const wet = () => MAP.lava || squad > 1 && !!MAP.liq;   // knockback, water and chain blasts belong to the squad battle, the classic mode plays as before
 let selH = 1, selB = 2, selD = 'normal', selS = 25, selR = 3;
-{ const st = store.get('tanks-settings', {}); if (st.selH) selH = st.selH; if (st.selB !== undefined) selB = st.selB; if (st.selD) selD = st.selD; if (st.selS !== undefined) selS = st.selS; if (st.selR) selR = st.selR; }
+{ const st = store.get('tanks-settings', {}); if (st.selH) selH = st.selH; if (st.selB !== undefined) selB = st.selB; if (st.selD) selD = st.selD; if (st.selS !== undefined) selS = st.selS; if (st.selR) selR = st.selR; if (st.selM === 'team') selM = 'team'; if (st.selG === 'freund') selG = 'freund'; }
 if (!BETTING) selS = 0;
 selR = 3;   // fixed: three rounds with the shop in between (online plays one round)
 let state = 'menu';            // menu | aim | fly | settle | over
 let paused = false, time = 0, shake = 0;
 let heights = new Float32Array(W);
+let turnOf = {}, moved = false;   // squad -> who of them drove last
 let tanks = [], order = [], turnI = 0, cur = null, wind = 0, turnT = 0, settleT = 0;
 let shots = [], particles = [], blasts = [], crates = [];
 let lap = 1, lapLeft = 0, sinceCrate = 0, lavaY = 1e4, shownLava = 1e4, mapQ = [];
 const power2 = () => lap >= 6 ? 2 : lap >= 4 ? 1.5 : 1;     // final spurt: long rounds hurt more and more
-const lapToast = () => { if (lap === 4) toast($L('🔥 Endspurt! Alle Treffer zählen anderthalbfach.', '🔥 Final stretch! All hits count 1.5×.'), 1900); else if (lap === 6) toast($L('💥 Doppelter Schaden!', '💥 Double damage!'), 1700); else if (lap >= 8) toast($L('💸 Funding-Gebühr: alle verlieren 10 Leben', '💸 Funding fee: everyone loses 10 health'), 1700); else if (MAP.lava && lap > 1) toast($L('🌋 Die Lava steigt!', '🌋 The lava is rising!'), 1300); };
+const lapToast = () => { if (lap === 4) toast($L('🔥 Endspurt! Alle Treffer zählen anderthalbfach.', '🔥 Final stretch! All hits count 1.5×.'), 1900); else if (lap === 6) toast($L('💥 Doppelter Schaden!', '💥 Double damage!'), 1700); else if (lap >= 8) toast($L('💸 Funding-Gebühr: alle verlieren 10 Leben', '💸 Funding fee: everyone loses 10 health'), 1700); else if (MAP.lava && lap > 1) toast($L('🌋 Die Lava steigt!', '🌋 The lava is rising!'), 1300); else if (wet() && lap === 5) toast($L('🌊 Das Wasser steigt! Rauf auf die Hügel!', '🌊 The water is rising! Get uphill!'), 1900); };
 let stake = 0, pot = 0, earned = 0, sessionWins = {};
 let rounds = 1, roundNo = 0, shopQ = [], shopUndo = [];
 let terrainCv = document.createElement('canvas'), skyCv = document.createElement('canvas');
@@ -826,6 +848,9 @@ const recFx = (...a) => { if (net.on && net.host) net.fx.push(a); };
 const local = t => !!t && !t.bot && (!net.on || t.peer === net.me);
 const tagOf = t => t.bot ? 'CPU' : net.on ? (t.peer === net.me ? $L('DU', 'YOU') : $L('FREUND', 'FRIEND')) : t.tag;
 const canAim = () => state === 'aim' && local(cur) && !paused && !(isGuest() && net.fired);
+const lead = t => tanks.find(q => q.team === t.team), leaders = () => tanks.filter(t => !t.k), mates = t => tanks.filter(q => q.team === t.team);   // the leader of a squad keeps wins and tokens
+const teamHp = t => mates(t).reduce((a, q) => a + Math.max(0, q.hp), 0);
+const setWsel = (t, id) => { for (const q of mates(t)) q.wsel = id; };
 const byId = id => tanks.find(t => t.id === id);
 const getW = id => id === 'halfling' ? { ...WMAP.halving, id:'halfling', r:26, dmg:24 } : id === 'drop' ? { id:'drop', name:'Airdrop', icon:'📦', r:30, dmg:22 } : WMAP[id];                // current bot plan
 
@@ -833,22 +858,22 @@ const getW = id => id === 'halfling' ? { ...WMAP.halving, id:'halfling', r:26, d
 // Terrain
 // ======================================================================
 function genTerrain() {
-  const top = H * 0.22, bottom = H - 50;
+  const top = H * 0.44, bottom = H - (squad > 1 ? 92 : 58);
   const waves = (n, amp) => Array.from({ length: n }, (_, i) => ({ a: rnd(14, 60) * amp / (i * 0.7 + 1), f: rnd(0.6, 1.4) * (i + 1) * Math.PI * 2 / W, p: rnd(0, 6.3) }));
   const hills = (base, ws) => { for (let x = 0; x < W; x++) { let y = base; for (const w of ws) y -= w.a * Math.sin(x * w.f + w.p); heights[x] = y; } };
   const bump = (mid, h, wd) => { for (let x = 0; x < W; x++) heights[x] -= h * Math.exp(-(((x - mid) / wd) ** 2)); };
   if (MAP.id === 'tokyo') {          // roofs on different levels with narrow gaps
-    let x = 0, prev = rnd(0.5, 0.62) * H;
+    let x = 0, prev = rnd(0.6, 0.7) * H;
     while (x < W) {
       const w = Math.round(rnd(110, 190)), gap = Math.round(rnd(16, 30));
-      let y; do { y = rnd(0.42, 0.72) * H; } while (Math.abs(y - prev) < 34); prev = y;
+      let y; do { y = rnd(0.54, 0.78) * H; } while (Math.abs(y - prev) < 34); prev = y;
       const end = W - x - w < 90 ? W : x + w;
       for (let i = x; i < Math.min(W, end); i++) heights[i] = y;
-      for (let i = end; i < Math.min(W, end + gap); i++) heights[i] = H * 0.86;
+      for (let i = end; i < Math.min(W, end + gap); i++) heights[i] = H * 0.93;
       x = end + gap;
     }
   } else if (MAP.id === 'mond') {    // flat dust with impact craters and rims
-    hills(rnd(0.6, 0.66) * H, waves(3, 0.5));
+    hills(rnd(0.68, 0.73) * H, waves(3, 0.5));
     for (let k = 0, n = Math.round(W / 210); k < n; k++) {
       const cx = (k + rnd(0.25, 0.75)) * W / n, r = rnd(44, 80), d = rnd(26, 58);
       for (let i = Math.max(0, Math.floor(cx - r * 1.6)); i < Math.min(W, cx + r * 1.6); i++) {
@@ -857,16 +882,16 @@ function genTerrain() {
       }
     }
   } else if (MAP.id === 'vulkan') {  // one big cone in the middle, king of the hill
-    hills(rnd(0.7, 0.74) * H, waves(4, 0.7));
+    hills(rnd(0.74, 0.78) * H, waves(4, 0.6));
     const mid = rnd(0.42, 0.58) * W; bump(mid, H * 0.19, W * 0.15); bump(mid, -H * 0.06, W * 0.035);   // low enough to see the painted volcano behind it
   } else if (MAP.id === 'farm') {    // calm ice field with two sharp ridges
-    hills(rnd(0.6, 0.68) * H, waves(4, 0.6));
-    for (const p of [rnd(0.26, 0.4), rnd(0.6, 0.74)]) bump(p * W, rnd(80, 170), rnd(34, 60));
+    hills(rnd(0.7, 0.75) * H, waves(4, 0.6));
+    for (const p of [rnd(0.26, 0.4), rnd(0.6, 0.74)]) bump(p * W, rnd(70, 140), rnd(40, 66));
   } else {
-    hills(rnd(0.56, 0.66) * H, waves(5, 1));
-    bump(rnd(0.35, 0.65) * W, rnd(-1, 1) > 0 ? rnd(60, 140) : -rnd(40, 90), rnd(120, 220));
+    hills(rnd(0.7, 0.75) * H, waves(5, 0.75));
+    bump(rnd(0.35, 0.65) * W, rnd(-1, 1) > 0 ? rnd(50, 110) : -rnd(30, 60), rnd(120, 220));
   }
-  for (let x = 0; x < W; x++) heights[x] = clamp(heights[x], top, bottom);
+  for (let x = 0; x < W; x++) heights[x] = clamp(heights[x], top, MAP.id === 'tokyo' ? H - 45 : bottom);
   terrainDirty = true;
 }
 function flatten(cx, half) {
@@ -902,7 +927,11 @@ function renderSky() {
   const g = skyCv.getContext('2d'), bg = BACKDROP[MAP.id];
   if (bg && bg.complete && bg.naturalWidth) {        // fill the world, keep the landmark (focus = its x, 0..1) in view on tall phones
     const k = Math.max(W / bg.naturalWidth, H / bg.naturalHeight), w = bg.naturalWidth * k, h = bg.naturalHeight * k;
-    g.drawImage(bg, clamp(W / 2 - w * (MAP.focus || .5), W - w, 0), (H - h) / 2, w, h); return;
+    // the picture moves up a little, so its calm lower part is where the match takes place; a veil in front of it pushes it into the distance
+    const up = H * (MAP.up || 0), x = clamp(W / 2 - w * (MAP.focus || .5), W - w, 0), y = (H - h) / 2 - up;
+    g.drawImage(bg, x, y, w, h); if (up) g.drawImage(bg, 0, bg.naturalHeight - 6, bg.naturalWidth, 5, x, y + h - 1, w, up + 2);
+    const z = y + h * (MAP.hz || .7), v = g.createLinearGradient(0, z - H * .42, 0, z + 30); v.addColorStop(0, `rgba(${MAP.haze},0)`); v.addColorStop(.6, `rgba(${MAP.haze},.34)`); v.addColorStop(1, `rgba(${MAP.haze},.5)`);
+    g.fillStyle = v; g.fillRect(0, 0, W, z); g.fillStyle = `rgba(${MAP.haze},.5)`; g.fillRect(0, z, W, H - z); return;
   }
   let s = 7; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647), rr = (a, b) => a + r() * (b - a);
   const sky = (...cs) => { const gr = g.createLinearGradient(0, 0, 0, H); cs.forEach((c, i) => gr.addColorStop(i / (cs.length - 1), c)); g.fillStyle = gr; g.fillRect(0, 0, W, H); };
@@ -994,13 +1023,13 @@ function drawWeather() {
   }
 }
 function drawLava() {
-  if (!MAP.lava) return;
+  if (!wet()) return; const [c0, c1, c2] = MAP.liq, hot = MAP.lava;
   shownLava += (lavaY - shownLava) * .04;
   const wave = (o, a) => { ctx.beginPath(); ctx.moveTo(0, H); for (let x = 0; x <= W; x += 16) ctx.lineTo(x, shownLava + o + Math.sin(x * .02 + time * 1.8 + o) * a); ctx.lineTo(W, H); ctx.closePath(); };
-  const gl = ctx.createLinearGradient(0, shownLava - 70, 0, shownLava); gl.addColorStop(0, 'rgba(255,120,30,0)'); gl.addColorStop(1, 'rgba(255,120,30,.45)'); ctx.fillStyle = gl; ctx.fillRect(0, shownLava - 70, W, 70);
-  const gr = ctx.createLinearGradient(0, shownLava, 0, shownLava + 130); gr.addColorStop(0, '#ffd34a'); gr.addColorStop(.18, '#ff8a1f'); gr.addColorStop(1, '#b3200f');
-  wave(0, 4); ctx.fillStyle = gr; ctx.fill(); ctx.strokeStyle = '#fff0a8'; ctx.lineWidth = 3; ctx.stroke();
-  wave(16, 5); ctx.fillStyle = 'rgba(200,40,15,.35)'; ctx.fill();
+  if (hot) { const gl = ctx.createLinearGradient(0, shownLava - 70, 0, shownLava); gl.addColorStop(0, 'rgba(255,120,30,0)'); gl.addColorStop(1, 'rgba(255,120,30,.45)'); ctx.fillStyle = gl; ctx.fillRect(0, shownLava - 70, W, 70); }
+  const gr = ctx.createLinearGradient(0, shownLava, 0, shownLava + 130); gr.addColorStop(0, c0); gr.addColorStop(.18, c1); gr.addColorStop(1, c2);
+  wave(0, 4); ctx.globalAlpha = hot ? 1 : .86; ctx.fillStyle = gr; ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = hot ? '#fff0a8' : 'rgba(255,255,255,.85)'; ctx.lineWidth = 3; ctx.stroke();
+  wave(16, 5); ctx.fillStyle = hot ? 'rgba(200,40,15,.35)' : 'rgba(255,255,255,.12)'; ctx.fill();
 }
 
 function renderTerrain() {
@@ -1011,7 +1040,7 @@ function renderTerrain() {
   g.lineTo(W, H); g.closePath();
   g.save();
   g.clip();
-  const gr = g.createLinearGradient(0, H * 0.2, 0, H);
+  const gr = g.createLinearGradient(0, H * 0.46, 0, H);
   gr.addColorStop(0, C.dirt[0]); gr.addColorStop(0.45, C.dirt[1]); gr.addColorStop(0.75, C.dirt[2]); gr.addColorStop(1, C.dirt[3]);
   g.fillStyle = gr; g.fillRect(0, 0, W, H);
   // strata lines
@@ -1038,6 +1067,7 @@ function renderTerrain() {
   // grass crust on top with dark outline
   g.lineJoin = 'round'; g.lineCap = 'round';
   const top = () => { g.beginPath(); for (let x = 0; x < W; x++) g.lineTo(x, heights[x]); };
+  g.save(); g.globalCompositeOperation = 'destination-over'; top(); g.strokeStyle = MAP.night ? 'rgba(255,255,255,.3)' : 'rgba(255,255,255,.75)'; g.lineWidth = 17; g.stroke(); g.restore();   // light rim: the ground stands out from the picture behind it
   top(); g.strokeStyle = C.outline; g.lineWidth = 9; g.stroke();
   top(); g.strokeStyle = C.crustDark; g.lineWidth = 6; g.stroke();
   g.save(); g.translate(0, -1.5); top(); g.strokeStyle = C.crust; g.lineWidth = 3; g.stroke(); g.restore();
@@ -1055,12 +1085,15 @@ function newMatch() {
     const nb = Math.max(clamp(net.bots, 0, 4 - humans.length), 2 - humans.length);
     const free = [0,1,2,3].filter(i => !net.peers.has(i)).slice(0, nb);
     seats = [...humans.map(i => ({ r:ROSTER[i], i, bot:false })), ...free.map(i => ({ r:ROSTER[i], i, bot:true }))].sort((a, b) => a.i - b.i);
-  } else seats = ROSTER.slice(0, selH + selB).map((r, i) => ({ r, i, bot: i >= selH }));
-  rounds = net.on ? 1 : selR; roundNo = 0;
+  } else if (selM === 'team') seats = ROSTER.slice(0, 2).map((r, i) => ({ r, i, bot: i > 0 && selG === 'bot' }));
+  else seats = ROSTER.slice(0, selH + selB).map((r, i) => ({ r, i, bot: i >= selH }));
+  rounds = net.on ? 1 : selR; roundNo = 0; humans = seats.filter(s => !s.bot).length;
+  squad = selM !== 'team' ? 1 : seats.length > 2 ? 2 : 3; baseHp = squad > 1 ? 70 : 100;
   const who = castOf(seats);
-  tanks = seats.map(({ i, bot }) => mkTank(who(i), i, bot, W / 2, net.on && !bot ? i : -1, bot ? null : lookOf(i)));
+  tanks = seats.flatMap(({ i, bot }) => Array.from({ length: squad }, (_, k) => mkTank(who(i), i, bot, W / 2, net.on && !bot ? i : -1, bot ? null : lookOf(i), k)));
+  for (const t of tanks) t.ammo = lead(t).ammo;   // one weapon chest per squad
   // stakes: only solo vs bots (several players on one device would share one wallet)
-  stake = selH === 1 && !net.on ? selS : 0;
+  stake = humans === 1 && !net.on ? selS : 0;
   pot = 0; earned = 0;
   if (stake > 0) { wallet.add(-stake); pot = stake * tanks.length; }
   ['menu','result','pause','lobby','shop'].forEach(id => UI(id).classList.add('hidden'));
@@ -1074,54 +1107,58 @@ function startRound() {
   setMap(rounds > 1 ? mapQ[roundNo - 1] : pick(MAPS).id);
   setWorld(); fit(); renderSky();
   genTerrain();
-  crates = []; sinceCrate = 0; lap = 1; lapLeft = tanks.length; lavaY = shownLava = MAP.lava ? H - 34 : 1e4;
+  crates = []; sinceCrate = 0; lap = 1; lapLeft = tanks.length; lavaY = shownLava = !wet() ? 1e4 : MAP.lava ? H - 34 : H - 62;
   const n = tanks.length;
   // random spawn slots so nobody always starts on the left
   const slots = Array.from({ length: n }, (_, i) => i).sort(() => Math.random() - 0.5);
-  tanks.forEach((t, k) => { t.x = Math.round(W * (slots[k] + 0.5) / n + rnd(-40, 40)); flatten(t.x, 28); });
+  tanks.forEach((t, k) => { t.x = Math.round(W * (slots[k] + 0.5) / n + rnd(-.18, .18) * W / n); flatten(t.x, 28); if (groundAt(t.x) > lavaY - 30) for (let x = Math.max(0, t.x - 34); x <= Math.min(W - 1, t.x + 34); x++) heights[x] = H * .76; });
+  for (const t of tanks) if (t.k) { const q = lead(t); for (const f of ['maxHp', 'fuelMax', 'shieldNext', 'chutes']) t[f] = q[f]; }   // what the leader bought is for everyone
   for (const t of tanks) {
-    Object.assign(t, { y:groundAt(t.x), vy:0, falling:false, chute:false, hp:t.maxHp, shownHp:t.maxHp, alive:true, deadT:0, hurtT:0,
+    Object.assign(t, { y:groundAt(t.x), vx:0, vy:0, air:false, say:null, falling:false, chute:false, hp:t.maxHp, shownHp:t.maxHp, alive:true, deadT:0, hurtT:0,
       angle: t.x < W / 2 ? 50 : 130, fuel:t.fuelMax, rDmg:0, rKills:0, lastBy:null, shield:t.shieldNext, shieldNext:0 });
     if (!t.ammo[t.wsel]) t.wsel = 'sat';
   }
-  order = tanks.map(t => t.id).sort(() => Math.random() - 0.5);
+  order = leaders().map(t => t.team).sort(() => Math.random() - 0.5); turnOf = {};
   turnI = -1; shots = []; particles = []; blasts = []; shake = 0; wind = Math.round(rnd(-5, 5) * MAP.wind);
   renderTerrain();
   renderHud(true);
   ['menu','result','pause','lobby','shop'].forEach(id => UI(id).classList.add('hidden'));
   paused = false;
-  banner = { t:0, top: rounds > 1 ? (roundNo === rounds ? $L('Letzte Runde', 'Final round') : $L(`Runde ${roundNo} von ${rounds}`, `Round ${roundNo} of ${rounds}`)) : $L('Eine Runde', 'One round'), name:MAP.name, info:MAP.info };
+  banner = { t:0, top: (rounds > 1 ? (roundNo === rounds ? $L('Letzte Runde', 'Final round') : $L(`Runde ${roundNo} von ${rounds}`, `Round ${roundNo} of ${rounds}`)) : $L('Eine Runde', 'One round')) + (squad > 1 ? $L(` · Trupps zu ${squad}`, ` · Squads of ${squad}`) : ''), name:MAP.name, info:MAP.info };
   nextTurn();
   if (net.on && net.host) hostSendRound();
 }
 function endRound(winner) {
   state = 'over'; cur = null; renderCtrl();
-  if (winner) winner.wins++;
-  for (const t of tanks) { t.gp = [100, t.rDmg * 2, t.rKills * 150, t === winner ? 250 : 0]; t.gain = t.gp.reduce((a, b) => a + b, 0); t.tokens += t.gain; }
-  if (roundNo >= rounds) {
-    const best = tanks.slice().sort((a, b) => b.wins - a.wins || b.tDmg - a.tDmg)[0];
+  if (winner) { winner = lead(winner); winner.wins++; if (local(winner)) window.HQ && HQ.did('tk-win'); }
+  for (const t of leaders()) { t.gp = [100, t.rDmg * (squad > 1 ? 1 : 2), t.rKills * (squad > 1 ? 60 : 150), t === winner ? 250 : 0]; t.gain = t.gp.reduce((a, b) => a + b, 0); t.tokens += t.gain; }
+  if (roundNo >= rounds || squad > 1 && winner && leaders().length === 2 && winner.wins * 2 > rounds) {
+    const best = leaders().sort((a, b) => b.wins - a.wins || b.tDmg - a.tDmg)[0];
     return endMatch(best && best.wins ? best : winner);
   }
   setTimeout(() => { if (state === 'over' && !visible('menu')) openShop(winner); }, 1300);
 }
 
-function mkTank(r, i, bot, x, peer, look) {
-  return { id:i, look: look || null, char:r.char, name:r.name, color:r.color, bot, peer, x, y:groundAt(x), vy:0, falling:false, fallFrom:0,
-    hp:100, shownHp:100, maxHp:100, alive:true, angle: x < W / 2 ? 50 : 130, power:60, fuel:FUEL, fuelMax:FUEL, wsel:'sat',
+const CREW = [['Nugget', 'Pixel'], ['Dip', 'Fomo'], [$L('Krümel', 'Crumb'), 'Blocky'], ['Moony', 'Satsi']];
+function mkTank(r, i, bot, x, peer, look, k = 0) {
+  if (k && look) look = { ...look, pet:undefined };   // one pet per squad is enough
+  return { id:i + k * 4, team:i, k, look: look || null, char:r.char, name: k ? CREW[i][k - 1] : r.name, color:r.color, bot, peer, x, y:groundAt(x), vy:0, falling:false, fallFrom:0,
+    hp:baseHp, shownHp:baseHp, maxHp:baseHp, alive:true, angle: x < W / 2 ? 50 : 130, power:60, fuel:FUEL, fuelMax:FUEL, wsel:'sat',
     ammo: Object.fromEntries(WEAPONS.map(w => [w.id, rounds > 1 ? (START_MULTI[w.id] || 0) : w.n])), dmgDealt:0,
-    tokens:START_TOK, wins:0, tDmg:0, rDmg:0, rKills:0, shield:0, shieldNext:0, chutes:0, chute:false, lastBy:null, gain:0, hurtT:0, deadT:0, tag: bot ? 'CPU' : (selH === 1 ? $L('DU', 'YOU') : `${i+1}P`) };
+    tokens:START_TOK, wins:0, tDmg:0, rDmg:0, rKills:0, shield:0, shieldNext:0, chutes:0, chute:false, lastBy:null, gain:0, hurtT:0, deadT:0, tag: bot ? 'CPU' : (humans === 1 ? $L('DU', 'YOU') : `${i+1}P`) };
 }
 
 function nextTurn() {
   const alive = tanks.filter(t => t.alive);
-  if (alive.length <= 1 || (selH > 0 && !alive.some(t => !t.bot) && tanks.some(t => !t.bot))) {
-    if (rounds <= 1) return endMatch(alive.length === 1 ? alive[0] : null);
-    return endRound(alive.slice().sort((a, b) => b.hp - a.hp)[0] || null);
+  if (new Set(alive.map(t => t.team)).size <= 1 || (!alive.some(t => !t.bot) && tanks.some(t => !t.bot))) {
+    const best = alive.slice().sort((a, b) => teamHp(b) - teamHp(a))[0] || null;
+    if (rounds <= 1) return endMatch(best && new Set(alive.map(t => t.team)).size === 1 ? lead(best) : null);
+    return endRound(best);
   }
   // everybody had a go: next lap, the lava rises, later the hits get stronger
   if (lapLeft <= 0) {
     lap++; lapLeft = alive.length; lapToast();
-    if (MAP.lava) { lavaY -= H * .055; let hot = false; for (const t of alive) if (t.y > lavaY + 4) { t.hp = 0; hot = true; } if (hot) { state = 'settle'; settleT = 0; return; } }
+    if (MAP.lava || wet() && lap >= 5) { lavaY -= H * .055; let hot = false; for (const t of alive) if (t.y > lavaY + 4) { t.hp = 0; hot = true; } if (hot) { state = 'settle'; settleT = 0; return; } }
     if (lap >= 8) {   // nobody can dig in forever; the healthiest tank always survives the fee
       let out = false;
       alive.slice().sort((a, b) => b.hp - a.hp).forEach((t, i) => { t.hp = Math.max(i ? 0 : 1, t.hp - 10); note(t.x, t.y - 74, '-10', '#ff7a6b'); if (t.hp <= 0) out = true; });
@@ -1130,11 +1167,14 @@ function nextTurn() {
   }
   lapLeft--;
   if (++sinceCrate >= 2 && crates.length < 2 && Math.random() < .6) dropCrate();
-  do { turnI = (turnI + 1) % order.length; cur = tanks.find(t => t.id === order[turnI]); } while (!cur.alive);
+  // squads take turns, inside a squad the next hamster is up
+  do { turnI = (turnI + 1) % order.length; } while (!alive.some(t => t.team === order[turnI]));
+  { const sq = tanks.filter(t => t.team === order[turnI]); let k = turnOf[order[turnI]] ?? -1; do k = (k + 1) % sq.length; while (!sq[k].alive); turnOf[order[turnI]] = k; cur = sq[k]; }
+  moved = false;
   wind = MAP.wind ? clamp(Math.round(wind + rnd(-4, 4) * MAP.wind), -10, 10) : 0;
   cur.fuel = cur.fuelMax; turnT = TURN_TIME;
   turnN++; net.sendHm = true;
-  if (!cur.ammo[cur.wsel]) cur.wsel = 'sat';
+  if (!cur.ammo[cur.wsel]) setWsel(cur, 'sat');
   state = 'aim';
   bot = cur.bot ? planBot(cur) : null;
   sfx('turn');
@@ -1161,9 +1201,24 @@ function fire(t) {
   const mk = (ang, vScale = 1, ww = w) => ({ x:m.x, y:m.y, vx:Math.cos(ang) * v * vScale, vy:-Math.sin(ang) * v * vScale, w:ww, owner:t, age:0, trail:[], split:false });
   if (w.id === 'shower') for (let i = -2; i <= 2; i++) shots.push(mk(m.a + i * 0.05, 1 - Math.abs(i) * 0.02));
   else shots.push(mk(m.a));
-  fireFx(t); recFx('f', t.id);
+  fireFx(t); recFx('f', t.id); shotBy = { t, hit:0, w };
   state = 'fly'; bot = null;
   renderCtrl();
+}
+// ---------------------------------------------------------------- little speech bubbles: the hamsters comment on what happens
+let shotBy = null;
+const QUIPS = {
+  miss: $L(['Das war Testnet.', 'Der Wind war’s!', 'Knapp ist auch vorbei.', 'Nur ein Warnschuss.', 'Slippage …'], ['That was testnet.', 'Blame the wind!', 'So close!', 'Just a warning shot.', 'Slippage …']),
+  hurt: $L(['Aua! Mein Dip!', 'HODL!', 'Das gibt Rache.', 'Mein Portfolio!', 'Nur ein Kratzer.'], ['Ouch, my dip!', 'HODL!', 'I’ll get you back.', 'My portfolio!', 'Just a scratch.']),
+  kill: $L(['Rekt!', 'Liquidiert!', 'Und tschüss!', 'GG!', 'Zu viel Hebel.'], ['Rekt!', 'Liquidated!', 'Bye bye!', 'GG!', 'Too much leverage.']),
+  own:  $L(['Ups. Sorry!', 'Das war Absicht.', 'Friendly Fire!'], ['Oops. Sorry!', 'I meant to do that.', 'Friendly fire!']),
+};
+function say(t, kind, i) { if (!t || !t.alive && kind !== 'own') return; const l = QUIPS[kind]; if (i === undefined) { if (isGuest()) return; i = Math.random() * l.length | 0; recFx('sy', t.id, kind, i); } t.say = { s:l[i] || l[0], at:time }; }
+function drawSay(t) {
+  if (!t.say || !t.alive) return; const a = time - t.say.at; if (a > 2.3 || a < 0) { t.say = null; return; }
+  const k = clamp(pxK() * .9, 1, 2), s = Math.min(1, a * 7) * (a > 2 ? (2.3 - a) / .3 : 1); ctx.save(); ctx.font = `900 15px ${FONT}`; const w = ctx.measureText(t.say.s).width + 24;
+  ctx.translate(clamp(t.x, w * k / 2 + 8, W - w * k / 2 - 8), Math.max(62 * k, t.y - 128 - HLook.top(t.look) * 50)); ctx.scale(k * s, k * s); ctx.lineWidth = 3; ctx.strokeStyle = '#2a1e14'; ctx.fillStyle = '#fff';
+  rrect(-w / 2, -34, w, 28, 12); ctx.stroke(); ctx.fill(); ctx.beginPath(); ctx.moveTo(-7, -8); ctx.lineTo(0, 5); ctx.lineTo(8, -8); ctx.stroke(); ctx.fill(); ctx.fillStyle = '#2a1e14'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t.say.s, 0, -19); ctx.restore();
 }
 function healFx(t, n) {
   text(t.x, t.y - 74, `+${n}`, '#3fae55'); sfx('heal');
@@ -1189,7 +1244,7 @@ function fireFx(t) {
 }
 // a human presses FEUER: guests ask the host, everyone else fires right away
 function humanFire() {
-  if (!canAim()) return;
+  if (!canAim() || isGuest() && performance.now() - (net.swAt || 0) < 350) return;
   if (isGuest()) { net.fired = true; netSend({ t:'f', ...aimBody() }); renderCtrl(); }
   else fire(cur);
 }
@@ -1293,19 +1348,26 @@ function explode(x, y, w, owner) {
     if (d > w.r + 22) continue;
     const dmg = Math.round(w.dmg * DMG * power2() * clamp(1 - Math.max(0, d - 14) / (w.r + 22), 0.15, 1));
     if (dmg <= 0) continue;
-    hurt(t, dmg, owner);
+    hurt(t, dmg, owner); if (squad > 1) knock(t, x, y, w.r, dmg);
   }
 }
 
+// a blast throws the tank through the air: off a cliff, into a hole or into the water
+function knock(t, x, y, r, dmg) {
+  const dx = t.x - x, dy = t.y - 16 * TS - y, d = Math.hypot(dx, dy) || 1, g = Math.sqrt(GRAV / 420) * (MAP.id === 'mond' ? 1.25 : 1), p = clamp(80 + dmg * 3.4, 90, 300) * g;
+  const sx = Math.abs(dx) < 5 ? (Math.random() < .5 ? -.35 : .35) : clamp(dx / d * 1.25, -1, 1);
+  t.vx = clamp((t.air ? t.vx : 0) + sx * p, -340, 340); t.vy = -(p * .62 + 60 * g); if (!t.air) t.fallFrom = t.y; t.air = true; t.airT = 0; t.falling = false; t.y -= 2;
+}
 function hurt(t, dmg, by) {
   if (t.shield > 0) {
     const a = Math.min(t.shield, dmg); t.shield -= a; dmg -= a;
     text(t.x, t.y - 110, `🛡 −${a}`, '#3ab0e8'); sfx('shield');
     if (dmg <= 0) return;
   }
-  if (by && by !== t) { by.rDmg += dmg; by.tDmg += dmg; t.lastBy = by; }
+  if (by && by.team !== t.team) { const q = lead(by); q.rDmg += dmg; q.tDmg += dmg; t.lastBy = by; }
+  if (by && shotBy) { shotBy.hit++; if (by.team === t.team) { if (by !== t) say(by, 'own'); } else if (Math.random() < .55) say(t, 'hurt'); }
   t.hp = Math.max(0, t.hp - dmg);
-  if (by && by !== t && !by.bot) by.dmgDealt += dmg;
+  if (by && by.team !== t.team && !by.bot) by.dmgDealt += dmg;
   recFx('hu', t.id, dmg, by ? by.id : -1);
   hurtFx(t, dmg, by);
 }
@@ -1314,7 +1376,7 @@ function hurtFx(t, dmg, by) {
   text(t.x, t.y - 74, `-${dmg}`, '#e53935');
   sfx('hit');
   // a little sats per hit for your own tank, so good shots feel rewarding (solo and online)
-  if (by && by !== t && local(by) && (net.on || selH === 1)) { const s = Math.max(1, Math.round(dmg / 4)); earned += s; text(by.x, by.y - 104, `+${s} Sats`, '#f7931a'); }
+  if (by && by.team !== t.team && local(by) && (net.on || humans === 1)) { const s = Math.max(1, Math.round(dmg / 4)); earned += s; text(by.x, by.y - 104, `+${s} Sats`, '#f7931a'); }
 }
 function text(x, y, s, color) { particles.push({ k:'text', x, y, vx:0, vy:-50, life:1.2, max:1.2, text:s, color }); }
 
@@ -1322,6 +1384,16 @@ function settleTanks(dt) {
   let moving = false;
   for (const t of tanks) {
     if (!t.alive) continue;
+    if (t.air) {
+      moving = true; t.airT += dt; t.vy += GRAV * 1.4 * dt; if (t.chutes > 0 && t.vy > 260 && !t.chute) { t.chutes--; t.chute = true; } if (t.chute) t.vy = Math.min(t.vy, 110);
+      const nx = t.x + t.vx * dt; if (nx < 18 || nx > W - 18 || groundAt(nx) < t.y - 24) t.vx *= -.35; else t.x = nx;
+      t.y += t.vy * dt; t.fallFrom = Math.min(t.fallFrom, t.y);
+      if (t.y < groundAt(t.x) && t.airT < 6) { if (t.y > lavaY + 8) t.hp = 0; continue; }
+      if (t.vy < 0 && t.airT < 6) { t.y = groundAt(t.x) - .1; continue; }
+      t.air = false; const dist = groundAt(t.x) - t.fallFrom, soft = t.chute; t.y = groundAt(t.x); t.vx = t.vy = 0; t.chute = false;
+      if (dist > 90 && !soft) { hurt(t, Math.round((dist - 90) * .2) + 1, null); shake = Math.max(shake, 4); }
+      for (let i = 0; i < 8; i++) particles.push({ k:'smoke', x:t.x + rnd(-20, 20), y:t.y, vx:rnd(-60, 60), vy:rnd(-40, -10), life:rnd(.3,.6), max:.6, size:rnd(5,9) });
+    }
     const g = groundAt(t.x);
     if (t.y < g - 0.5) {
       if (!t.falling) {
@@ -1356,7 +1428,7 @@ function stepCrates(dt) {
     const g = groundAt(c.x);
     if (c.y < g - 1) { c.y = Math.min(g, c.y + (c.landed ? 420 : 210) * dt); if (c.y >= g - 1) c.landed = true; } else { c.y = g; c.landed = true; }
   }
-  if (!isGuest() && MAP.lava) crates = crates.filter(c => c.y < lavaY + 6);
+  if (!isGuest() && wet()) crates = crates.filter(c => c.y < lavaY + 6);
 }
 function openCrate(c, t) {
   crates = crates.filter(q => q !== c);
@@ -1388,7 +1460,8 @@ function drawCrates() {
 function killTank(t) {
   recFx('k', t.id, +t.x.toFixed(1), +t.y.toFixed(1));
   t.alive = false; t.deadT = 0;
-  if (t.lastBy && t.lastBy !== t) t.lastBy.rKills++;
+  if (t.lastBy && t.lastBy !== t && !isGuest()) { lead(t.lastBy).rKills++; say(t.lastBy, 'kill'); }
+  if (t.y > lavaY - 6) { for (let i = 0; i < 26; i++) particles.push({ k:'spark', x:t.x + rnd(-20, 20), y:lavaY, vx:rnd(-90, 90), vy:rnd(-420, -140), life:rnd(.5, 1), max:1, size:rnd(4, 9), color:pick(MAP.liq || ['#fff']), g:760 }); }
   blasts.push({ x:t.x, y:t.y - 16 * TS, r:50, t:0, max:0.7 });
   carve(t.x, t.y, 30);
   for (let i = 0; i < 24; i++) { const a = rnd(0, Math.PI * 2), sp = rnd(100, 360); particles.push({ k:'spark', x:t.x, y:t.y - 14, vx:Math.cos(a) * sp, vy:Math.sin(a) * sp - 120, life:rnd(.5,1), max:1, size:rnd(4,8), color:pick([t.color, '#fff3b0', '#ffd36b']), g:500 }); }
@@ -1418,7 +1491,7 @@ function simulate(t, angle, power, target) {
 }
 function planBot(t) {
   const cfg = DIFF[selD];
-  const enemies = tanks.filter(e => e.alive && e !== t);
+  const enemies = tanks.filter(e => e.alive && e.team !== t.team), mine = tanks.filter(e => e.alive && e.team === t.team && e !== t);
   // free for all: prefer close and weak targets, with a good dose of chance; stick to the last target sometimes
   let target = enemies.map(e => ({ e, s: e.hp + Math.abs(e.x - t.x) * 0.08 + rnd(0, 70) })).sort((a, b) => a.s - b.s)[0].e;
   const prev = enemies.find(e => e.id === t.lastTarget);
@@ -1436,16 +1509,17 @@ function planBot(t) {
       if (r.self) continue;
       let score = r.hit ? 0 : Math.hypot(r.x - target.x, r.y - target.y) + (r.miss ? 400 : 0);
       if (Math.abs(r.x - t.x) < 60) score += 300; // never shell yourself
+      if (mine.some(q => Math.hypot(r.x - q.x, r.y - q.y) < 70)) score += 160;   // or your own squad
       if (!best || score < best.score) best = { ang, pw, score };
     }
   }
   if (!best) best = { ang: dirRight ? 55 : 125, pw: 60, score: 999 };
   let wsel = 'sat';
   const r = Math.random(), far = Math.abs(target.x - t.x);
-  if (t.ammo.repair && t.hp < 45 && r < 0.7) wsel = 'repair';
+  if (t.ammo.repair && t.hp < t.maxHp * .45 && r < 0.7) wsel = 'repair';
   else if (t.ammo.liq && far > 280 && best.score < 70 && r < 0.6) wsel = 'liq';
   else if (t.ammo.airdrop && best.score < 110 && r < 0.4) wsel = 'airdrop';
-  else if (t.ammo.whale && target.hp > 45 && best.score < 60 && r < 0.45) wsel = 'whale';
+  else if (t.ammo.whale && target.hp > 40 && !mine.some(q => Math.abs(q.x - target.x) < 100) && best.score < 60 && r < 0.45) wsel = 'whale';
   else if (t.ammo.roll && best.score < 90 && r < 0.25) wsel = 'roll';
   else if (t.ammo.shower && r < 0.3) wsel = 'shower';
   else if (t.ammo.halving && r < 0.45) wsel = 'halving';
@@ -1463,6 +1537,15 @@ function stepBot(dt) {
   if (bot.t > 0.6 && cur.wsel !== bot.wsel) { cur.wsel = bot.wsel; renderCtrl(); }
   if (bot.t >= bot.think) { cur.angle = bot.angle; cur.power = bot.power; fire(cur); }
 }
+// before driving off: another hamster of your squad may take this turn (tap it or press C)
+const canSwap = () => squad > 1 && canAim() && !charge && cur.fuel >= cur.fuelMax - .5;
+function swapTo(t) {
+  if (!canSwap() || !t || !t.alive || t.team !== cur.team || t === cur) return false;
+  sfx('click'); if (isGuest()) { net.swAt = performance.now(); netSend({ t:'sw', i:t.id }); return true; }
+  doSwap(t); return true;
+}
+function doSwap(t) { cur = t; t.fuel = t.fuelMax; turnOf[t.team] = t.k; renderHud(true); renderCtrl(); }
+function swapNext() { if (!canSwap()) return; const s = mates(cur); for (let i = 1; i < s.length; i++) { const q = s[(cur.k + i) % s.length]; if (q.alive) { swapTo(q); return; } } }
 
 // ======================================================================
 // Input
@@ -1486,9 +1569,10 @@ addEventListener('keydown', e => {
   if (canAim()) {
     if (k === 'Enter' || k === 'NumpadEnter') { e.preventDefault(); humanFire(); return; }
     if (k === 'Space') { e.preventDefault(); if (!e.repeat && !charge) { charge = { dir: 1 }; cur.power = 5; renderCtrl(); sfx('click'); } return; }
+    if (k === 'KeyC') { swapNext(); return; }
     if (k === 'KeyQ' || k === 'Tab' && e.shiftKey) { cycleWeapon(-1); return; }
     if (k === 'KeyE' || k === 'Tab') { cycleWeapon(1); return; }
-    if (/^Digit[1-9]$/.test(k)) { const w = WEAPONS[+k.slice(5) - 1]; if (w && cur.ammo[w.id]) { cur.wsel = w.id; sfx('click'); renderCtrl(); } return; }
+    if (/^Digit[1-9]$/.test(k)) { const w = WEAPONS[+k.slice(5) - 1]; if (w && cur.ammo[w.id]) { setWsel(cur, w.id); sfx('click'); renderCtrl(); } return; }
   }
   keys[k] = true;
 });
@@ -1542,7 +1626,7 @@ function cycleWeapon(d) {
   if (!canAim()) return;
   let i = WEAPONS.findIndex(w => w.id === cur.wsel);
   for (let n = 0; n < WEAPONS.length; n++) { i = (i + d + WEAPONS.length) % WEAPONS.length; if (cur.ammo[WEAPONS[i].id]) break; }
-  cur.wsel = WEAPONS[i].id; sfx('click'); renderCtrl();
+  setWsel(cur, WEAPONS[i].id); sfx('click'); renderCtrl();
 }
 
 // drag on the field to aim: direction = angle, distance = power
@@ -1554,7 +1638,8 @@ function canvasPos(e) {
 cv.addEventListener('pointerdown', e => {
   audio();
   if (!canAim()) return;
-  e.preventDefault(); cv.setPointerCapture(e.pointerId);
+  e.preventDefault(); { const p = canvasPos(e), r = 40 * clamp(pxK(), 1, 1.7), q = canSwap() && mates(cur).find(t => t !== cur && t.alive && Math.hypot(t.x - p.x, t.y - 30 - p.y) < r); if (q) { swapTo(q); return; } }
+  cv.setPointerCapture(e.pointerId);
   drag = { id:e.pointerId };
   aimAt(canvasPos(e));
 });
@@ -1635,13 +1720,15 @@ function update(dt) {
     for (let i = 0; i < sub; i++) for (const s of shots.slice()) if (!s.dead) stepShot(s, dt * FLY / sub);
     for (const s of shots) { s.trail.push(s.x, s.y); if (s.trail.length > 40) s.trail.splice(0, 2); }
     shots = shots.filter(s => !s.dead);
+    if (squad > 1) settleTanks(dt);
     if (!shots.length) { state = 'settle'; settleT = 0; }
   } else if (state === 'settle') {
     settleT += dt;
     const moving = settleTanks(dt);
     if (!moving && settleT > 0.35) {
       let died = false;
-      for (const t of tanks) if (t.alive && t.hp <= 0) { killTank(t); died = true; }
+      for (const t of tanks) if (t.alive && t.hp <= 0) { killTank(t); died = true; if (squad > 1) for (const q of tanks) if (q.alive && q.hp > 0 && Math.hypot(q.x - t.x, q.y - t.y) < 84) { hurt(q, 12, null); knock(q, t.x, t.y - 16 * TS, 60, 14); } }   // a bursting tank takes its neighbours along
+      if (!died && shotBy) { const b = shotBy; shotBy = null; if (!b.hit && b.w.dmg && b.t.alive && Math.random() < .6) { say(b.t, 'miss'); settleT = -.5; return; } }
       if (died) { settleT = -0.4; return; } // let the death blast land, then settle again
       nextTurn();
     }
@@ -1696,7 +1783,7 @@ function drawTank(t) {
       const go = Math.abs(to - t.petX) > 2; HLook.pet(ctx, t.look.pet, t.petX, (by ? groundAt(t.petX) : t.y) + 2, 34 * TS, go ? to - t.petX : t.angle > 90 ? -1 : 1, time + t.id, !go);
     }
   }
-  const tilt = t.alive ? tankTilt(t) : 0.25;
+  const tilt = !t.alive ? 0.25 : t.air ? clamp(t.vx / 420, -.6, .6) : tankTilt(t);
   ctx.save();
   ctx.translate(t.x, t.y);
   if (t.hurtT > 0) ctx.translate(Math.sin(time * 60) * t.hurtT * 4, 0);
@@ -1704,7 +1791,7 @@ function drawTank(t) {
   ctx.scale(TS, TS);
   ctx.globalAlpha = t.alive ? 1 : Math.max(0, 1 - t.deadT * 0.6);
   const body = t.alive ? t.color : '#6b625b';
-  const pose = state === 'over' ? 'cheer' : t.hurtT > 0 ? 'ko' : 'new';
+  const pose = state === 'over' && t.alive && !t.hurtT ? 'cheer' : t.hurtT > 0 ? 'ko' : 'new';
   if (tankSprite(ctx, t.char, t.angle, tilt, (t.recoil || 0) * 6, t.alive, pose, Math.sin(time * 4 + t.id) * 1.5, t.look)) {
     ctx.restore(); ctx.globalAlpha = 1;
     if (t.alive) drawTankLabel(t);
@@ -1747,10 +1834,12 @@ function drawTankLabel(t) {
   const by = t.y - 108 - HLook.top(t.look) * 50, lk = clamp(pxK() * .82, 1, 1.75);
   ctx.save(); ctx.translate(t.x, by + 13); ctx.scale(lk, lk); ctx.translate(-t.x, -by - 13);
   ctx.font = `800 12px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-  const tg = tagOf(t), label = tg === 'CPU' ? t.name : `${tg} · ${t.name}`, lw = ctx.measureText(label).width + 14;
-  ctx.fillStyle = C.outline; rrect(t.x - lw / 2 - 2, by - 18, lw + 4, 21, 10.5); ctx.fill();
+  // squads: name and health in the colour of the squad; on small screens only the one on turn shows its name
+  const tg = tagOf(t), swap = local(t) && t !== cur && cur && t.team === cur.team && canSwap(), hpN = Math.max(0, Math.round(t.shownHp)), label = squad > 1 ? (t === cur || lk < 1.25 ? `${t.name} ${hpN}` : `${hpN}`) : tg === 'CPU' ? t.name : `${tg} · ${t.name}`, lw = ctx.measureText(label).width + 14;
+  ctx.fillStyle = squad > 1 && local(t) ? '#fff' : C.outline; rrect(t.x - lw / 2 - 2, by - 18, lw + 4, 21, 10.5); ctx.fill();
   ctx.fillStyle = t.color; rrect(t.x - lw / 2, by - 16, lw, 17, 8.5); ctx.fill();
   ctx.fillStyle = '#fff'; ctx.fillText(label, t.x, by - 3.5);
+  if (swap) { const y = by - 32 + Math.sin(time * 4) * 2; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(t.x, y, 11, 0, 7); ctx.fill(); ctx.fillStyle = '#2a1e14'; ctx.font = `900 14px ${FONT}`; ctx.fillText('⇄', t.x, y + 5); }
   ctx.fillStyle = C.outline; rrect(t.x - 22, by + 5, 44, 8, 4); ctx.fill();
   const hpk = t.shownHp / (t.maxHp || 100);
   ctx.fillStyle = hpk > 0.5 ? '#5cbf6a' : hpk > 0.25 ? '#f7b733' : '#e53935';
@@ -1906,12 +1995,13 @@ function draw() {
   ctx.drawImage(terrainCv, 0, 0);
   drawWindFlag();
   drawCrates();
-  for (const t of tanks) drawTank(t);
+  for (const t of tanks) if (t !== cur) drawTank(t);
+  if (cur && tanks.includes(cur)) drawTank(cur);
   drawLava(); drawWeather();
   drawAim();
   for (const s of shots) drawShot(s);
   drawBlasts();
-  drawParticles(); drawEmotes();
+  drawParticles(); for (const t of tanks) drawSay(t); drawEmotes();
   drawBanner();
   ctx.restore();
 }
@@ -1929,26 +2019,26 @@ function lighten(hex, f) {
 // ======================================================================
 let hudSig = '';
 function cardHTML(t) {
-  const hpk = Math.max(0, t.hp);
-  return `<div class="pc ${t.alive ? '' : 'dead'} ${t === cur && t.alive ? 'turn' : ''}" style="border-color:${t.color}66">
-    <img ${HLook.attr({ ...t.look, c:t.char }, t.alive ? 'new' : 'ko')} alt="">
-    <div><div class="nm">${t.name}<small style="background:${t.color}">${tagOf(t)}</small>${rounds > 1 ? `<span class="stars">${'★'.repeat(t.wins) || '☆'}</span>` : ''}</div>
-    <div class="hp"><b style="width:${Math.min(100, hpk / (t.maxHp || 100) * 100)}%;background:${hpk > 50 ? '#5cbf6a' : hpk > 25 ? '#f7b733' : '#e53935'}"></b></div></div></div>`;
+  const sq = mates(t), max = sq.reduce((a, q) => a + q.maxHp, 0) || 100, hpk = teamHp(t) / max * 100, on = sq.some(q => q.alive);
+  return `<div class="pc ${on ? '' : 'dead'} ${cur && cur.team === t.team && on ? 'turn' : ''}" style="border-color:${t.color}66">
+    <img ${HLook.attr({ ...t.look, c:t.char }, on ? 'new' : 'ko')} alt="">
+    <div><div class="nm">${t.name}<small style="background:${t.color}">${tagOf(t)}</small>${rounds > 1 ? `<span class="stars">${'★'.repeat(t.wins) || '☆'}</span>` : ''}${squad > 1 ? `<span class="pips" style="color:${t.color}">${sq.map(q => q.alive ? '●' : '○').join('')}</span>` : ''}</div>
+    <div class="hp"><b style="width:${Math.min(100, hpk)}%;background:${hpk > 50 ? '#5cbf6a' : hpk > 25 ? '#f7b733' : '#e53935'}"></b></div></div></div>`;
 }
 function renderHud(force) {
   const sig = tanks.map(t => [t.hp, t.alive, t === cur, t.bot, t.wins].join()).join('|');
   if (!force && sig === hudSig) return;
   hudSig = sig;
-  const half = Math.ceil(tanks.length / 2);
-  UI('hudL').innerHTML = tanks.slice(0, half).map(cardHTML).join('');
-  UI('hudR').innerHTML = tanks.slice(half).map(cardHTML).join('');
+  const L = leaders(), half = Math.ceil(L.length / 2);
+  UI('hudL').innerHTML = L.slice(0, half).map(cardHTML).join('');
+  UI('hudR').innerHTML = L.slice(half).map(cardHTML).join('');
 }
 let lastTurnTxt = '';
 function renderTurn() {
   renderHud(false);
   let s = $L('Bereit?', 'Ready?'), warn = false;
   if (cur && (state === 'aim' || state === 'fly' || state === 'settle')) {
-    s = state === 'aim' ? (cur.bot ? $L(`${cur.name} zielt …`, `${cur.name} is aiming …`) : `${tagOf(cur) === $L('DU', 'YOU') ? $L('Du bist dran', 'Your turn') : $L(`${cur.name} ist dran`, `${cur.name}’s turn`)} · ${Math.max(0, Math.ceil(turnT))}`) : $L(`${cur.name} feuert!`, `${cur.name} fires!`);
+    s = state === 'aim' ? (cur.bot ? $L(`${cur.name} zielt …`, `${cur.name} is aiming …`) : `${tagOf(cur) === $L('DU', 'YOU') ? (squad > 1 ? $L(`Du bist dran: ${cur.name}`, `Your turn: ${cur.name}`) : $L('Du bist dran', 'Your turn')) : $L(`${cur.name} ist dran`, `${cur.name}’s turn`)} · ${Math.max(0, Math.ceil(turnT))}`) : $L(`${cur.name} feuert!`, `${cur.name} fires!`);
     warn = state === 'aim' && local(cur) && turnT <= 8;
   }
   if (s !== lastTurnTxt) { UI('turn').textContent = s; lastTurnTxt = s; }
@@ -1959,7 +2049,7 @@ function renderTurn() {
 }
 // whose weapons the bar shows: the player on turn, otherwise mine (so I can pick while the others shoot)
 const ctrlTank = () => cur && local(cur) ? cur : tanks.find(t => local(t) && t.alive) || cur || tanks[0];
-const canPick = t => !!t && t.alive && !paused && local(t) && (t === cur ? canAim() : !isGuest() && ['aim','fly','settle'].includes(state) && tanks.filter(local).length === 1);
+const canPick = t => !!t && t.alive && !paused && local(t) && (t === cur ? canAim() : !isGuest() && ['aim','fly','settle'].includes(state) && leaders().filter(local).length === 1);
 let arSig = '';
 function renderCtrl() {
   const my = canAim() || (state === 'aim' && local(cur) && paused);
@@ -1987,20 +2077,26 @@ function renderCtrl() {
   UI('fire').disabled = !my;
   UI('fire').classList.toggle('chg', !!(charge && fireHold)); UI('fire').style.setProperty('--p', Math.round(t.power));
   UI('fLbl').textContent = charge && fireHold ? Math.round(t.power) : $L('FEUER', 'FIRE');
-  UI('fPow').textContent = charge && fireHold ? 'loslassen!' : $L(`Kraft ${Math.round(t.power)}`, `Power ${Math.round(t.power)}`);
+  UI('fPow').textContent = charge && fireHold ? $L('loslassen!', 'let go!') : $L(`Kraft ${Math.round(t.power)}`, `Power ${Math.round(t.power)}`);
 }
 UI('arList').addEventListener('click', e => {
   const b = e.target.closest('.bomb'), t = ctrlTank(); if (!b) return;
   b.blur(); audio();
   if (!canPick(t) || !t.ammo[b.dataset.w]) return;
-  t.wsel = b.dataset.w; sfx('click'); renderCtrl();
+  setWsel(t, b.dataset.w); sfx('click'); renderCtrl();
 });
 
 function seg(id, items, curV, onPick, disabled = () => false) {
   UI(id).innerHTML = items.map(([v, l]) => `<button type="button" data-v="${v}" class="${String(v) === String(curV) ? 'on' : ''}" ${disabled(v) ? 'disabled' : ''}>${l}</button>`).join('');
   UI(id).onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) { audio(); sfx('click'); onPick(b.dataset.v); b.blur(); } };
 }
+const saveSet = () => store.set('tanks-settings', { selH, selB, selD, selS, selR, selM, selG });
 function renderMenu() {
+  const team = selM === 'team';
+  UI('modes').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.m === selM); b.setAttribute('aria-pressed', b.dataset.m === selM); });
+  UI('optG').style.display = team ? '' : 'none'; UI('optH').style.display = UI('optB').style.display = team ? 'none' : '';
+  UI('optD').style.display = team && selG !== 'bot' || !team && !selB ? 'none' : '';
+  seg('selG', [['bot', $L('Gegen Bots', 'Against bots')], ['freund', $L('Zu zweit an einem Gerät', 'Two on one device')]], selG, v => { selG = v; renderMenu(); });
   if (selH + selB < 2) selB = 2 - selH;
   if (selH + selB > 4) selB = 4 - selH;
   const bal = wallet.bal;
@@ -2008,13 +2104,14 @@ function renderMenu() {
   seg('selH', [[1,'1'],[2,'2'],[3,'3'],[4,'4']], selH, v => { selH = +v; renderMenu(); });
   seg('selB', [[0,'0'],[1,'1'],[2,'2'],[3,'3']], selB, v => { selB = +v; renderMenu(); }, v => selH + +v < 2 || selH + +v > 4);
   seg('selD', Object.entries(DIFF).map(([k, d]) => [k, d.label]), selD, v => { selD = v; renderMenu(); });
+  UI('modes').onclick = e => { const b = e.target.closest('button'); if (!b) return; audio(); sfx('click'); selM = b.dataset.m; renderMenu(); };
   seg('selS', STAKES.map(s => [s, s ? `${s} Sats` : $L('Ohne', 'None')]), selS, v => { selS = +v; renderMenu(); }, v => selH > 1 || +v > bal);
   const n = selH + selB;
-  const shopTxt = $L(`${selR} Runden auf ${selR} verschiedenen Maps. Schieß Kisten ab oder fahr hinein, da sind Waffen drin. Nach jeder Runde öffnet der Shop.`, `${selR} rounds on ${selR} different maps. Shoot crates or drive into them, there are weapons inside. The shop opens after every round.`);
+  const shopTxt = team ? $L('Wer zwei Runden gewinnt, gewinnt. Dazwischen öffnet der Waffen-Shop.', 'First to win two rounds. The weapon shop opens in between.') : $L(`${selR} Runden auf ${selR} Maps, dazwischen öffnet der Waffen-Shop.`, `${selR} rounds on ${selR} maps, the weapon shop opens in between.`);
   UI('optS').style.display = BETTING ? '' : 'none';
   UI('stakeHint').textContent = !BETTING ? shopTxt + $L(' Treffer bringen ein paar Sats.', ' Hits earn a few sats.') : (selH > 1 ? $L('Einsätze gibt es nur im Solo-Spiel gegen Bots.', 'Stakes are only available solo against bots.') :
     (selS ? $L(`Gewinnst du, holst du den Topf: ${selS * n} Sats. Treffer bringen extra Sats.`, `If you win, you take the pot: ${selS * n} sats. Hits earn extra sats.`) : $L('Ohne Einsatz, aber Treffer bringen trotzdem ein paar Sats.', 'No stake, but hits still earn a few sats.'))) + (BETTING ? ' ' + shopTxt : '');
-  store.set('tanks-settings', { selH, selB, selD, selS, selR });
+  saveSet();
 }
 
 // ---------------------------------------------------------------- shop
@@ -2037,8 +2134,8 @@ function botShop(t) {
 // between rounds: bots shop on their own, human players on this device take turns
 function openShop(winner) {
   state = 'shop'; cur = null; renderCtrl();
-  tanks.filter(t => t.bot).forEach(botShop);
-  shopQ = tanks.filter(t => local(t));
+  leaders().filter(t => t.bot).forEach(botShop);
+  shopQ = leaders().filter(t => local(t));
   shopWinner = winner;
   ['result','pause'].forEach(id => UI(id).classList.add('hidden'));
   showShopFor(shopQ.shift());
@@ -2046,7 +2143,7 @@ function openShop(winner) {
 let shopT = null, shopWinner = null, shopTab = 'w';
 function showShopFor(t) {
   shopT = t; shopUndo = []; shopTab = 'w';
-  const solo = selH === 1, w = shopWinner, who = solo ? $L('Du', 'You') : t.name;
+  const solo = humans === 1, w = shopWinner, who = solo ? $L('Du', 'You') : t.name;
   UI('shImg').hidden = solo;
   HLook.put(UI('shImg'), { ...t.look, c:t.char }, w === t ? 'cheer' : 'new', w === t);
   UI('shImg').style.borderColor = t.color;
@@ -2057,7 +2154,7 @@ function showShopFor(t) {
   const parts = [[t.gp[0], $L('fürs Mitspielen', 'for playing')], [t.gp[1], $L('für Schaden', 'for damage')], [t.gp[2], $L('für Abschüsse', 'for kills')], [t.gp[3], $L('für den Sieg', 'for the win')]].filter(p => p[0] > 0);
   const fresh = SHOP.filter(it => it.tier === shopTier()).map(it => it.name);
   UI('shEarn').innerHTML = `<b>+${t.gain} Tokens</b><span>${parts.map(p => `${p[0]} ${p[1]}`).join(' · ')}</span>` +
-    (shopTier() === 1 ? `${$L(`<span class="new">Der Shop ist offen. Was du kaufst, hast du ab der nächsten Runde dabei.</span>`, `<span class="new">The shop is open. What you buy is yours from the next round on.</span>`)}`
+    (shopTier() === 1 ? `${$L(`<span class="new">Der Shop ist offen. Was du kaufst, hat ${squad > 1 ? 'dein ganzer Trupp' : 'dein Hamster'} ab der nächsten Runde dabei.</span>`, `<span class="new">The shop is open. What you buy is for ${squad > 1 ? 'your whole squad' : 'your hamster'} from the next round on.</span>`)}`
       : fresh.length && roundNo === shopTier() ? `<span class="new">${$L(`Neu freigeschaltet:`, `Newly unlocked:`)} ${fresh.join(', ')}</span>` : '') + (() => { const m = MAPS.find(q => q.id === mapQ[roundNo]); return m ? `<span class="new">${$L(`Nächste Map:`, `Next map:`)} ${m.name}. ${m.info}</span>` : ''; })();
   UI('shGo').textContent = shopQ.length ? $L(`Weiter: ${shopQ[0].name}`, `Next: ${shopQ[0].name}`) : $L(`Runde ${roundNo + 1} starten`, `Start round ${roundNo + 1}`);
   renderShop();
@@ -2077,7 +2174,7 @@ function arsenalHTML(t) {
   const x = [];
   if (t.shieldNext) x.push(`<span class="a"><span class="wic" style="${icoCss('shield')}"></span>${t.shieldNext}</span>`);
   if (t.chutes) x.push(`<span class="a"><span class="wic" style="${icoCss('chute')}"></span>${t.chutes}</span>`);
-  if (t.maxHp > 100) x.push(`<span class="a"><span class="wic" style="${icoCss('armor')}"></span>${t.maxHp} HP</span>`);
+  if (t.maxHp > baseHp) x.push(`<span class="a"><span class="wic" style="${icoCss('armor')}"></span>${t.maxHp} HP</span>`);
   if (t.fuelMax > FUEL) x.push(`<span class="a"><span class="wic" style="${icoCss('engine')}"></span>${t.fuelMax}</span>`);
   return $L(`Dabei in Runde ${roundNo + 1}: `, `With you in round ${roundNo + 1}: `) + [...w, ...x].join('');
 }
@@ -2130,7 +2227,8 @@ function endMatch(winner) {
   champT = winner;
   state = 'over'; cur = null; renderCtrl();
   if (net.on && net.host) netSend({ t:'res', w: winner ? winner.id : -1 });
-  const you = winner && local(winner), solo = selH === 1 && !net.on, paid = solo || net.on;
+  const you = winner && local(winner), solo = humans === 1 && !net.on, paid = solo || net.on;
+  if (winner && net.on && you) window.HQ && HQ.did('tk-win');
   if (winner) sessionWins[winner.id] = (sessionWins[winner.id] || 0) + 1;
   let pay = earned;
   if (you && solo) pay += pot;
@@ -2145,7 +2243,7 @@ function endMatch(winner) {
       UI('resTitle').textContent = tanks.some(t => t.alive) ? 'Rekt!' : $L('Unentschieden!', 'Draw!');
       UI('resSub').textContent = tanks.some(t => t.alive) ? (net.on ? $L('Alle Menschen sind raus. Die Bots machen das unter sich aus.', 'All humans are out. The bots settle it among themselves.') : $L('Du bist raus. Die Bots machen das unter sich aus.', 'You are out. The bots settle it among themselves.')) : $L('Alle gleichzeitig weggesprengt.', 'Everyone blew up at once.');
     }
-    if (rounds > 1) UI('resSub').textContent = $L('Endstand: ', 'Final score: ') + tanks.slice().sort((a, b) => b.wins - a.wins || b.tDmg - a.tDmg).map(t => `${t.name} ${t.wins}`).join(' · ') + '. ' + UI('resSub').textContent;
+    if (rounds > 1) UI('resSub').textContent = $L('Endstand: ', 'Final score: ') + leaders().sort((a, b) => b.wins - a.wins || b.tDmg - a.tDmg).map(t => `${t.name} ${t.wins}`).join(' · ') + '. ' + UI('resSub').textContent;
     const p = UI('payout');
     if (paid) {
       p.style.display = '';
@@ -2224,7 +2322,7 @@ function roomUrl(code) {
 }
 function netSend(o) { if (net.ws && net.ws.readyState === 1) net.ws.send(JSON.stringify(o)); }
 function lobbyStatus(text, err) { UI('lobbyStatus').textContent = text || ''; UI('lobbyStatus').classList.toggle('err', !!err); }
-const aimBody = () => ({ a:+cur.angle.toFixed(2), p:+cur.power.toFixed(2), w:cur.wsel, x:+cur.x.toFixed(1) });
+const aimBody = () => ({ i:cur.id, a:+cur.angle.toFixed(2), p:+cur.power.toFixed(2), w:cur.wsel, x:+cur.x.toFixed(1) });
 
 function joinRoom(code) {
   leaveRoom(true);
@@ -2265,7 +2363,7 @@ function lostConnection(msg) {
 }
 
 // emotes: seen by everyone in the room, the host passes them on
-function showEmote(seat, id) { const p = tanks.find(q => (net.on ? q.peer : q.id) === seat && (!net.on || !q.bot)); if (p && HLook.isEmote(id)) { p.emo = { id, at: performance.now() }; sfx('coin'); } }
+function showEmote(seat, id) { const p = tanks.find(q => (net.on ? q.peer : q.team) === seat && (!net.on || !q.bot) && q.alive) || null; if (p && HLook.isEmote(id)) { p.emo = { id, at: performance.now() }; sfx('coin'); } }
 HLook.emoteBar(id => { showEmote(net.on ? net.me : 0, id); if (net.on) netSend(net.host ? { t:'e', i: net.me, e: id } : { t:'e', e: id }); }, () => state !== 'menu' && !paused && !net.dead && state !== 'shop');
 function hostEmote(from, id) { const n = performance.now(); if (!HLook.isEmote(id) || n - (net.emoAt[from] || 0) < 800) return; net.emoAt[from] = n; showEmote(from, id); netSend({ t:'e', i: from, e: id }); }
 function onNet(m) {
@@ -2286,11 +2384,9 @@ function onNet(m) {
       break;
     case 'leave': {
       net.peers.delete(m.id); delete net.looks[m.id];
-      const t = tanks.find(q => q.peer === m.id && !q.bot);
-      if (t && state !== 'menu') {
-        t.bot = true;
-        if (t.alive) text(t.x, t.y - 80, $L('übernimmt die CPU', 'CPU takes over'), t.color);
-        if (t === cur && state === 'aim') bot = planBot(t);
+      const gone = tanks.filter(q => q.peer === m.id && !q.bot);
+      if (gone.length && state !== 'menu') {
+        for (const t of gone) { t.bot = true; if (t.alive && t === gone.find(q => q.alive)) text(t.x, t.y - 80, $L('übernimmt die CPU', 'CPU takes over'), t.color); if (t === cur && state === 'aim') bot = planBot(t); }
         renderHud(true); renderCtrl();
       }
       hostBroadcastLobby();
@@ -2315,10 +2411,11 @@ function onNet(m) {
 function hostGuestMsg(from, g) {
   if (g.t === 'e') hostEmote(from, g.e);
   if (g.t === 'look' && net.peers.has(from)) { net.looks[from] = HLook.clean(g.l); hostBroadcastLobby(); }
-  if ((g.t === 'a' || g.t === 'f') && state === 'aim' && cur && !cur.bot && cur.peer === from) {
+  if (g.t === 'sw' && state === 'aim' && squad > 1 && cur && !cur.bot && cur.peer === from && cur.fuel >= cur.fuelMax - .5) { const q = byId(g.i); if (q && q.alive && q.team === cur.team) doSwap(q); }
+  if ((g.t === 'a' || g.t === 'f') && state === 'aim' && cur && !cur.bot && cur.peer === from && (g.i === undefined || g.i === cur.id)) {
     if (isFinite(g.a)) cur.angle = clamp(+g.a, 0, 180);
     if (isFinite(g.p)) cur.power = clamp(+g.p, 5, 100);
-    if (WMAP[g.w] && cur.ammo[g.w]) cur.wsel = g.w;
+    if (WMAP[g.w] && cur.ammo[g.w]) setWsel(cur, g.w);
     if (isFinite(g.x)) {
       const nx = clamp(+g.x, 16, W - 16), cost = Math.abs(nx - cur.x) * 0.9;
       if (cost <= cur.fuel + 2) { cur.fuel = Math.max(0, cur.fuel - cost); cur.x = nx; }
@@ -2354,7 +2451,8 @@ function renderLobby() {
   UI('leaveRoom').textContent = dead ? $L('Zum Menü', 'To the menu') : $L('Verlassen', 'Leave');
   if (host) {
     seg('selFill', [[0,'0'],[1,'1'],[2,'2'],[3,'3']], net.bots, v => { net.bots = +v; hostBroadcastLobby(); }, v => net.peers.size + +v > 4);
-    seg('selD2', Object.entries(DIFF).map(([k, d]) => [k, d.label]), selD, v => { selD = v; store.set('tanks-settings', { selH, selB, selD, selS, selR }); renderLobby(); });
+    seg('selD2', Object.entries(DIFF).map(([k, d]) => [k, d.label]), selD, v => { selD = v; saveSet(); renderLobby(); });
+    seg('selM2', [['solo', $L('🐹 Einzeln', '🐹 Solo')], ['team', $L('🐹🐹 Trupps', '🐹🐹 Squads')]], selM, v => { selM = v; saveSet(); hostBroadcastLobby(); });
     UI('onlineStart').disabled = total < 2 && net.peers.size < 2;
     lobbyStatus(net.peers.size > 1 ? $L(`${net.peers.size} Hamster im Lager. Bereit?`, `${net.peers.size} hamsters in the camp. Ready?`) : net.bots ? $L('Noch keine Freunde da. Du kannst auch schon gegen Bots starten.', 'No friends here yet. You can already start against bots.') : $L('Warte auf Freunde oder nimm Bots dazu.', 'Wait for friends or add bots.'));
   }
@@ -2381,7 +2479,7 @@ function snapBody() {
 }
 const heightsOut = () => Array.from(heights, h => Math.round(h * 10) / 10);
 function hostSendRound(to) {
-  const body = { t:'round', W, H, map:MAP.id, order, tl: tanks.map(t => [t.id, t.bot ? 1 : 0, t.peer, t.char, t.look]), ...snapBody(), hm: heightsOut() };
+  const body = { t:'round', W, H, map:MAP.id, order, sq:squad, bh:baseHp, tl: tanks.map(t => [t.team, t.bot ? 1 : 0, t.peer, t.char, t.look, t.k]), ...snapBody(), hm: heightsOut() };
   netSend(to === undefined ? body : { to, ...body });
 }
 
@@ -2390,7 +2488,8 @@ function applyRound(m) {
   crates = []; lap = 1; lavaY = shownLava = m.lv ?? 1e4;
   for (let i = 0; i < W; i++) heights[i] = m.hm[i];
   rounds = 1; roundNo = 1;
-  tanks = m.tl.map(([id, b, peer, char, look]) => mkTank(ROSTER.find(r => r.char === char) || ROSTER[id], id, !!b, W / 2, peer, look ? HLook.clean(look) : null));
+  squad = m.sq || 1; baseHp = m.bh || 100;
+  tanks = m.tl.map(([id, b, peer, char, look, k]) => mkTank(ROSTER.find(r => r.char === char) || ROSTER[id], id, !!b, W / 2, peer, look ? HLook.clean(look) : null, k || 0));
   order = m.order; shots = []; particles = []; blasts = []; earned = 0; stake = 0; pot = 0; turnN = -1; cur = null;
   terrainDirty = true; renderTerrain();
   ['menu','result','pause','lobby','shop'].forEach(id => UI(id).classList.add('hidden'));
@@ -2398,7 +2497,7 @@ function applyRound(m) {
   fit();
   applySnap(m, true);
   renderHud(true);
-  banner = { t:0, top:$L('Eine Runde', 'One round'), name:MAP.name, info:MAP.info };
+  banner = { t:0, top:squad > 1 ? $L(`Trupps zu ${squad}`, `Squads of ${squad}`) : $L('Eine Runde', 'One round'), name:MAP.name, info:MAP.info };
 }
 
 function applyFx(list) {
@@ -2407,6 +2506,7 @@ function applyFx(list) {
     else if (k === 'hu') { const t = byId(a[0]); if (t) hurtFx(t, a[1], a[2] >= 0 ? byId(a[2]) : null); }
     else if (k === 'k') { const t = byId(a[0]); if (t && t.alive) { t.x = a[1]; t.y = a[2]; killTank(t); } }
     else if (k === 'f') { const t = byId(a[0]); if (t) fireFx(t); }
+    else if (k === 'sy') { if (QUIPS[a[1]]) say(byId(a[0]), a[1], a[2]); }
     else if (k === 'sp') splitFx(a[0], a[1]);
     else if (k === 'tx') text(...a);
     else if (k === 'cr') crateFx(a[0], a[1]);
@@ -2542,6 +2642,7 @@ initOnline();
 requestAnimationFrame(loop);
 })();
 </script>
+<script src="/games/quests.js?v=1" defer></script>
 <script src="/games/purse.js?v=4" defer></script>
 </body>
 </html>

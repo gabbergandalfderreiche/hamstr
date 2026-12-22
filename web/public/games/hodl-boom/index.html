@@ -2038,6 +2038,7 @@ function showResult(winner, aliveCount) {
   }
   // sats for this round (only for players on their own device: solo or online)
   const paid = soloGame() || net.on;
+  if (paid && window.HQ) { HQ.did('hb-play'); if (you) HQ.did('hb-win'); }
   let pay = 0;
   if (paid) {
     pay = roundSats + (you ? SATS_ROUND : 0) + (champ && you && soloGame() ? pot : 0);
@@ -2471,6 +2472,7 @@ initOnline();
 requestAnimationFrame(loop);
 })();
 </script>
+<script src="/games/quests.js?v=1" defer></script>
 <script src="/games/purse.js?v=4" defer></script>
 </body>
 </html>

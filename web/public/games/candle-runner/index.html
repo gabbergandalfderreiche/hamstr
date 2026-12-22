@@ -495,7 +495,7 @@ function dust(n) { for (let i = 0; i < n; i++) parts.push({ x: s.x + fr(-14, 6),
 function finish() {
   document.body.classList.remove('run'); state = 'end'; deadT = 0;
   if (film) return;
-  lastRun = S.pack(T, s, inputs); store.set('candle-runner-last', lastRun);
+  lastRun = S.pack(T, s, inputs); store.set('candle-runner-last', lastRun); if (isDaily(T.id)) window.HQ && HQ.did('cr-daily');
   const b = bests(), old = best(T.id), won = !!(b[T.id] && b[T.id].win), first = s.end === 'win' && !won, rec = !old || lastRun.score > old.score;
   const bonus = isDaily(T.id) ? 200 : 100, pay = lastRun.coins + (first ? bonus : 0); if (pay) wallet.add(pay);
   lastRun.pay = pay; lastRun.bonus = bonus; if (isDaily(T.id)) for (const k in b) if (isDaily(k) && k !== T.id) delete b[k]; lastRun.first = first; lastRun.rec = rec && !!old;
@@ -789,6 +789,7 @@ fetch('assets/btc-daily.json').then(r => { if (!r.ok) throw 0; return r.json(); 
 requestAnimationFrame(frame);
 })();
 </script>
+<script src="/games/quests.js?v=1" defer></script>
 <script src="/games/purse.js?v=4" defer></script>
 </body>
 </html>
