@@ -58,9 +58,14 @@
   .hero h1{font:900 clamp(40px,7vw,72px)/.95 var(--f-round);letter-spacing:-.02em;margin:0 0 14px}
   .hero h1 em{font-style:normal;color:var(--orange);text-shadow:0 4px 0 #ffd9a8}
   .hero p{font:500 17px/1.5 var(--f-body);color:var(--muted);max-width:44ch;margin:0}
-  .hero .pics{position:relative;height:260px}
-  .hero .pics img{position:absolute;filter:drop-shadow(0 12px 16px rgba(201,101,10,.25));animation:bob 2.6s ease-in-out infinite}
-  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  .me{justify-self:end;width:min(300px,100%);display:grid;justify-items:center;text-align:center;text-decoration:none;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:28px;padding:12px 18px 18px;box-shadow:0 5px 0 var(--line);transition:transform .15s,border-color .15s,box-shadow .15s}
+  .me:hover,.me:focus-visible{transform:translateY(-3px);border-color:var(--orange);box-shadow:0 8px 0 rgba(247,147,26,.45)}
+  .me .fig{position:relative;display:block;width:190px;height:180px} .me .fig::before{content:"";position:absolute;left:8%;right:8%;bottom:-2px;height:26px;border-radius:50%;background:radial-gradient(closest-side,rgba(247,147,26,.5),transparent)}
+  .me img{position:relative;width:100%;height:100%;object-fit:contain;object-position:50% 100%;animation:bob 3s ease-in-out infinite}
+  .me .tx{display:grid;margin:6px 0 12px} .me small{font:700 13px var(--f-body);color:var(--muted)} .me b{font:900 24px/1.15 var(--f-round)} .me .hint{font:500 13px/1.4 var(--f-body);color:var(--muted);margin-top:2px}
+  .me .edit{display:flex;align-items:center;gap:8px;font:900 16px/1 var(--f-round);color:#fff;background:linear-gradient(#ffa63d,#f07f00);border-radius:14px;padding:12px 20px;box-shadow:0 4px 0 var(--orange-d);text-shadow:0 1px 2px rgba(110,50,0,.5)}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  @media (prefers-reduced-motion:reduce){.me img{animation:none}}
 
   .hnav .ico{display:none}
   .lang{display:flex;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:2px}
@@ -104,7 +109,7 @@
   dialog [hidden]{display:none!important}
   @media (max-width:860px){ .bar{grid-template-columns:minmax(0,1fr);gap:10px} }
   @media (max-width:640px){
-    header{padding:12px 0}.hnav{gap:6px}.brand span,.hnav .txt{display:none}.hnav .ico{display:inline}.pill.home{padding:6px 9px;font-size:16px;line-height:1.2}.hero{gap:10px;padding-top:14px}.hero .pics{height:190px}.hero .pics img{max-width:34%}.hero .pics img:nth-child(2){max-width:46%}.brand b{font-size:21px}.brand img{width:40px;height:40px} }
+    header{padding:12px 0}.hnav{gap:6px}.brand span,.hnav .txt{display:none}.hnav .ico{display:inline}.pill.home{padding:6px 9px;font-size:16px;line-height:1.2}.hero{gap:10px;padding-top:14px}.brand b{font-size:21px}.brand img{width:40px;height:40px} }
   @media (max-width:380px){ .brand b{display:none} }
   @media (max-width:440px){ .purse{padding:12px;gap:10px;flex-wrap:wrap} .purse>div:nth-child(2){flex:1;min-width:0} .purse .safe{margin:0;flex:1 0 100%} }
   h2{font:900 26px var(--f-round);margin:26px 0 14px}
@@ -143,9 +148,12 @@
   .soon .thumb img{position:static;width:110px;height:110px;filter:grayscale(.3)}
   .soon .lock{font:800 13px var(--f-round);color:var(--muted);background:var(--card);border:2px dashed var(--line);border-radius:999px;padding:4px 12px;position:absolute;top:14px;right:14px}
   footer{text-align:center;font:600 12px var(--f-body);color:var(--muted);padding:0 0 30px}
-  @media (max-width:720px){.hero{grid-template-columns:1fr}.hero .pics{height:180px}}
+  @media (max-width:720px),(max-height:480px){.hero{grid-template-columns:minmax(0,1fr)}
+    .me{width:100%;box-sizing:border-box;grid-template-columns:92px minmax(0,1fr) auto;align-items:center;gap:12px;text-align:left;border-radius:22px;padding:10px 14px 12px 10px}.me .fig{width:92px;height:92px}.me .fig::before{height:16px}.me .tx{margin:0;justify-self:start}.me small{white-space:nowrap}.me b{font-size:20px}.me .hint{font-size:12.5px}.me .edit{font-size:14px;padding:11px 13px;gap:6px}}
+  @media (max-width:400px){.me{grid-template-columns:78px minmax(0,1fr) auto;gap:8px}.me .fig{width:78px;height:78px}}
 </style>
 <script src="/games/i18n.js?v=2"></script>
+<script src="/games/look.js?v=6"></script>
 <script>
   (function(){try{var t=localStorage.getItem('hamstr-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}})();
 </script>
@@ -170,11 +178,11 @@
       <h1>Hamstr <em>Games</em></h1>
       <p data-en="Little games for the break between two stacks. Free, no sign-up, right in your browser, on your phone too.">Kleine Spiele für die Pause zwischen zwei Stacks. Gratis, ohne Anmeldung, direkt im Browser, auch auf dem Handy.</p>
     </div>
-    <div class="pics" aria-hidden="true">
-      <img src="hodl-boom/assets/sora-idle.png" alt="" style="width:130px;left:4%;top:90px;animation-delay:-.8s">
-      <img src="hodl-boom/assets/hamstr-wink.png" alt="" style="width:200px;left:28%;top:20px">
-      <img src="hodl-boom/assets/yuki-idle.png" alt="" style="width:120px;right:2%;top:110px;animation-delay:-1.6s">
-    </div>
+    <a class="me" id="me" href="/games/shop" aria-labelledby="meN meB">
+      <span class="fig"><img id="meImg" src="hodl-boom/assets/hamstr-new.webp" alt="" width="190" height="190"></span>
+      <span class="tx"><small data-en="Your hamster">Dein Hamster</small><b id="meN">Hamstr</b><span class="hint" id="meT"></span></span>
+      <span class="edit" id="meB"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M3 17.2V21h3.8L17.9 9.9l-3.8-3.8zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.8 3.8z"/></svg><span data-en="Customize">Anpassen</span></span>
+    </a>
   </section>
 
   <div class="bar">
@@ -294,6 +302,14 @@
       show();
     }
     load(); addEventListener('hamstr-purse',show); addEventListener('hamstr-lang',show); addEventListener('storage',show); addEventListener('pageshow',function(e){ if(e.persisted) load(); });
+  })();
+  // The player's own hamster with everything it wears, a tap leads to the shop
+  (function(){
+    var $=function(i){ return document.getElementById(i); };
+    function me(){ var l=HLook.mine(), t=HLook.ITEMS['c-'+l.c], bare=!HLook.SLOTS.some(function(s){ return l[s]; });
+      HLook.put($('meImg'),l,'new',true); $('meN').textContent=t?HL.t(t.name[0],t.name[1]):'Hamstr';
+      $('meT').textContent=bare?HL.t('Noch ohne Hut. Zieh ihn an!','No hat yet. Dress it up!'):HL.t('So sehen dich die anderen','This is how others see you'); }
+    me(); ['hamstr-look','hamstr-purse','hamstr-lang','storage','pageshow'].forEach(function(k){ addEventListener(k,me); });
   })();
   // Gift link: /games#gift=CODE
   function openGift(){
