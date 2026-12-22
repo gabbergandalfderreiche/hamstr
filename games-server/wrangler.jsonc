@@ -9,11 +9,14 @@
     "bindings": [
       { "name": "ROOM", "class_name": "Room" },
       // Sats-Börse (Spielgeld): ein Objekt pro geheimem Code, siehe src/wallet.js
-      { "name": "WALLET", "class_name": "Wallet" }
+      { "name": "WALLET", "class_name": "Wallet" },
+      // Candle Runner, Strecke des Tages: ein Objekt pro Tag, siehe src/daily.js
+      { "name": "DAILY", "class_name": "Daily" }
     ]
   },
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["Room"] },
-    { "tag": "v2", "new_sqlite_classes": ["Wallet"] }
+    { "tag": "v2", "new_sqlite_classes": ["Wallet"] },
+    { "tag": "v3", "new_sqlite_classes": ["Daily"] }
   ]
 }

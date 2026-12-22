@@ -90,6 +90,20 @@
   .ch.lock{cursor:pointer;opacity:.6}
   .ch.go small{color:var(--orange-d);font-weight:700}
   :root[data-theme="dark"] .ch.go small{color:var(--orange)}
+  .daily{display:flex;gap:8px;margin:0 0 12px}.daily button{cursor:pointer;font:800 14px/1.2 var(--f-round);border-radius:16px;border:2px solid #f7b24a}
+  #dayGo{flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left;color:#fff;padding:9px 10px 9px 12px;background:radial-gradient(circle at 8% 50%,rgba(255,170,60,.5),transparent 40%),linear-gradient(115deg,#2a1260,#5a2394 60%,#a3365f)}
+  #dayGo .cal{font-size:25px;line-height:1}#dayGo .t{flex:1;min-width:0}#dayGo b{display:block;font:900 17px/1.15 var(--f-round)}#dayGo small{display:block;font:600 12px/1.3 var(--f-body);color:#eadcff;margin-top:2px}
+  #dayGo .go{font:900 15px/1 var(--f-round);background:linear-gradient(#ffa63d,#f07f00);border-radius:11px;padding:10px 13px;text-shadow:0 1px 2px rgba(110,50,0,.5)}
+  #dayTop{flex:none;max-width:112px;background:var(--card);color:var(--ink);padding:6px 10px;font-size:12.5px}#dayTop i{display:block;font:22px/1.1 var(--f-body);font-style:normal}#dayGo:hover,#dayTop:hover{filter:brightness(1.07)}
+  #dayRes{font:800 15px/1.35 var(--f-round);color:var(--ink);background:var(--seg);border-radius:12px;padding:9px 12px;margin:0 0 12px}#dayRes[hidden]{display:none}
+  #board{z-index:60}#board .card{display:flex;flex-direction:column;max-width:500px;height:min(640px,calc(100dvh - 24px));box-sizing:border-box;overflow:hidden}
+  .bh{display:flex;align-items:center;gap:10px}.bh h2{flex:1;margin:0;font:900 24px/1.1 var(--f-round)}#bX{width:38px;height:38px;border:0;border-radius:50%;background:var(--seg);color:var(--ink);font:800 16px var(--f-round);cursor:pointer}
+  .tabs{display:flex;gap:4px;background:var(--seg);border-radius:14px;padding:4px;margin:10px 0 6px}.tabs button{flex:1;border:0;background:none;color:var(--muted);font:800 14.5px var(--f-round);border-radius:11px;padding:8px;cursor:pointer}.tabs button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 2px 0 var(--line)}
+  #bSub{font:600 12.5px var(--f-body);color:var(--muted);margin:0 0 6px;text-align:center}
+  #list{list-style:none;margin:0;padding:0;flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:4px}#list li{display:flex;align-items:center;gap:9px;padding:5px 10px;border-radius:13px;border:2px solid transparent;font:800 14.5px/1.2 var(--f-round)}#list li:nth-child(odd){background:var(--seg)}#list li.me{border-color:var(--orange)}
+  #list img,.who img{width:38px;height:38px;object-fit:contain;flex:none}#list .rk{width:30px;text-align:center;flex:none;font-size:16px}#list .nm{flex:1;min-width:0;overflow-wrap:anywhere}#list em{font-style:normal;font-size:11px;background:var(--orange);color:#2a1406;border-radius:99px;padding:2px 7px}#list .sc{text-align:right;font-variant-numeric:tabular-nums}#list .sc small{display:block;font:600 11px var(--f-body);color:var(--muted)}
+  #list .w{width:38px;height:38px;flex:none;border:0;border-radius:50%;background:var(--orange);color:#2a1406;font-size:14px;cursor:pointer}#list .no,#list .gap{justify-content:center;background:none!important;color:var(--muted);padding:14px}#list .gap{padding:0}
+  .who{display:flex;align-items:center;gap:9px;margin-top:10px;padding-top:10px;border-top:2px solid var(--line)}.who div{flex:1;min-width:0;font:900 15px/1.2 var(--f-round)}.who small{display:block;font:600 11.5px/1.3 var(--f-body);color:var(--muted)}.who .ghost{padding:9px 11px}.who .big{font-size:16px;padding:11px 18px}
   .bar{height:8px;border-radius:9px;background:var(--seg);overflow:hidden;margin-top:7px}
   .bar b{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#f7b733,#f7931a)}
   .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -140,6 +154,11 @@
     .big{padding:9px 24px;font-size:17px}.ghost{padding:8px 12px}.keys{margin-top:8px}
     .stats{margin:8px 0}#slide{width:80px;height:80px;left:14px;bottom:14px}
   }
+  @media (max-width:560px){#dayGo .cal{display:none}#dayGo{padding:8px 9px 8px 12px;gap:6px}#dayGo .go{font-size:0;padding:0;width:38px;height:38px;display:grid;place-items:center;border-radius:50%;flex:none}#dayGo .go::before{content:"▶";font-size:15px}#dayGo b{font-size:16px}#dayGo small{font-size:11.5px}#dayTop{max-width:92px;padding:4px 7px;font-size:12px}
+    #board .card{padding:14px}.who .big{padding:11px 15px}#list li{padding:5px 7px;gap:7px;font-size:14px}#list .rk{width:26px}#result .ghost{white-space:nowrap}}
+  @media (max-width:560px) and (max-height:760px){#menu .tag{display:none}.daily{margin:10px 0 10px}}
+  @media (max-height:480px){.daily{margin:5px 0 6px}#dayGo{padding:3px 8px 3px 10px}#dayGo .go{padding:7px 12px}#dayGo b{font-size:15px}#dayTop{padding:2px 9px;display:flex;align-items:center;gap:6px;max-width:170px}#menu .title{margin-top:2px;font-size:26px}#menu .chs{margin:5px 0}#menu .ch.on{padding:3px 12px}#menu .ch .bar{display:none}#menu .keys{margin-top:5px}
+    #board .card{padding:8px 16px}.tabs{margin:4px 0}.tabs button{padding:4px}.who{margin-top:4px;padding-top:5px}#dayRes{margin:0 0 7px;padding:5px 12px}}
 </style>
 <script src="/games/i18n.js?v=2"></script>
 <script src="/games/look.js?v=6"></script>
@@ -170,6 +189,7 @@
   <div class="exits"><a class="exit" href="/games">← Alle Spiele <kbd>Esc</kbd></a><a class="exit" href="/games/shop" title="Hamster wählen und anziehen">👕 Dein Look</a></div>
   <h1 class="title">CANDLE <em>RUNNER</em></h1>
   <p class="tag">Der Boden ist der echte Bitcoin-Kurs. Jede Kerze ist ein Tag. Crashs sind Abgründe, lange Dochte sind Stacheln.</p>
+  <div class="daily"><button id="dayGo" type="button"><span class="cal" aria-hidden="true">📅</span><span class="t"><b>Strecke des Tages</b><small id="daySub">Für alle gleich, jeden Tag neu</small></span><span class="go">Rennen</span></button><button id="dayTop" type="button"><i aria-hidden="true">🏆</i><span id="dayRank">Bestenliste</span></button></div>
   <div class="chs" id="chs"></div>
   <div class="row"><button class="big" id="start" type="button">Los rennen</button><button class="ghost" id="bestRun" type="button">▶ Beste Runde</button></div>
   <p class="keys" id="keys"></p>
@@ -179,16 +199,23 @@
 <div class="ov hidden" id="result"><div class="card">
   <div class="rh"><img id="resImg" src="../hodl-boom/assets/hamstr-ko.webp" alt=""><div><h2 id="resTitle"></h2><p id="resSub"></p></div></div>
   <div class="stats"><div><small>Punkte</small><span id="stScore"></span></div><div><small>Geschafft</small><span id="stPct"></span></div><div><small>Sats</small><span id="stSats"></span></div></div>
-  <div class="row"><button class="big" id="next" type="button" style="display:none"></button><button class="big" id="again" type="button">Nochmal</button><button class="ghost" id="watch" type="button">▶ Ansehen</button><button class="ghost" id="share" type="button">Teilen</button><button class="ghost" id="toMenu" type="button">Menü</button></div>
+  <p id="dayRes" role="status" hidden></p>
+  <div class="row"><button class="big" id="next" type="button" style="display:none"></button><button class="big" id="again" type="button">Nochmal</button><button class="ghost" id="watch" type="button">▶ Ansehen</button><button class="ghost" id="toBoard" type="button" style="display:none">🏆 Bestenliste</button><button class="ghost" id="share" type="button">Teilen</button><button class="ghost" id="toMenu" type="button">Menü</button></div>
 </div></div>
 
 <div class="ov hidden" id="pause"><div class="card">
   <div class="rh"><img src="../hodl-boom/assets/yuki-happy.png" alt=""><div><h2>Pause</h2><p>Der Kurs wartet. Ausnahmsweise.</p></div></div>
   <div class="row" style="margin-top:14px"><button class="big" id="resume" type="button">Weiter</button><button class="ghost" id="pMenu" type="button">Menü</button><button class="ghost" id="toHub" type="button">Alle Spiele</button></div>
 </div></div>
+<div class="ov hidden" id="board" role="dialog" aria-modal="true" aria-labelledby="bT"><div class="card">
+  <div class="bh"><h2 id="bT">🏆 Bestenliste</h2><button id="bX" type="button" aria-label="Schließen">✕</button></div>
+  <div class="tabs"><button type="button" id="tab0" data-tab="0">Heute</button><button type="button" id="tab1" data-tab="1">Gestern</button></div>
+  <p id="bSub"></p><ol id="list"></ol>
+  <div class="who"><img id="meImg" src="../hodl-boom/assets/hamstr-new.webp" alt=""><div><span id="meName"></span><small>Dein Name in der Liste</small></div><button class="ghost" id="dice" type="button" aria-label="Neuen Namen würfeln" title="Neuen Namen würfeln">🎲</button><button class="big" id="bRun" type="button">Rennen</button></div>
+</div></div>
 <div id="toast" class="hidden"></div>
 
-<script src="sim.js?v=4"></script>
+<script src="sim.js?v=5"></script>
 <script>
 // texts standing in the page: German -> English (shared ones live in i18n.js)
 HL.page({
@@ -199,6 +226,16 @@ HL.page({
 "Los rennen": "Start running",
 "▶ Beste Runde": "▶ Best run",
 "Kurse: Bitstamp BTC/USD, Tageskerzen (UTC). Sats im Spiel sind Spielgeld.": "Prices: Bitstamp BTC/USD, daily candles (UTC). In-game sats are play money.",
+"Strecke des Tages": "Track of the day",
+"Für alle gleich, jeden Tag neu": "The same for everyone, new every day",
+"Rennen": "Run",
+"Bestenliste": "Leaderboard",
+"🏆 Bestenliste": "🏆 Leaderboard",
+"Heute": "Today",
+"Gestern": "Yesterday",
+"Schließen": "Close",
+"Dein Name in der Liste": "Your name on the list",
+"Neuen Namen würfeln": "Roll a new name",
 "Punkte": "Points",
 "Geschafft": "Progress",
 "Nochmal": "Again",
@@ -339,8 +376,73 @@ const setTouch = v => { touch = v; document.body.classList.toggle('touch', v);
     : $L('<b>Leertaste</b> oder <b>↑</b> = springen, länger halten = höher. <b>↓</b> = rutschen, in der Luft schnell runter.', '<b>Space</b> or <b>↑</b> = jump, hold longer = higher. <b>↓</b> = slide, or dive while in the air.'); };
 addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && !touch) setTouch(true); }, true); setTouch(touch);
 
+// ---------------------------------------------------------------- track of the day
+// The same track for everybody, new at 0:00 UTC. The server plays every run again before it counts (games-server/src/daily.js).
+const API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:8787' : 'https://hamstr-games.hamstr-games-server.workers.dev';
+const ADJ = $L('Mutiger Flauschiger Müder Goldener Wilder Fauler Frecher Schneller Hungriger Eiserner Geheimer Lauter Stiller Kosmischer Nervöser Cooler Runder Kleiner Legendärer Verrückter Listiger Zappeliger Furchtloser Diamantener', 'Brave Fluffy Sleepy Golden Wild Lazy Cheeky Speedy Hungry Iron Secret Loud Silent Cosmic Nervous Cool Round Little Legendary Crazy Sneaky Wobbly Fearless Diamond').split(' ');
+const NOUN = $L('Hamster Wal Bär Bulle Burger Stacker Miner Toaster Taco Keks Pirat Ninja Kaktus Donut Rocker Samurai Goldfisch Ritter Astronaut Dachs Detektiv Kapitän Panda Waschbär', 'Hamster Whale Bear Bull Burger Stacker Miner Toaster Taco Cookie Pirate Ninja Cactus Donut Rocker Samurai Goldfish Knight Astronaut Badger Detective Captain Panda Raccoon').split(' ');
+const nameOf = n => `${ADJ[n[0]] || ADJ[0]} ${NOUN[n[1]] || NOUN[0]} ${+n[2] || 0}`, rnd = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
+const roll = () => { const n = [rnd(24), rnd(24), rnd(100)]; store.set('candle-runner-name', n); return n; };
+const myName = () => { const n = store.get('candle-runner-name', null); return Array.isArray(n) && n.length === 3 ? n : roll(); };
+const myKey = () => { let k = store.get('candle-runner-key', ''); if (!/^[0-9a-f]{32}$/.test(k)) { k = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''); store.set('candle-runner-key', k); } return k; };
+let skew = 0, lists = {}, tab = 0, lastChap = 'hype2017', sending = null;   // lists: day -> last answer of the server
+const isDaily = id => S.DAILY.test(id), dayAt = off => new Date(Date.now() + skew - off * 864e5).toISOString().slice(0, 10), dailyId = () => 'daily-' + dayAt(0);
+const month = day => { const d = dateOf(day); return `${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+const infos = {};
+function infoOf(id) {
+  if (!isDaily(id)) return INFO[id]; if (infos[id]) return infos[id];
+  const C = S.buildTrack(data, id, S.dailySeed(id.slice(6))).C, a = C[0], z = C[C.length - 1], up = z.c >= a.o, y = dateOf(C[C.length >> 1].day).getUTCFullYear();
+  const L = INFO[y < 2018 ? 'hype2017' : y < 2020 ? 'winter2018' : y < 2021 ? 'covid2020' : y < 2022 ? 'ath2021' : y < 2023 ? 'bear2022' : 'etf2024'];
+  const M = [300, 500, 750, 1000, 2000, 3000, 5000, 7500, 10000, 15000, 20000, 30000, 40000, 50000, 60000, 70000, 80000, 90000, 100000, 110000, 120000].filter(m => up ? m > a.o : m < a.o);
+  return infos[id] = { ...L, sub: `${month(a.day)} ${$L('bis', 'to')} ${month(z.day)}`, goal: $L('ins Ziel', 'the finish'), flag: $L('ZIEL', 'FINISH'), win: $L('Tagesstrecke geschafft!', 'Track of the day done!'), next: '', end: 'c',
+    say: p => $L(`${nice(z.day)}, ${p}. Morgen wartet eine neue Strecke.`, `${nice(z.day)}, ${p}. A new track is waiting tomorrow.`), dir: up ? 1 : -1, marks: up ? M : M.reverse(), news: INFO.endless.news };
+}
+function ask(path, body) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 9000);
+  return fetch(API + '/daily/' + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: c.signal })
+    .then(r => r.json().then(j => { if (j.now) skew = Math.abs(j.now - Date.now()) > 5000 ? j.now - Date.now() : 0; if (!r.ok) { const e = new Error(j.error); e.status = r.status; throw e; } if (j.day && j.top) lists[j.day] = j; return j; })).finally(() => clearTimeout(t));
+}
+// sends the best run of today as long as the server does not have it yet
+function sendDaily(id = dailyId()) {
+  if (sending) return sending; const b = best(id); if (!b || b.sent === b.score) return Promise.resolve(null); const sc = b.score;
+  return sending = ask('run', { key: myKey(), day: id.slice(6), name: myName(), look: HLook.mine(), run: b.run }).then(j => { const all = bests(); if (all[id]) { all[id].sent = sc; store.set('candle-runner-best', all); } return j; }).finally(() => { sending = null; });
+}
+const place = j => j && j.me ? $L(`Platz ${HL.num(j.me.rank)} von ${HL.num(j.total)}`, `Place ${HL.num(j.me.rank)} of ${HL.num(j.total)}`) : '';
+function renderDaily() {
+  if (!data) return; const left = 864e5 - (Date.now() + skew) % 864e5, h = Math.floor(left / 36e5), i = infoOf(dailyId()), b = best(dailyId());
+  UI('daySub').textContent = `${i.sub} · ${$L('neu in', 'new in')} ${h ? h + $L(' Std.', ' h') : Math.ceil(left / 6e4) + $L(' Min.', ' min')}`;
+  UI('dayRank').textContent = place(lists[dayAt(0)]) || $L('Bestenliste', 'Leaderboard'); UI('dayGo').querySelector('.go').textContent = b ? $L('Nochmal', 'Again') : $L('Rennen', 'Run');
+}
+function startDaily() { if (!data) return; look = HLook.mine(); audio(); film = null; const id = dailyId(); load(S.dailySeed(id.slice(6)), id); state = 'run'; paused = false; wait = 0; closeBoard(); show(''); document.body.classList.add('run'); document.activeElement?.blur?.(); }
+function dayResult() {   // line under the result of a daily run
+  const e = UI('dayRes'), id = T.id, on = isDaily(id) && !film; e.hidden = !on; UI('toBoard').style.display = isDaily(id) ? '' : 'none'; if (!on) return;
+  const b = best(id), say = t => { if (T.id === id && !film) e.textContent = t; }, txt = j => (j.me && lastRun.score < j.me.score ? $L(`Dein Bestes heute: ${HL.num(j.me.score)} · `, `Your best today: ${HL.num(j.me.score)} · `) : '🏆 ') + place(j);
+  if (b && b.sent === b.score && lists[id.slice(6)]) return say(txt(lists[id.slice(6)]));
+  say($L('Dein Lauf wird geprüft …', 'Checking your run …'));
+  sendDaily(id).then(j => j || ask('list', { key: myKey(), day: id.slice(6) })).then(j => { if (!j.me) throw { status: 409 }; say(txt(j)); }).catch(x => say(x.status === 409 ? $L('Der Tag ist vorbei, dieser Lauf zählt nicht mehr.', 'The day is over, this run no longer counts.') : x.status === 426 ? $L('Es gibt eine neue Version. Bitte lade die Seite neu.', 'There is a new version. Please reload the page.') : x.status === 422 ? $L('Der Server konnte diesen Lauf nicht nachspielen.', 'The server could not replay this run.') : $L('Keine Verbindung. Dein Lauf wird später eingetragen.', 'No connection. Your run will be entered later.')));
+}
+function drawBoard() {
+  const d = dayAt(tab), j = lists[d]; [0, 1].forEach(i => UI('tab' + i).setAttribute('aria-pressed', i === tab)); UI('meName').textContent = nameOf(myName()); UI('meImg').src !== '' && HLook.put(UI('meImg'), HLook.mine(), 'new');
+  UI('bSub').textContent = data ? infoOf('daily-' + d).sub + (j ? ` · ${HL.num(j.total)} ${$L('dabei', j.total === 1 ? 'player' : 'players')}` : '') : '';
+  const row = (r, i) => `<li class="${r.me ? 'me' : ''}"><span class="rk">${['🥇', '🥈', '🥉'][i] || i + 1}</span><img alt="" ${HLook.attr(r.look, 'new')}><span class="nm">${nameOf(r.name)}${r.me ? $L(' <em>Du</em>', ' <em>You</em>') : ''}</span><span class="sc">${HL.num(+r.score)}<small>${r.win ? $L('Ziel 🏁', 'Finish 🏁') : (+r.pct || 0) + $L(' %', '%')}</small></span>${tab ? `<button type="button" class="w" data-w="${i + 1}" aria-label="${$L('Lauf ansehen', 'Watch run')}">▶</button>` : ''}</li>`;
+  UI('list').innerHTML = !j ? `<li class="no">${boardErr || $L('Einen Moment …', 'One moment …')}</li>` : !j.total ? `<li class="no">${tab ? $L('Gestern ist niemand gerannt.', 'Nobody ran yesterday.') : $L('Noch niemand da. Hol dir Platz 1!', 'Nobody here yet. Grab first place!')}</li>`
+    : j.top.map(row).join('') + (j.me && j.me.rank > j.top.length ? `<li class="gap">⋯</li><li class="me"><span class="rk">${HL.num(j.me.rank)}</span><img alt="" ${HLook.attr(HLook.mine(), 'new')}><span class="nm">${nameOf(myName())} <em>${$L('Du', 'You')}</em></span><span class="sc">${HL.num(j.me.score)}</span></li>` : '');
+}
+let boardErr = '';
+function loadBoard() { const t = tab; boardErr = ''; drawBoard(); (t ? Promise.resolve() : sendDaily().catch(() => {})).then(() => ask('list', { key: myKey(), day: dayAt(t) })).catch(() => { boardErr = $L('Keine Verbindung zur Bestenliste.', 'Cannot reach the leaderboard.'); }).then(() => { drawBoard(); renderDaily(); }); }
+function openBoard(t = 0) { tab = t; UI('board').classList.remove('hidden'); loadBoard(); UI('bX').focus({ preventScroll: true }); }
+function closeBoard() { UI('board').classList.add('hidden'); }
+UI('dayGo').onclick = UI('bRun').onclick = startDaily; UI('dayTop').onclick = UI('toBoard').onclick = () => openBoard(); UI('bX').onclick = closeBoard;
+UI('board').addEventListener('click', e => {
+  if (e.target === UI('board')) return closeBoard(); const t = e.target.closest('[data-tab]'); if (t) { tab = +t.dataset.tab; return loadBoard(); }
+  const w = e.target.closest('[data-w]'); if (!w) return; w.disabled = true;
+  ask('watch', { day: dayAt(1), rank: +w.dataset.w }).then(r => { if (r.run.v !== S.VERSION) throw 0; closeBoard(); look = HLook.clean(r.look); startFilm(r.run); }).catch(() => { w.disabled = false; toast($L('Dieser Lauf lässt sich gerade nicht ansehen.', 'This run cannot be watched right now.')); });
+});
+let rollT = 0; UI('dice').onclick = () => { roll(); const j = lists[dayAt(0)], m = j && j.top.find(r => r.me); if (m) m.name = myName(); drawBoard(); clearTimeout(rollT); rollT = setTimeout(() => { if (j && j.me) ask('name', { key: myKey(), name: myName(), look: HLook.mine() }).then(drawBoard, () => {}); }, 900); };
+setInterval(() => { if (state === 'menu') renderDaily(); }, 30000);
+
 function load(seed, id = chap) {
-  if (id !== chap) { chap = id; I = INFO[id]; prep(); }
+  if (id !== chap) { chap = id; I = infoOf(id); prep(); }
   T = S.buildTrack(data, id, seed); s = S.create(T); fx = S.rng(seed ^ 0x5bd1e995);
   px = s.x; py = s.y; camY = s.y; acc = 0; queue = []; inputs = []; parts = []; deadT = 0; combo = 0; newsI = 0; newsNow = null; shake = flash = 0; saveT = 0;
   // headlines: known events plus price marks read from the data
@@ -350,10 +452,11 @@ function load(seed, id = chap) {
   news.sort((a, b) => a.i - b.i);
 }
 function show(id) { ['menu', 'result', 'pause'].forEach(o => UI(o).classList.toggle('hidden', o !== id)); }
-function startRun() { if (!data) return; audio(); film = null; load(newSeed()); state = 'run'; paused = false; wait = 0; show(''); document.body.classList.add('run'); document.activeElement?.blur?.(); }
+function startRun() { if (!data) return; if (isDaily(chap)) return startDaily(); look = HLook.mine(); audio(); film = null; load(newSeed()); state = 'run'; paused = false; wait = 0; show(''); document.body.classList.add('run'); document.activeElement?.blur?.(); }
 function startFilm(r) { if (!r) return; audio(); load(r.seed, r.chapter); film = r; filmPos = 0; state = 'run'; paused = false; wait = 0; show(''); document.body.classList.remove('run'); document.activeElement?.blur?.(); }
 function pickChapter(id) { if (!isOpen(id)) return; if (id !== chap) { load(20170101, id); store.set('candle-runner-chapter', id); } renderMenu(); }
-function showMenu() { state = 'menu'; paused = false; film = null; document.body.classList.remove('run'); load(20170101); renderMenu(); show('menu'); }
+function showMenu() { state = 'menu'; paused = false; film = null; look = HLook.mine(); document.body.classList.remove('run'); if (isDaily(chap)) load(20170101, lastChap); else { lastChap = chap; load(20170101); } renderMenu(); renderDaily(); show('menu');
+  if (!lists[dayAt(0)] || best(dailyId())?.sent !== best(dailyId())?.score) sendDaily().then(j => j || ask('list', { key: myKey() })).then(renderDaily, () => {}); }
 function togglePause() {
   if (state !== 'run' || s.end) return;
   if (!paused) { paused = true; release(); show('pause'); }
@@ -394,8 +497,8 @@ function finish() {
   if (film) return;
   lastRun = S.pack(T, s, inputs); store.set('candle-runner-last', lastRun);
   const b = bests(), old = best(T.id), won = !!(b[T.id] && b[T.id].win), first = s.end === 'win' && !won, rec = !old || lastRun.score > old.score;
-  const pay = lastRun.coins + (first ? 100 : 0); if (pay) wallet.add(pay);
-  lastRun.pay = pay; lastRun.first = first; lastRun.rec = rec && !!old;
+  const bonus = isDaily(T.id) ? 200 : 100, pay = lastRun.coins + (first ? bonus : 0); if (pay) wallet.add(pay);
+  lastRun.pay = pay; lastRun.bonus = bonus; if (isDaily(T.id)) for (const k in b) if (isDaily(k) && k !== T.id) delete b[k]; lastRun.first = first; lastRun.rec = rec && !!old;
   if (rec || first) b[T.id] = { score: Math.max(lastRun.score, old ? old.score : 0), days: Math.max(lastRun.days, old ? old.days : 0), win: lastRun.win || won, run: rec ? S.pack(T, s, inputs) : old.run };
   store.set('candle-runner-best', b);
 }
@@ -409,9 +512,9 @@ function showResult() {
   UI('resSub').textContent = w ? I.say(usd(T.C[T.N - 1][I.end || (I.dir > 0 ? 'h' : 'l')])) : `${J[s.t % J.length]} ${$L('Kurs', 'Price')}: ${usd(k.o)}`;
   UI('stScore').innerHTML = HL.num(r.score) + (!film && r.rec ? $L(' <small class="rec">Neuer Rekord!</small>', ' <small class="rec">New record!</small>') : '');
   UI('stPct').textContent = pct(r.days) + $L(' %', '%'); UI('stSats').textContent = (film ? '' : '+') + (film ? r.coins : r.pay);
-  if (!film && r.first) UI('stSats').insertAdjacentHTML('beforeend', $L('<small>inkl. 100 Bonus</small>', '<small>incl. 100 bonus</small>'));
+  if (!film && r.first) UI('stSats').insertAdjacentHTML('beforeend', $L(`<small>inkl. ${r.bonus} Bonus</small>`, `<small>incl. ${r.bonus} bonus</small>`));
   const n = UI('next'); n.style.display = w && I.next ? '' : 'none'; if (I.next) n.textContent = $L('Weiter: ', 'Next: ') + PLAN.find(p => p[0] === I.next)[1];
-  show('result');
+  dayResult(); show('result');
 }
 function renderMenu() {
   const card = ([id, n]) => {
@@ -446,8 +549,9 @@ addEventListener('keydown', e => {
   if (e.repeat) return;
   if (k === 'KeyM') return toggleMute(); if (k === 'KeyF') return fullscreen();
   const go = k === 'Enter' || k === 'Space' || k === 'ArrowUp';
+  if (visible('board')) { if (k === 'Escape') { e.preventDefault(); closeBoard(); } return; }
   if (visible('pause')) { if (go || k === 'Escape' || k === 'KeyP') { e.preventDefault(); togglePause(); } return; }
-  if (visible('menu')) { if (k === 'Escape') location.href = '/games'; else if (go) { e.preventDefault(); startRun(); } return; }
+  if (visible('menu')) { if (go && e.target.closest?.('.daily')) return; if (k === 'Escape') location.href = '/games'; else if (go) { e.preventDefault(); startRun(); } return; }
   if (state === 'end') { if (k === 'Escape') showMenu(); else if (go && deadT > .5) { e.preventDefault(); startRun(); } return; }
   if (k === 'Escape' && film) return showMenu();
   if (k === 'Escape' || k === 'KeyP') return togglePause();
@@ -471,7 +575,7 @@ const themeIcon = () => UI('theme').textContent = document.documentElement.datas
 UI('theme').onclick = e => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.setItem('hamstr-theme', t); } catch (_) {} themeIcon(); e.currentTarget.blur(); };
 UI('share').onclick = async () => {
   const r = film || lastRun, url = 'https://hamstr.online/games/candle-runner', k = T.C[Math.min(T.N - 1, r.days)];
-  const cn = PLAN.find(p => p[0] === T.id)?.[1] || T.ch.name; const text = r.win ? $L(`Ich bin im Kapitel „${T.ch.name}“ bis ${I.goal} gerannt: ${r.score} Punkte in Candle Runner 🐹🚀 Schaffst du mehr?`, `I ran the “${cn}” chapter all the way to ${I.goal}: ${r.score} points in Candle Runner 🐹🚀 Can you beat that?`) : $L(`Ich bin im Kapitel „${T.ch.name}“ bis zum ${nice(k.day)} gekommen (${pct(r.days)} %, ${r.score} Punkte) 🐹🕯️ Schaffst du es bis ${I.goal}?`, `I made it to ${nice(k.day)} in the “${cn}” chapter (${pct(r.days)}%, ${r.score} points) 🐹🕯️ Can you make it to ${I.goal}?`);
+  const cn = PLAN.find(p => p[0] === T.id)?.[1] || T.ch.name; const text = isDaily(T.id) ? $L(`Strecke des Tages in Candle Runner: ${HL.num(r.score)} Punkte${r.win ? ' und im Ziel 🏁' : ''} 🐹 Heute rennen alle dieselbe. Schaffst du mehr?`, `Track of the day in Candle Runner: ${HL.num(r.score)} points${r.win ? ' and finished 🏁' : ''} 🐹 Everyone runs the same one today. Can you beat that?`) : r.win ? $L(`Ich bin im Kapitel „${T.ch.name}“ bis ${I.goal} gerannt: ${r.score} Punkte in Candle Runner 🐹🚀 Schaffst du mehr?`, `I ran the “${cn}” chapter all the way to ${I.goal}: ${r.score} points in Candle Runner 🐹🚀 Can you beat that?`) : $L(`Ich bin im Kapitel „${T.ch.name}“ bis zum ${nice(k.day)} gekommen (${pct(r.days)} %, ${r.score} Punkte) 🐹🕯️ Schaffst du es bis ${I.goal}?`, `I made it to ${nice(k.day)} in the “${cn}” chapter (${pct(r.days)}%, ${r.score} points) 🐹🕯️ Can you make it to ${I.goal}?`);
   if (navigator.share && touch) { try { await navigator.share({ title: 'Candle Runner', text, url }); } catch (e) {} return; }
   try { await navigator.clipboard.writeText(text + ' ' + url); toast($L('Kopiert! Jetzt einfach einfügen.', 'Copied! Now just paste it.')); } catch (e) { toast($L('Kopieren ging leider nicht.', 'Sorry, copying did not work.')); }
 };

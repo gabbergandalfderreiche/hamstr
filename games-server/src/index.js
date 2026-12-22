@@ -8,6 +8,8 @@
 import { DurableObject } from 'cloudflare:workers';
 import { walletApi } from './wallet.js';
 export { Wallet } from './wallet.js';
+import { dailyApi } from './daily.js';
+export { Daily } from './daily.js';
 
 const MAX_SEATS = 4;
 const CODE_RE = /^[A-Z0-9]{4,8}$/;
@@ -22,6 +24,12 @@ export default {
       const from = req.headers.get('Origin') || '';
       if (!ALLOWED_ORIGIN.test(from)) return new Response('forbidden', { status: 403 });
       return walletApi(req, env, w[1], from);
+    }
+    const d = url.pathname.match(/^\/daily\/(list|run|name|watch)$/);
+    if (d) {
+      const from = req.headers.get('Origin') || '';
+      if (!ALLOWED_ORIGIN.test(from)) return new Response('forbidden', { status: 403 });
+      return dailyApi(req, env, d[1], from);
     }
     const m = url.pathname.match(/^\/room\/([A-Za-z0-9]+)$/);
     if (!m) return new Response('not found', { status: 404 });

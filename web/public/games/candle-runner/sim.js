@@ -47,9 +47,24 @@ function ln(x) {                      // own logarithm: identical on every machi
 }
 const dayNo = s => Math.round(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / 864e5);
 
+// Track of the day, id 'daily-2026-12-22': a real piece of history that only depends on the date, so everybody runs the same one.
+// Gaps, trampolines and height adapt to the piece, so quiet years are as much fun as wild ones.
+const DAILY = /^daily-(\d{4}-\d\d-\d\d)$/, DAILY_DAYS = 330, DAILY_FROM = '2015-01-01', DAILY_TO = '2026-12-21';   // fixed, so old days stay the same when the data grows
+const dailySeed = date => Math.imul(dayNo(date), 2654435761) >>> 0;
+function dailyChapter(data, id) {
+  const m = DAILY.exec(id); if (!m) return null;
+  const R = rng(dailySeed(m[1]) ^ 0x0DA117), base = dayNo(data.start), lo = dayNo(DAILY_FROM), hi = dayNo(DAILY_TO) - DAILY_DAYS + 1;
+  const a = lo + Math.floor(R() * (hi - lo + 1)) - base, F = []; let sum = 0;
+  for (let i = a; i < a + DAILY_DAYS; i++) { const f = data.c[i] / data.o[i] - 1; F.push(f); sum += f < 0 ? -f : f; }
+  F.sort((p, q) => p - q);
+  return { name: 'Tagesstrecke', first: a, count: DAILY_DAYS, v0: 306, v1: 392, cw: 42, scale: Math.round(Math.min(560, Math.max(360, 10 / (sum / DAILY_DAYS)))),
+    drop: Math.max(0.025, -F[13]), pad: Math.max(0.03, F[DAILY_DAYS - 7]), deep: true, pads: 4, wick: 0.5 };
+}
+const chapterOf = (data, id) => Object.prototype.hasOwnProperty.call(CHAPTERS, id) ? CHAPTERS[id] : dailyChapter(data, id);
+
 function buildTrack(data, chapterId, seed) {
-  const ch = CHAPTERS[chapterId], base = dayNo(data.start);
-  const a = dayNo(ch.from) - base, n = dayNo(ch.to) - base + 1;
+  const ch = chapterOf(data, chapterId), base = dayNo(data.start);
+  const a = ch.count ? ch.first : dayNo(ch.from) - base, n = ch.count ? a + ch.count : dayNo(ch.to) - base + 1;
   const C = [], CW = ch.cw, SCALE = ch.scale, first = Math.ceil(ch.v0 * CALM / CW), apart = Math.ceil(256 / CW);
   for (let i = a; i < n; i++) C.push({ day: base + i, o: data.o[i], h: data.h[i], l: data.l[i], c: data.c[i] });
   const N = C.length;
@@ -93,7 +108,7 @@ function buildTrack(data, chapterId, seed) {
   const cand = [], WK = ch.wick || 1;   // WK < 1: shorter wicks count too, so calm years are not empty
   for (let i = first; i < N - 8; i++) if (!C[i].gap) {
     const k = C[i], x = X[i] + k.w / 2, up = ln(k.h / Math.max(k.o, k.c)), lo = ln(Math.min(k.o, k.c) / k.l);
-    if (up >= UP_WICK * WK) cand.push({ t: 'spike', i, a: x, b: x, s: up / UP_WICK, h: Math.round(Math.min(64, Math.max(38, up * SCALE * 1.7))) });
+    if (up >= UP_WICK * WK && !(ch.count && Y[i + 2] - Y[i - 1] > 55)) cand.push({ t: 'spike', i, a: x, b: x, s: up / UP_WICK, h: Math.round(Math.min(64, Math.max(38, up * SCALE * 1.7))) });
     if (lo >= LOW_WICK * WK) cand.push({ t: 'hang', i, a: x, b: x, s: lo / LOW_WICK, h: Math.round(Math.min(150, Math.max(50, lo * SCALE * 1.7))) });
   }
   cand.sort((p, q) => q.s - p.s || p.i - q.i || (p.t < q.t ? -1 : 1));
@@ -225,10 +240,10 @@ function replay(data, r) {
   return pack(T, s, r.inputs);
 }
 function verify(data, r) {            // true only if the run really gives this result
-  if (!r || r.v !== VERSION || !CHAPTERS[r.chapter] || !Array.isArray(r.inputs) || r.inputs.length > 20000) return false;
+  if (!r || r.v !== VERSION || typeof r.chapter !== 'string' || !chapterOf(data, r.chapter) || !Array.isArray(r.inputs) || r.inputs.length > 20000) return false;
   let t = -1; for (const e of r.inputs) { if (!Array.isArray(e) || !Number.isInteger(e[0]) || e[0] < t || !(e[1] >= 1 && e[1] <= 4)) return false; t = e[0]; }
   const q = replay(data, r);
   return q.ticks === r.ticks && q.score === r.score && q.coins === r.coins && q.days === r.days && q.win === r.win;
 }
-return { VERSION, TPS, STAND, LOW, CLEAR, JUMP, JUMP_UP, DUCK, DUCK_UP, CHAPTERS, rng, buildTrack, create, clone, step, pack, replay, verify, idx, lineY };
+return { VERSION, TPS, STAND, LOW, CLEAR, JUMP, JUMP_UP, DUCK, DUCK_UP, CHAPTERS, DAILY, dailySeed, rng, buildTrack, create, clone, step, pack, replay, verify, idx, lineY };
 });

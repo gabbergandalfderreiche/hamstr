@@ -34,8 +34,8 @@ const dayOf = ms => new Date(ms).toISOString().slice(0, 10);
 const okDay = d => typeof d === 'string' && [-1, 0, 1].some(n => dayOf(Date.now() + n * 864e5) === d);
 const ID = /^[a-z0-9-]{1,24}$/, SLOTS = ['c', 'head', 'face', 'neck', 'trail', 'back', 'pet', 'win'];
 const okOwn = a => (Array.isArray(a) ? [...new Set(a.filter(x => typeof x === 'string' && ID.test(x)))].slice(0, 200) : []);
-function okLook(l) { if (!l || typeof l !== 'object') return null; const o = {}; for (const k of SLOTS) if (typeof l[k] === 'string' && ID.test(l[k])) o[k] = l[k]; return o; }
-async function hash(s) {
+export function okLook(l) { if (!l || typeof l !== 'object') return null; const o = {}; for (const k of SLOTS) if (typeof l[k] === 'string' && ID.test(l[k])) o[k] = l[k]; return o; }
+export async function hash(s) {
   const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
   return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
