@@ -7,11 +7,12 @@
 //                      {k:'p', p}            still here, sent every 2 minutes while the page is visible
 //                      {k:'e', p, n, g}      something happened in a game, for example start / tanks
 //   POST /stats/login  {pw}                  -> {token}      pw = the secret ADMIN_KEY, set with: npx wrangler secret put ADMIN_KEY
-//   POST /stats/data   {days}  Authorization: Bearer token   -> counters for the admin page
+//   POST /stats/data   {days}  Authorization: Bearer token   -> counters for the admin page, now and then with a fresh token,
+//                      so a device in use stays logged in. A new ADMIN_KEY logs every device out.
 import { DurableObject } from 'cloudflare:workers';
 import { hash } from './wallet.js';
 
-const TZ = 'Europe/Zurich', KEEP = 400, ROWS_A_DAY = 45000, MAX_KEYS = 150, LIVE = 190e3, STAY = 30 * 60e3, TOKEN_DAYS = 30, MIN_PW = 12;
+const TZ = 'Europe/Zurich', KEEP = 400, ROWS_A_DAY = 45000, MAX_KEYS = 150, LIVE = 190e3, STAY = 30 * 60e3, TOKEN_DAYS = 400, MIN_PW = 12;
 const HOSTS = { 'https://www.hamstr.online': 'hamstr', 'https://hamstr.online': 'hamstr', 'https://bet.hamstr.online': 'bet', 'https://price.hamstr.online': 'price' };
 const LOCAL = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 const BOT = /bot|crawl|spider|slurp|preview|headless|lighthouse|pingdom|curl|wget|python|axios|node-fetch|facebookexternalhit|whatsapp|telegram|discord/i;
@@ -41,6 +42,7 @@ export function source(ref, utm) {
 }
 const device = ua => (/ipad|tablet|android(?!.*mobile)/i.test(ua) ? 'Tablet' : /mobi|iphone|android/i.test(ua) ? 'Handy' : 'Computer');
 
+async function ticket(key) { const until = Date.now() + TOKEN_DAYS * 864e5; return until + '.' + await sign(key, 'stats:' + until); }
 async function sign(key, text) {
   const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   return [...new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(text)))].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -72,11 +74,12 @@ export async function statsApi(req, env, path) {
     if (!await main().mayTry(who)) return say({ error: 'slow down' }, 429);
     if (typeof b.pw !== 'string' || !await same(b.pw, key)) return say({ error: 'wrong password' }, 401);
     await main().forget(who);
-    const until = Date.now() + TOKEN_DAYS * 864e5; return say({ token: until + '.' + await sign(key, 'stats:' + until) });
+    return say({ token: await ticket(key) });
   }
   const [until, sig] = (req.headers.get('Authorization') || '').replace(/^Bearer /, '').split('.');
   if (!sig || !(+until > Date.now()) || !await same(sig, await sign(key, 'stats:' + until))) return say({ error: 'login' }, 401);
-  return say(await main().data(Math.min(365, Math.max(1, Math.trunc(+b.days) || 7))));
+  const out = await main().data(Math.min(365, Math.max(1, Math.trunc(+b.days) || 7)));
+  return say(+until - Date.now() < (TOKEN_DAYS - 7) * 864e5 ? { ...out, token: await ticket(key) } : out);
 }
 
 export class Stats extends DurableObject {
