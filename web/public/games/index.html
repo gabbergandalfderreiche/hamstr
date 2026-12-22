@@ -55,10 +55,10 @@
   .lang button{border:0;background:none;color:var(--muted);font:800 12px var(--f-body);border-radius:999px;padding:6px 9px;cursor:pointer}
   .lang button[aria-pressed="true"]{background:var(--orange);color:#2a1406}
   .fan{position:relative;display:block;width:112px;height:84px;flex:none}
-  .fan i{position:absolute;left:50%;top:4px;width:52px;height:74px;margin-left:-26px;border-radius:8px;padding:3px;background:linear-gradient(135deg,#ffe9a8,#f7931a 45%,#fff3c9 55%,#c9650a);box-shadow:0 4px 10px rgba(5,0,25,.5);transform-origin:50% 120%;transition:transform .25s}
-  .fan i::before{content:"";display:block;height:100%;border-radius:6px;background:var(--pic) 50% 60%/88% no-repeat,radial-gradient(circle at 50% 40%,var(--c1),var(--c2))}
-  .fan i:nth-child(1){--pic:url(hodl-boom/assets/sora-new.webp);--c1:#d9b3ff;--c2:#5a2fb0;transform:rotate(-19deg)}
-  .fan i:nth-child(2){--pic:url(hodl-boom/assets/yuki-new.webp);--c1:#c8f2ff;--c2:#2a78b8;transform:rotate(19deg)}
+  .fan i{position:absolute;left:50%;top:12px;width:60px;height:60px;margin-left:-30px;border-radius:50%;padding:3px;background:#fff;box-shadow:0 4px 10px rgba(5,0,25,.5);transition:transform .25s}
+  .fan i::before{content:"";display:block;height:100%;border-radius:50%;background:var(--pic) 50% 55%/86% no-repeat,radial-gradient(circle at 50% 40%,var(--c1),var(--c2))}
+  .fan i:nth-child(1){--pic:url(hodl-boom/assets/sora-new.webp);--c1:#d9b3ff;--c2:#5a2fb0;transform:translateX(-27px) scale(.82)}
+  .fan i:nth-child(2){--pic:url(hodl-boom/assets/yuki-new.webp);--c1:#c8f2ff;--c2:#2a78b8;transform:translateX(27px) scale(.82)}
   .fan i:nth-child(3){--pic:url(hodl-boom/assets/hamstr-new.webp);--c1:#ffe2a6;--c2:#e0561f}
   .bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;margin:8px 0 6px}
   .purse{display:flex;align-items:center;gap:14px;background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:14px 18px}
@@ -70,10 +70,10 @@
     background:radial-gradient(circle at 16% 50%,rgba(255,170,60,.55),transparent 42%),linear-gradient(115deg,#2a1260,#5a2394 60%,#a3365f);box-shadow:0 8px 22px rgba(60,20,110,.25);transition:transform .15s}
   .shopc::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.28) 50%,transparent 58%);transform:translateX(-100%);transition:transform .6s;pointer-events:none}
   .shopc:hover::after,.shopc:focus-visible::after{transform:translateX(100%)} .shopc:active{transform:scale(.985)}
-  .shopc:hover .fan i:nth-child(1){transform:rotate(-26deg)} .shopc:hover .fan i:nth-child(2){transform:rotate(26deg)} .shopc:hover .fan i:nth-child(3){transform:translateY(-4px)}
+  .shopc:hover .fan i:nth-child(1){transform:translateX(-31px) scale(.86)} .shopc:hover .fan i:nth-child(2){transform:translateX(31px) scale(.86)} .shopc:hover .fan i:nth-child(3){transform:translateY(-4px)}
   .shopc b{display:block;font:900 21px/1.15 var(--f-round)} .shopc small{display:block;font:600 13px/1.35 var(--f-body);color:#eadcff;margin-top:2px}
   .shopc .ar{margin-left:auto;font:900 24px var(--f-round);color:#ffcf7a}
-  .note{font:600 13.5px var(--f-body);color:var(--muted);margin:-8px 0 14px}
+  .note{font:600 13.5px var(--f-body);color:var(--muted);margin:18px 0 -10px}
   .purse .safe{margin-left:auto;font-size:13px;padding:8px 12px;border-width:1.5px;border-radius:999px;color:var(--muted);background:none}
   .safe{font:800 14px var(--f-round);color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 16px;cursor:pointer;white-space:nowrap}
   .safe:hover{border-color:var(--orange)}
@@ -97,11 +97,16 @@
   @media (max-width:380px){ .brand b{display:none} }
   @media (max-width:440px){ .purse{padding:12px;gap:10px;flex-wrap:wrap} .purse>div:nth-child(2){flex:1;min-width:0} .purse .safe{margin:0;flex:1 0 100%} }
   h2{font:900 26px var(--f-round);margin:26px 0 14px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr));gap:16px;padding-bottom:40px}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding-bottom:10px} section:last-of-type>.grid{padding-bottom:40px}
+  @media (max-width:640px){.grid{grid-template-columns:minmax(0,1fr);gap:16px}}
+  .gh{display:flex;align-items:baseline;gap:4px 14px;flex-wrap:wrap;margin:26px 0 14px} .gh h2{margin:0;display:flex;align-items:center;gap:10px} .gh p{margin:0;font:600 14px/1.4 var(--f-body);color:var(--muted)}
+  .gi{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--peach);color:var(--orange-d)} .gi.on{background:#12805c;color:#fff}
+  .mp{position:absolute;left:12px;top:12px;display:flex;align-items:center;gap:7px;background:#12805c;color:#fff;border:2px solid #fff;border-radius:999px;padding:5px 13px 5px 10px;box-shadow:0 4px 12px rgba(5,0,25,.45)} .mp b{font:900 14px/1.2 var(--f-round)}
+  :root[data-theme="dark"] .tags span,:root[data-theme="dark"] .gi:not(.on){color:#ffb765}
   .game{display:flex;flex-direction:column;background:var(--card);border:2px solid var(--line);border-radius:24px;overflow:hidden;
     text-decoration:none;box-shadow:0 5px 0 var(--line);transition:transform .15s,box-shadow .15s,border-color .15s}
   a.game:hover{transform:translateY(-4px);border-color:var(--orange);box-shadow:0 9px 0 rgba(247,147,26,.45)}
-  .thumb{position:relative;height:190px;overflow:hidden;
+  .thumb{position:relative;height:clamp(190px,23vw,250px);overflow:hidden;
     background:repeating-conic-gradient(var(--thumbA) 0 25%, var(--thumbB) 0 50%) 0 0/48px 48px;border-bottom:2px solid var(--line)}
   .thumb .blk{position:absolute;width:44px;height:52px;border-radius:10px;box-shadow:inset 0 -10px 0 rgba(0,0,0,.18)}
   .thumb .gold{background:linear-gradient(#ffd36b,#f2a33a);display:grid;place-items:center;color:#fff6dc;font:900 20px var(--f-round)}
@@ -117,12 +122,7 @@
   .new{font:800 11px var(--f-round);background:var(--orange);color:#fff;border-radius:999px;padding:3px 8px}
   .play{margin-top:10px;align-self:flex-start;font:900 16px var(--f-round);color:#fff;background:linear-gradient(#ffa63d,#f7931a);
     border-radius:14px;padding:10px 22px;box-shadow:0 4px 0 var(--orange-d)}
-  .thumb.tanks{background:linear-gradient(#ffd9b8,#fff3e4)}
-  :root[data-theme="dark"] .thumb.tanks{background:linear-gradient(#120d1d,#3a2030)}
-  .thumb.tanks svg{position:absolute;inset:0;width:100%;height:100%}
-  .thumb.burger{background:linear-gradient(#bfe3ff,#ffe9cf)}
-  :root[data-theme="dark"] .thumb.burger{background:linear-gradient(#120d1d,#3a2030)}
-  .thumb.burger svg{position:absolute;inset:0;width:100%;height:100%}
+  .thumb.burger,.thumb.candle,.thumb.hodl,.thumb.tanks{background:#241150}
   .thumb.hodl img.key,.thumb.tanks img.key,.thumb.burger img.key,.thumb.candle img.key{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:55% 42%;transition:transform .4s ease}
   .thumb.tanks img.key{object-position:40% 45%}
   .thumb.hodl img.key{object-position:50% 50%}
@@ -172,60 +172,68 @@
       <div><div class="bal"><span data-bal>0</span><small>Sats</small></div><div class="inf" id="purseInfo"></div></div>
       <button class="safe" id="safe" type="button"></button>
     </section>
-    <a class="shopc" href="/games/shop"><span class="fan" aria-hidden="true"><i></i><i></i><i></i></span><span><b data-en="Hamstr Shop">Hamstr Shop</b><small data-en="Hamsters, style, cards coming soon">Hamster, Style und bald Karten</small></span><span class="ar" aria-hidden="true">›</span></a>
+    <a class="shopc" href="/games/shop"><span class="fan" aria-hidden="true"><i></i><i></i><i></i></span><span><b data-en="Hamstr Shop">Hamstr Shop</b><small data-en="Hats, pets, emotes and more">Hüte, Haustiere, Emotes und mehr</small></span><span class="ar" aria-hidden="true">›</span></a>
   </div>
 
-  <h2 data-en="All games">Alle Spiele</h2>
   <p class="note" id="deNote" hidden>The games themselves are still in German. English is coming.</p>
-  <div class="grid">
-    <a class="game" href="/games/candle-runner">
-      <div class="thumb candle" aria-hidden="true">
-        <img class="key" src="candle-runner/assets/thumb.webp" alt="" loading="lazy" width="800" height="500">
-      </div>
-      <div class="meta">
-        <h3>Candle Runner <span class="new" data-en="NEW">NEU</span></h3>
-        <p data-en="The ground is the real Bitcoin price. Jump over crashes and slide under wicks: from the 2017 hype through the Covid crash to 100,000 dollars, or endless through all of history.">Der Boden ist der echte Bitcoin-Kurs. Spring über Crashs und rutsch unter Dochten durch: vom Hype 2017 über den Covid-Crash bis 100’000 Dollar, oder endlos durch die ganze Geschichte.</p>
-        <div class="tags"><span data-en="6 levels + endless">6 Level + Endlos</span><span data-en="Real prices">Echte Kurse</span><span>Touch</span></div>
-        <span class="play" data-en="Play">Spielen</span>
-      </div>
-    </a>
-
+  <section aria-labelledby="gF">
+    <div class="gh"><h2 id="gF"><span class="gi on"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><circle cx="8.5" cy="7.5" r="4"/><path d="M1 20c0-4.4 3.2-7 7.5-7s7.5 2.6 7.5 7z"/><circle cx="17.5" cy="8.5" r="3"/><path d="M17.6 20H23c0-3.6-2.1-6-5.6-6-.8 0-1.5.1-2.1.4 1.5 1.4 2.3 3.3 2.3 5.6z"/></svg></span><span data-en="Play with friends">Mit Freunden</span></h2><p data-en="Start a room, share the link, play. Bots can fill empty seats.">Raum öffnen, Link schicken, loslegen. Auf Wunsch füllen Bots freie Plätze.</p></div>
+    <div class="grid">
     <a class="game" href="/games/hodl-boom">
-      <div class="thumb hodl" aria-hidden="true">
-        <img class="key" src="hodl-boom/assets/thumb.webp" alt="" loading="lazy" width="800" height="500">
+      <div class="thumb hodl">
+        <img class="key" src="hodl-boom/assets/thumb.webp" alt="" width="800" height="500">
+        <span class="mp"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><circle cx="8.5" cy="7.5" r="4"/><path d="M1 20c0-4.4 3.2-7 7.5-7s7.5 2.6 7.5 7z"/><circle cx="17.5" cy="8.5" r="3"/><path d="M17.6 20H23c0-3.6-2.1-6-5.6-6-.8 0-1.5.1-2.1.4 1.5 1.4 2.3 3.3 2.3 5.6z"/></svg><b data-en="Online · up to 4 players">Online · bis 4 Spieler</b></span>
       </div>
       <div class="meta">
         <h3>HODL BOOM</h3>
         <p data-en="Drop Bitcoin bombs, blow up the fiat stacks and be the last hamster standing. Against bots, for two players or online with friends by link.">Leg Bitcoin-Bomben, spreng die Fiat-Stapel und sei der letzte Hamster im Bau. Gegen Bots, zu zweit oder online mit Freunden per Link.</p>
-        <div class="tags"><span data-en="Online with friends">Online mit Freunden</span><span data-en="up to 4 hamsters">bis 4 Hamster</span><span>Touch</span></div>
+        <div class="tags"><span data-en="Invite by link">Einladen per Link</span><span data-en="2 on one keyboard">Zu zweit an einer Tastatur</span><span data-en="Against bots">Gegen Bots</span></div>
         <span class="play" data-en="Play">Spielen</span>
       </div>
     </a>
 
     <a class="game" href="/games/tanks">
-      <div class="thumb tanks" aria-hidden="true">
-        <img class="key" src="tanks/assets/thumb.webp" alt="" loading="lazy" width="800" height="500">
+      <div class="thumb tanks">
+        <img class="key" src="tanks/assets/thumb.webp" alt="" width="800" height="500">
+        <span class="mp"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><circle cx="8.5" cy="7.5" r="4"/><path d="M1 20c0-4.4 3.2-7 7.5-7s7.5 2.6 7.5 7z"/><circle cx="17.5" cy="8.5" r="3"/><path d="M17.6 20H23c0-3.6-2.1-6-5.6-6-.8 0-1.5.1-2.1.4 1.5 1.4 2.3 3.3 2.3 5.6z"/></svg><b data-en="Online · up to 4 players">Online · bis 4 Spieler</b></span>
       </div>
       <div class="meta">
         <h3>Tank the Dip</h3>
         <p data-en="Hamsters in tanks: set angle and power, read the wind and blast the ground away under the others. Bitcoin weapons and a shop between rounds.">Hamster in Panzern: Winkel, Kraft, Wind lesen und den Boden unter den anderen wegsprengen. Bitcoin-Waffen und ein Shop zwischen den Runden.</p>
-        <div class="tags"><span data-en="Online with friends">Online mit Freunden</span><span data-en="up to 4 tanks">bis 4 Panzer</span><span>Touch</span></div>
+        <div class="tags"><span data-en="Invite by link">Einladen per Link</span><span data-en="Up to 4 on one device">Bis zu viert an einem Gerät</span><span data-en="Against bots">Gegen Bots</span></div>
+        <span class="play" data-en="Play">Spielen</span>
+      </div>
+    </a>
+    </div>
+  </section>
+  <section aria-labelledby="gS">
+    <div class="gh"><h2 id="gS"><span class="gi"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7.5" r="4.5"/><path d="M3.5 21c0-5 3.6-8 8.5-8s8.5 3 8.5 8z"/></svg></span><span data-en="Solo">Allein</span></h2><p data-en="Beat your own record.">Knack deinen eigenen Rekord.</p></div>
+    <div class="grid">
+    <a class="game" href="/games/candle-runner">
+      <div class="thumb candle" aria-hidden="true">
+        <img class="key" src="candle-runner/assets/thumb.webp?v=2" alt="" width="800" height="500">
+      </div>
+      <div class="meta">
+        <h3>Candle Runner <span class="new" data-en="NEW">NEU</span></h3>
+        <p data-en="The ground is the real Bitcoin price. Jump over crashes and slide under wicks: from the 2017 hype through the Covid crash to 100,000 dollars, or endless through all of history.">Der Boden ist der echte Bitcoin-Kurs. Spring über Crashs und rutsch unter Dochten durch: vom Hype 2017 über den Covid-Crash bis 100’000 Dollar, oder endlos durch die ganze Geschichte.</p>
+        <div class="tags"><span data-en="6 levels + endless">6 Level + Endlos</span><span data-en="Real prices">Echte Kurse</span></div>
         <span class="play" data-en="Play">Spielen</span>
       </div>
     </a>
 
     <a class="game" href="/games/rekt-burger">
       <div class="thumb burger" aria-hidden="true">
-        <img class="key" src="rekt-burger/assets/thumb.webp" alt="" loading="lazy" width="800" height="500">
+        <img class="key" src="rekt-burger/assets/thumb.webp?v=2" alt="" width="800" height="500">
       </div>
       <div class="meta">
         <h3>Rekt Burger</h3>
         <p data-en="Hamstr lost everything in the crash and now flips burgers. Grill, stack, fry, pour Lightning soda and collect sats at the counter. 4 branches, all the way to the moon.">Hamstr hat im Crash alles verloren und flippt jetzt Burger. Braten, belegen, Pommes, Lightning-Limo und Sats von der Theke kassieren. 4 Filialen bis zum Mond.</p>
-        <div class="tags"><span data-en="Cook against the clock">Kochen gegen die Zeit</span><span data-en="12 days">12 Tage</span><span>Touch</span></div>
+        <div class="tags"><span data-en="Cook against the clock">Kochen gegen die Zeit</span><span data-en="12 days">12 Tage</span></div>
         <span class="play" data-en="Play">Spielen</span>
       </div>
     </a>
-  </div>
+    </div>
+  </section>
 </div>
 <dialog id="pd" aria-labelledby="pdT">
   <button class="x" id="pdX" type="button" aria-label="Schließen" data-en-label="Close">✕</button>
