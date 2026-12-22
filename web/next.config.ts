@@ -19,6 +19,7 @@ const nextConfig: NextConfig = {
       { source: "/games/tanks", destination: "/games/tanks/index.html" },
       { source: "/games/rekt-burger", destination: "/games/rekt-burger/index.html" },
       { source: "/games/candle-runner", destination: "/games/candle-runner/index.html" },
+      { source: "/games/stampede", destination: "/games/stampede/index.html" },
       { source: "/games/shop", destination: "/games/shop/index.html" },
     ];
   },
