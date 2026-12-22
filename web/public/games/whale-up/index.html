@@ -286,7 +286,7 @@ const buzz = p => { try { if (!muted && navigator.vibrate && navigator.userActiv
 // ---------------------------------------------------------------- game
 let SPR = [];
 const BALL = new Image(), SEA = new Image(); // a picture has a width long before it can be drawn: keep nothing until it is really there
-const ready = im => im.complete && im.naturalWidth > 0;
+const loaded = im => im.complete && im.naturalWidth > 0;
 BALL.onload = () => { SPR = []; }; BALL.src = 'assets/balls.webp'; SEA.src = 'assets/sea.webp';
 SEA.onload = () => MOOD.forEach((_, m) => setTimeout(() => seaPic(m), 400 + m * 350));   // ready before the first dive, so nothing stutters
 let state = 'menu', paused = false, w = null, mode = 'free', day = '', seed = 1, tape = [], film = null, filmPos = 0, queue = [], acc = 0, clock = 0, shownAt = 0, lastRun = null, wish = null, seas = [], later = null;
@@ -343,7 +343,7 @@ function finish() {
     window.HS && HS('end', 'whale-up'); const pay = clamp(Math.round(w.score / 40), 3, 120); wallet.add(pay); s.n++; if (mode === 'day') { s.dayBest = Math.max(old, w.score); s.day = day; } s.best = Math.max(s.best, w.score); s.big = Math.max(s.big, big); store.set('whale-stats', s);
     lastRun = { v: S.VERSION, seed, tape, mode, score: w.score, big, pay, rec: rec && old > 0, old };
   }
-  const r = lastRun, g2 = UI('resImg').getContext('2d'); g2.clearRect(0, 0, 240, 240); if (ready(BALL)) g2.drawImage(BALL, r.big % 4 * 320, (r.big >> 2) * 320, 320, 320, 0, 0, 240, 240);
+  const r = lastRun, g2 = UI('resImg').getContext('2d'); g2.clearRect(0, 0, 240, 240); if (loaded(BALL)) g2.drawImage(BALL, r.big % 4 * 320, (r.big >> 2) * 320, 320, 320, 0, 0, 240, 240);
   UI('resTitle').textContent = r.rec ? $L('Neuer Rekord!', 'New record!') : $L('Liquidiert!', 'Liquidated!'); if (r.rec && !film) sfx('best');
   UI('resSub').textContent = [$L('Das war Plankton-Niveau.', 'That was plankton level.'), $L('Kleiner Shrimp, große Träume.', 'Small shrimp, big dreams.'), $L('Seitwärts wie eine Krabbe.', 'Sideways, like a crab.'), $L('Acht Arme und trotzdem kein Halt.', 'Eight arms and still no grip.'), $L('Findet Nemand.', 'You are getting somewhere.'), $L('Aufgeblasen und geplatzt.', 'All puffed up, then popped.'), $L('Eleganter Sprung nach oben.', 'An elegant leap upwards.'), $L('Der Hai ist da. Der Wal wartet.', 'Shark reached. The whale is waiting.'), $L('Ein Wal! Der Markt zittert.', 'A whale! The market trembles.'), $L('Buckelwal! Jetzt fehlt nur noch Gold.', 'Humpback! Only gold is left now.'), $L('Goldwal. Du bist der Markt.', 'Golden whale. You are the market.')][r.big];
   UI('stScore').textContent = num(r.score); UI('stBest').textContent = num(mode === 'day' ? Math.max(r.old, r.score) : Math.max(s.best, r.score)); UI('stSats').textContent = '+' + r.pay;
@@ -398,7 +398,7 @@ function fit() {
 }
 const X = x => L.x + x * L.k, Y = y => L.y - y * L.k;
 function sprite(k) {   // each costume once in exactly the size it is needed
-  if (SPR[k]) return SPR[k]; if (k === S.COIN) return SPR[k] = coin(); if (!ready(BALL)) return null; const n = Math.max(8, Math.ceil(S.R[k] * 2 * 160 / 122 * L.k * DPR)); let src = BALL, sx = k % 4 * 320, sy = (k >> 2) * 320, z = 320;
+  if (SPR[k]) return SPR[k]; if (k === S.COIN) return SPR[k] = coin(); if (!loaded(BALL)) return null; const n = Math.max(8, Math.ceil(S.R[k] * 2 * 160 / 122 * L.k * DPR)); let src = BALL, sx = k % 4 * 320, sy = (k >> 2) * 320, z = 320;
   while (z / 2 > n) { const c = document.createElement('canvas'); c.width = c.height = z / 2; const q = c.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(src, sx, sy, z, z, 0, 0, z / 2, z / 2); src = c; sx = sy = 0; z /= 2; }
   const c = document.createElement('canvas'); c.width = c.height = n; const q = c.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(src, sx, sy, z, z, 0, 0, n, n); return SPR[k] = c;
 }
@@ -424,7 +424,7 @@ function ham(k, x, y, r, a = 0, sx = 1, sy = 1) { const s = sprite(k); if (!s) r
 function text(t, x, y, z, c, al = 'center', ink = INK) { g.font = `900 ${z}px ${FONT}`; g.textAlign = al; g.textBaseline = 'middle'; g.lineJoin = 'round'; if (ink) { g.lineWidth = z * .24; g.strokeStyle = ink; g.strokeText(t, x, y); } g.fillStyle = c; g.fillText(t, x, y); }
 function box(x, y, wd, h, r, c) { g.fillStyle = c; g.beginPath(); g.roundRect ? g.roundRect(x, y, wd, h, r) : g.rect(x, y, wd, h); g.fill(); }
 function sea() {
-  g.fillStyle = '#0c1048'; g.fillRect(0, 0, Wd, H); if (ready(SEA)) { const z = Math.max(Wd * 1.03 / SEA.naturalWidth, H * 1.03 / SEA.naturalHeight), a = SEA.naturalWidth * z, b = SEA.naturalHeight * z; g.drawImage(seaPic(), (Wd - a) / 2 + (CALM ? 0 : Math.sin(clock * .12) * Wd * .012), (H - b) / 2, a, b); }
+  g.fillStyle = '#0c1048'; g.fillRect(0, 0, Wd, H); if (loaded(SEA)) { const z = Math.max(Wd * 1.03 / SEA.naturalWidth, H * 1.03 / SEA.naturalHeight), a = SEA.naturalWidth * z, b = SEA.naturalHeight * z; g.drawImage(seaPic(), (Wd - a) / 2 + (CALM ? 0 : Math.sin(clock * .12) * Wd * .012), (H - b) / 2, a, b); }
   const big = w ? w.best : 0; if (big > 6) { g.globalAlpha = (big - 6) * .055; g.fillStyle = big > 9 ? '#ffb52e' : '#7a2cff'; g.fillRect(0, 0, Wd, H); g.globalAlpha = 1; }   // the water glows with success
   if (CALM) return; g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 4; i++) { const x = Wd * (.12 + i * .25) + Math.sin(clock * .23 + i * 2) * 40; g.globalAlpha = .035 + .025 * Math.sin(clock * .7 + i); g.fillStyle = '#9fd8ff'; g.beginPath(); g.moveTo(x - 20, 0); g.lineTo(x + 40, 0); g.lineTo(x + 40 + H * .34, H); g.lineTo(x - 90 + H * .2, H); g.fill(); } g.globalCompositeOperation = 'source-over';
   for (let i = 0; i < 16; i++) { const v = 14 + i * 37 % 23, y = H + 20 - (clock * v + i * 97) % (H + 40), x = (i * 173.3 % 1000) / 1000 * Wd + Math.sin(clock + i) * 9, r = 2 + i % 4 * 1.6; g.globalAlpha = .35; g.strokeStyle = '#c9ecff'; g.lineWidth = 1.4; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); } g.globalAlpha = 1;
@@ -442,7 +442,7 @@ function glass() { const k = L.k, x = X(0), wd = k * S.W, y0 = Y(S.TOP - .2), y1
 function crane(al) {
   if (state === 'menu') return; const k = L.k, n = w.q[0], x = X(place()), y = Y(S.TOP + .1), z = k * 3.1, bob = CALM ? 0 : Math.sin(clock * 2.2) * k * .05, ready = w.cool <= 0;
   if (state === 'run' && ready) { let low = 0; const r = S.R[n], ax = place(); for (const b of w.b) { const dx = b.x - ax, m = b.r + r; if (dx < m && dx > -m) low = Math.max(low, b.y + Math.sqrt(m * m - dx * dx)); } low = Math.max(low, r); g.setLineDash([k * .14, k * .24]); g.lineWidth = Math.max(2, k * .08); g.strokeStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.moveTo(x, y); g.lineTo(x, Y(low)); g.stroke(); g.setLineDash([]); g.globalAlpha = .28; ham(n, x, Y(low), r * k); g.globalAlpha = 1; }
-  if (ready(BALL)) g.drawImage(BALL, 960, 640, 320, 320, x - z / 2, y - k * .15 - z * .92 + bob - pulse * k * .12, z, z);
+  if (loaded(BALL)) g.drawImage(BALL, 960, 640, 320, 320, x - z / 2, y - k * .15 - z * .92 + bob - pulse * k * .12, z, z);
   const c = ready ? 1 : ease(1 - w.cool / 32); if (state === 'run' && c > .1) ham(n, x, y + bob, S.R[n] * k * c);
 }
 function chain(x, y, wd, h, up) {   // the ladder from plankton to golden whale: what you had already is in colour
