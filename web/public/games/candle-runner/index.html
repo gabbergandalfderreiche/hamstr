@@ -204,7 +204,7 @@ const wallet = {   // play money shared by all Hamstr games
   load() {
     const today = new Date().toISOString().slice(0, 10); let w = store.get(this.key, null), bonus = 0;
     if (!w) { w = { bal: 500, day: today, total: 0 }; bonus = -1; }
-    else if (w.day !== today) { bonus = w.bal < 1000 ? 150 : 50; w.bal += bonus; w.day = today; }
+    else if (w.day !== today) { bonus = w.bal < 1000 ? 150 : 50; w.bal += bonus; w.day = today; w.bb = bonus; }
     store.set(this.key, w); this.w = w; this.render(); return bonus;
   },
   add(n) { this.w = store.get(this.key, this.w); this.w.bal = Math.max(0, this.w.bal + n); if (n > 0) this.w.total = (this.w.total || 0) + n; store.set(this.key, this.w); this.render(true); },
@@ -625,5 +625,6 @@ fetch('assets/btc-daily.json').then(r => { if (!r.ok) throw 0; return r.json(); 
 requestAnimationFrame(frame);
 })();
 </script>
+<script src="/games/purse.js?v=1" defer></script>
 </body>
 </html>

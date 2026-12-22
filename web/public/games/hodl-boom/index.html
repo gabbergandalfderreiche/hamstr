@@ -529,7 +529,7 @@ const wallet = {
     const today = new Date().toISOString().slice(0, 10);
     let w = store.get(this.key, null), bonus = 0;
     if (!w) { w = { bal: 500, day: today, total: 0 }; bonus = -1; }
-    else if (w.day !== today) { bonus = w.bal < 1000 ? 150 : 50; w.bal += bonus; w.day = today; }
+    else if (w.day !== today) { bonus = w.bal < 1000 ? 150 : 50; w.bal += bonus; w.day = today; w.bb = bonus; }
     store.set(this.key, w); this.w = w; this.render();
     return bonus;
   },
@@ -2408,5 +2408,6 @@ initOnline();
 requestAnimationFrame(loop);
 })();
 </script>
+<script src="/games/purse.js?v=1" defer></script>
 </body>
 </html>

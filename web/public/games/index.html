@@ -50,22 +50,52 @@
   .hero .pics img{position:absolute;filter:drop-shadow(0 12px 16px rgba(201,101,10,.25));animation:bob 2.6s ease-in-out infinite}
   @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 
-  .purse{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 20px;align-items:center;background:var(--card);border:2px solid var(--orange);border-radius:26px;
-    padding:18px 24px;box-shadow:0 6px 0 var(--orange),0 16px 34px rgba(201,101,10,.16);margin:8px 0 6px}
-  .purse .coin{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font:900 46px/1 var(--f-round);color:#fff;text-shadow:0 2px 0 #a34f00;
-    background:radial-gradient(circle at 35% 30%,#ffe2a6,#f7931a 58%,#c9650a);box-shadow:inset 0 0 0 5px rgba(255,235,190,.6),0 5px 0 #a34f00}
-  .purse .lab{font:800 14px var(--f-round);color:var(--muted)}
-  .purse .bal{font:900 clamp(38px,8vw,60px)/1 var(--f-round);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-  .purse .bal small{font-size:.42em;color:var(--orange);letter-spacing:0;margin-left:.25em}
-  .purse .inf{font:600 13px/1.45 var(--f-body);color:var(--muted);margin-top:5px}
-  .purse .go{font:900 17px var(--f-round);color:#fff;background:linear-gradient(#ffa63d,#f07f00);border-radius:16px;padding:13px 24px;text-decoration:none;box-shadow:0 5px 0 var(--orange-d);text-shadow:0 1px 2px rgba(110,50,0,.5);text-align:center;white-space:nowrap}
-  .purse .go:active{transform:translateY(3px);box-shadow:0 2px 0 var(--orange-d)}
   .hnav .ico{display:none}
+  .lang{display:flex;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:2px}
+  .lang button{border:0;background:none;color:var(--muted);font:800 12px var(--f-body);border-radius:999px;padding:6px 9px;cursor:pointer}
+  .lang button[aria-pressed="true"]{background:var(--orange);color:#2a1406}
+  .fan{position:relative;display:block;width:112px;height:84px;flex:none}
+  .fan i{position:absolute;left:50%;top:4px;width:52px;height:74px;margin-left:-26px;border-radius:8px;padding:3px;background:linear-gradient(135deg,#ffe9a8,#f7931a 45%,#fff3c9 55%,#c9650a);box-shadow:0 4px 10px rgba(5,0,25,.5);transform-origin:50% 120%;transition:transform .25s}
+  .fan i::before{content:"";display:block;height:100%;border-radius:6px;background:var(--pic) 50% 60%/88% no-repeat,radial-gradient(circle at 50% 40%,var(--c1),var(--c2))}
+  .fan i:nth-child(1){--pic:url(hodl-boom/assets/sora-new.webp);--c1:#d9b3ff;--c2:#5a2fb0;transform:rotate(-19deg)}
+  .fan i:nth-child(2){--pic:url(hodl-boom/assets/yuki-new.webp);--c1:#c8f2ff;--c2:#2a78b8;transform:rotate(19deg)}
+  .fan i:nth-child(3){--pic:url(hodl-boom/assets/hamstr-new.webp);--c1:#ffe2a6;--c2:#e0561f}
+  .bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;margin:8px 0 6px}
+  .purse{display:flex;align-items:center;gap:14px;background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:14px 18px}
+  .purse .coin{width:46px;height:46px;flex:none;border-radius:50%;display:grid;place-items:center;font:900 25px/1 var(--f-round);color:#fff;background:radial-gradient(circle at 35% 30%,#ffe2a6,#f7931a 58%,#c9650a);box-shadow:inset 0 0 0 3px rgba(255,235,190,.55)}
+  .purse .bal{font:900 28px/1.1 var(--f-round);font-variant-numeric:tabular-nums}
+  .purse .bal small{font-size:.58em;color:var(--muted);margin-left:.3em}
+  .purse .inf{font:500 13px/1.4 var(--f-body);color:var(--muted);margin-top:2px}
+  .shopc{position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;border-radius:22px;padding:10px 20px 10px 14px;color:#fff;text-decoration:none;border:2px solid #f7b24a;
+    background:radial-gradient(circle at 16% 50%,rgba(255,170,60,.55),transparent 42%),linear-gradient(115deg,#2a1260,#5a2394 60%,#a3365f);box-shadow:0 8px 22px rgba(60,20,110,.25);transition:transform .15s}
+  .shopc::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.28) 50%,transparent 58%);transform:translateX(-100%);transition:transform .6s;pointer-events:none}
+  .shopc:hover::after,.shopc:focus-visible::after{transform:translateX(100%)} .shopc:active{transform:scale(.985)}
+  .shopc:hover .fan i:nth-child(1){transform:rotate(-26deg)} .shopc:hover .fan i:nth-child(2){transform:rotate(26deg)} .shopc:hover .fan i:nth-child(3){transform:translateY(-4px)}
+  .shopc b{display:block;font:900 21px/1.15 var(--f-round)} .shopc small{display:block;font:600 13px/1.35 var(--f-body);color:#eadcff;margin-top:2px}
+  .shopc .ar{margin-left:auto;font:900 24px var(--f-round);color:#ffcf7a}
+  .note{font:600 13.5px var(--f-body);color:var(--muted);margin:-8px 0 14px}
+  .purse .safe{margin-left:auto;font-size:13px;padding:8px 12px;border-width:1.5px;border-radius:999px;color:var(--muted);background:none}
+  .safe{font:800 14px var(--f-round);color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 16px;cursor:pointer;white-space:nowrap}
+  .safe:hover{border-color:var(--orange)}
+  dialog{border:2px solid var(--line);border-radius:26px;background:var(--card);color:var(--ink);padding:22px;width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-shadow:0 24px 60px rgba(20,8,40,.45)}
+  dialog::backdrop{background:rgba(20,11,30,.6)}
+  dialog h2{margin:0 34px 6px 0;font-size:24px} dialog p{font:500 14.5px/1.5 var(--f-body);color:var(--muted);margin:0 0 12px} dialog p b{color:var(--ink)}
+  dialog .x{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:0;background:var(--thumbB);color:var(--ink);font:800 16px var(--f-round);cursor:pointer}
+  dialog .codebox{font:700 clamp(15px,4.6vw,21px)/1.3 ui-monospace,Consolas,monospace;text-align:center;background:var(--thumbA);border:2px dashed var(--orange);border-radius:16px;padding:16px 8px;margin:0 0 10px;-webkit-user-select:all;user-select:all;overflow-wrap:anywhere}
+  dialog .b{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  dialog .main{flex:1;border:0;cursor:pointer;font:900 16px var(--f-round);color:#fff;background:linear-gradient(#ffa63d,#f07f00);border-radius:14px;padding:12px 16px;box-shadow:0 4px 0 var(--orange-d);text-shadow:0 1px 2px rgba(110,50,0,.5)}
+  dialog .main:disabled{opacity:.55;cursor:default}
+  dialog input{flex:1 1 200px;min-width:0;font:700 16px ui-monospace,Consolas,monospace;padding:11px 12px;border-radius:14px;border:2px solid var(--line);background:var(--cream);color:var(--ink);text-transform:uppercase}
+  dialog hr{border:0;border-top:2px solid var(--line);margin:14px 0} dialog .msg{min-height:1.4em;font-weight:700;color:var(--ink);margin:0}
+  dialog .lnk{background:none;border:0;padding:4px 0;color:var(--muted);font:600 13px var(--f-body);text-decoration:underline;cursor:pointer}
+  dialog [hidden]{display:none!important}
   .wallet{display:flex;align-items:center;gap:6px;font:900 14px var(--f-round);padding:5px 12px 5px 5px}
   .wallet i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:900 13px var(--f-round);color:#fff;background:radial-gradient(circle at 35% 30%,#ffe2a6,#f7931a 58%,#c9650a)}
-  @media (max-width:640px){ .purse{grid-template-columns:auto minmax(0,1fr);padding:14px 16px;gap:10px 14px}.purse .coin{width:62px;height:62px;font-size:34px}.purse .go{grid-column:1/-1}
+  @media (max-width:860px){ .bar{grid-template-columns:minmax(0,1fr);gap:10px} }
+  @media (max-width:640px){ .wallet{display:none}
     header{padding:12px 0}.hnav{gap:6px}.brand span,.hnav .txt{display:none}.hnav .ico{display:inline}.pill.home{padding:6px 9px;font-size:16px;line-height:1.2}.hero{gap:10px;padding-top:14px}.hero .pics{height:190px}.hero .pics img{max-width:34%}.hero .pics img:nth-child(2){max-width:46%}.brand b{font-size:21px}.brand img{width:40px;height:40px} }
-  @media (max-width:350px){ .brand b{display:none} }
+  @media (max-width:380px){ .brand b{display:none} }
+  @media (max-width:440px){ .purse{padding:12px;gap:10px;flex-wrap:wrap} .purse>div:nth-child(2){flex:1;min-width:0} .purse .safe{margin:0;flex:1 0 100%} }
   h2{font:900 26px var(--f-round);margin:26px 0 14px}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr));gap:16px;padding-bottom:40px}
   .game{display:flex;flex-direction:column;background:var(--card);border:2px solid var(--line);border-radius:24px;overflow:hidden;
@@ -104,6 +134,7 @@
   footer{text-align:center;font:600 12px var(--f-body);color:var(--muted);padding:0 0 30px}
   @media (max-width:720px){.hero{grid-template-columns:1fr}.hero .pics{height:180px}}
 </style>
+<script src="/games/i18n.js?v=1"></script>
 <script>
   (function(){try{var t=localStorage.getItem('hamstr-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}})();
 </script>
@@ -116,16 +147,17 @@
       <b>Hamstr</b><span>games</span>
     </a>
     <nav class="hnav">
-      <a class="pill wallet" href="#boerse" title="Deine Sats (Spielgeld)"><i>₿</i><span data-bal>0</span></a>
-      <button class="pill icon" id="theme" type="button" aria-label="Hell/Dunkel umschalten" title="Hell/Dunkel">🌙</button>
-      <a class="pill home" href="/" aria-label="Zu hamstr.online"><span class="txt">Zu hamstr.online</span><span class="ico" aria-hidden="true">🏠</span></a>
+      <div class="lang" role="group" aria-label="Sprache" data-en-label="Language"><button type="button" data-lang="de" lang="de" title="Deutsch">DE</button><button type="button" data-lang="en" lang="en" title="English">EN</button></div>
+      <a class="pill wallet" href="#boerse" aria-label="Deine Sats (Spielgeld)" data-en-label="Your sats (play money)" title="Deine Sats (Spielgeld)"><i>₿</i><span data-bal>0</span></a>
+      <button class="pill icon" id="theme" type="button" aria-label="Hell/Dunkel umschalten" data-en-label="Switch light/dark" title="Hell/Dunkel">🌙</button>
+      <a class="pill home" href="/" aria-label="Zu hamstr.online" data-en-label="Go to hamstr.online"><span class="txt" data-en="Go to hamstr.online">Zu hamstr.online</span><span class="ico" aria-hidden="true">🏠</span></a>
     </nav>
   </header>
 
   <section class="hero">
     <div>
       <h1>Hamstr <em>Games</em></h1>
-      <p>Kleine Spiele für die Pause zwischen zwei Stacks. Gratis, ohne Anmeldung, direkt im Browser, auch auf dem Handy.</p>
+      <p data-en="Little games for the break between two stacks. Free, no sign-up, right in your browser, on your phone too.">Kleine Spiele für die Pause zwischen zwei Stacks. Gratis, ohne Anmeldung, direkt im Browser, auch auf dem Handy.</p>
     </div>
     <div class="pics" aria-hidden="true">
       <img src="hodl-boom/assets/sora-idle.png" alt="" style="width:130px;left:4%;top:90px;animation-delay:-.8s">
@@ -134,27 +166,27 @@
     </div>
   </section>
 
-  <section class="purse" id="boerse" aria-label="Deine Sats">
-    <div class="coin" aria-hidden="true">₿</div>
-    <div>
-      <div class="lab">Deine Börse für alle Spiele</div>
-      <div class="bal"><span data-bal>0</span><small>Sats</small></div>
-      <div class="inf" id="purseInfo"></div>
-    </div>
-    <a class="go" href="/games/shop">Shop ansehen</a>
-  </section>
+  <div class="bar">
+    <section class="purse" id="boerse" aria-label="Deine Sats" data-en-label="Your sats">
+      <div class="coin" aria-hidden="true">₿</div>
+      <div><div class="bal"><span data-bal>0</span><small>Sats</small></div><div class="inf" id="purseInfo"></div></div>
+      <button class="safe" id="safe" type="button"></button>
+    </section>
+    <a class="shopc" href="/games/shop"><span class="fan" aria-hidden="true"><i></i><i></i><i></i></span><span><b data-en="Hamstr Shop">Hamstr Shop</b><small data-en="Hamsters, style, cards coming soon">Hamster, Style und bald Karten</small></span><span class="ar" aria-hidden="true">›</span></a>
+  </div>
 
-  <h2>Alle Spiele</h2>
+  <h2 data-en="All games">Alle Spiele</h2>
+  <p class="note" id="deNote" hidden>The games themselves are still in German. English is coming.</p>
   <div class="grid">
     <a class="game" href="/games/candle-runner">
       <div class="thumb candle" aria-hidden="true">
         <img class="key" src="candle-runner/assets/thumb.webp" alt="" loading="lazy" width="800" height="500">
       </div>
       <div class="meta">
-        <h3>Candle Runner <span class="new">NEU</span></h3>
-        <p>Der Boden ist der echte Bitcoin-Kurs. Spring über Crashs, rutsch unter Dochten durch, renn 2017 bis zum Allzeithoch und 2018 durch den Krypto-Winter.</p>
-        <div class="tags"><span>Ein Tipp genügt</span><span>Echte Kurse</span><span>Touch</span></div>
-        <span class="play">Spielen</span>
+        <h3>Candle Runner <span class="new" data-en="NEW">NEU</span></h3>
+        <p data-en="The ground is the real Bitcoin price. Jump over crashes, slide under wicks, run to the all-time high of 2017 and through the crypto winter of 2018.">Der Boden ist der echte Bitcoin-Kurs. Spring über Crashs, rutsch unter Dochten durch, renn 2017 bis zum Allzeithoch und 2018 durch den Krypto-Winter.</p>
+        <div class="tags"><span data-en="One tap is enough">Ein Tipp genügt</span><span data-en="Real prices">Echte Kurse</span><span>Touch</span></div>
+        <span class="play" data-en="Play">Spielen</span>
       </div>
     </a>
 
@@ -164,9 +196,9 @@
       </div>
       <div class="meta">
         <h3>HODL BOOM</h3>
-        <p>Leg Bitcoin-Bomben, spreng die Fiat-Stapel und sei der letzte Hamster im Bau. Gegen Bots, zu zweit oder online mit Freunden per Link.</p>
-        <div class="tags"><span>Online mit Freunden</span><span>bis 4 Hamster</span><span>Touch</span></div>
-        <span class="play">Spielen</span>
+        <p data-en="Drop Bitcoin bombs, blow up the fiat stacks and be the last hamster standing. Against bots, for two players or online with friends by link.">Leg Bitcoin-Bomben, spreng die Fiat-Stapel und sei der letzte Hamster im Bau. Gegen Bots, zu zweit oder online mit Freunden per Link.</p>
+        <div class="tags"><span data-en="Online with friends">Online mit Freunden</span><span data-en="up to 4 hamsters">bis 4 Hamster</span><span>Touch</span></div>
+        <span class="play" data-en="Play">Spielen</span>
       </div>
     </a>
 
@@ -176,9 +208,9 @@
       </div>
       <div class="meta">
         <h3>Tank the Dip</h3>
-        <p>Hamster in Panzern: Winkel, Kraft, Wind lesen und den Boden unter den anderen wegsprengen. Bitcoin-Waffen und ein Shop zwischen den Runden.</p>
-        <div class="tags"><span>Online mit Freunden</span><span>bis 4 Panzer</span><span>Touch</span></div>
-        <span class="play">Spielen</span>
+        <p data-en="Hamsters in tanks: set angle and power, read the wind and blast the ground away under the others. Bitcoin weapons and a shop between rounds.">Hamster in Panzern: Winkel, Kraft, Wind lesen und den Boden unter den anderen wegsprengen. Bitcoin-Waffen und ein Shop zwischen den Runden.</p>
+        <div class="tags"><span data-en="Online with friends">Online mit Freunden</span><span data-en="up to 4 tanks">bis 4 Panzer</span><span>Touch</span></div>
+        <span class="play" data-en="Play">Spielen</span>
       </div>
     </a>
 
@@ -188,14 +220,33 @@
       </div>
       <div class="meta">
         <h3>Rekt Burger</h3>
-        <p>Hamstr hat im Crash alles verloren und flippt jetzt Burger. Braten, belegen, Pommes, Lightning-Limo und Sats von der Theke kassieren. 4 Filialen bis zum Mond.</p>
-        <div class="tags"><span>Kochen gegen die Zeit</span><span>12 Tage</span><span>Touch</span></div>
-        <span class="play">Spielen</span>
+        <p data-en="Hamstr lost everything in the crash and now flips burgers. Grill, stack, fry, pour Lightning soda and collect sats at the counter. 4 branches, all the way to the moon.">Hamstr hat im Crash alles verloren und flippt jetzt Burger. Braten, belegen, Pommes, Lightning-Limo und Sats von der Theke kassieren. 4 Filialen bis zum Mond.</p>
+        <div class="tags"><span data-en="Cook against the clock">Kochen gegen die Zeit</span><span data-en="12 days">12 Tage</span><span>Touch</span></div>
+        <span class="play" data-en="Play">Spielen</span>
       </div>
     </a>
   </div>
 </div>
-<footer>Ein Projekt von <a href="/">hamstr.online</a>. Keine echten Sats im Spiel.</footer>
+<dialog id="pd" aria-labelledby="pdT">
+  <button class="x" id="pdX" type="button" aria-label="Schließen" data-en-label="Close">✕</button>
+  <h2 id="pdT">Sats sichern</h2>
+  <div id="pdNone">
+    <p data-en="Right now your sats only live in this browser. With a secret code they are safe and with you on every device. &lt;b&gt;No email, no password.&lt;/b&gt;">Im Moment liegen deine Sats nur in diesem Browser. Mit einem geheimen Code sind sie sicher und auf jedem Gerät da. <b>Ohne E-Mail, ohne Passwort.</b></p>
+    <div class="b"><button class="main" id="pdNew" type="button" data-en="Create code">Code erstellen</button></div>
+  </div>
+  <div id="pdHas">
+    <p id="pdNote"></p>
+    <div class="codebox" id="pdCode"></div>
+    <div class="b"><button class="main" id="pdCopy" type="button" data-en="Copy code">Code kopieren</button><button class="safe" id="pdShow" type="button">Anzeigen</button></div>
+  </div>
+  <hr>
+  <p id="pdOpenT"></p>
+  <form class="b" id="pdForm"><input id="pdIn" name="purse-code" aria-label="Code eingeben" data-en-label="Enter code" placeholder="HAM-…" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40"><button class="safe" type="submit" data-en="Open">Öffnen</button></form>
+  <p class="msg" id="pdMsg" role="status"></p>
+  <button class="lnk" id="pdOut" type="button">Börse von diesem Gerät entfernen</button>
+</dialog>
+<footer data-en="A project by &lt;a href=&quot;/&quot;&gt;hamstr.online&lt;/a&gt;. No real sats involved.">Ein Projekt von <a href="/">hamstr.online</a>. Keine echten Sats im Spiel.</footer>
+<script>HL.apply();</script>
 <script>
   (function(){
     var b=document.getElementById('theme'), root=document.documentElement;
@@ -208,20 +259,49 @@
     var KEY='hamstr-sats', bonus=0;
     function read(){ try{ return JSON.parse(localStorage.getItem(KEY)); }catch(e){ return null; } }
     function show(){
-      var w=read()||{bal:500,total:0}, n=w.bal.toLocaleString('de-CH');
+      var w=read()||{bal:500,total:0}, n=HL.num(w.bal);
       document.querySelectorAll('[data-bal]').forEach(function(e){ e.textContent=n; });
-      document.getElementById('purseInfo').textContent=(bonus===-1?'500 Sats Startguthaben für dich! ':bonus>0?'Tagesbonus: +'+bonus+' Sats! ':'')+
-        (w.total>0?'Schon '+w.total.toLocaleString('de-CH')+' Sats erspielt.':'Spiel eine Runde und sammle mehr.')+' Spielgeld ohne echten Wert.';
+      document.getElementById('deNote').hidden=HL.lang!=='en';
+      document.getElementById('purseInfo').textContent=bonus===-1?HL.t('500 Sats zum Start geschenkt','500 sats to get you started'):bonus>0?HL.t('Tagesbonus: +'+bonus+' Sats','Daily bonus: +'+bonus+' sats'):HL.t('Spielgeld für alle Spiele','Play money for all games');
     }
     function load(){
       var today=new Date().toISOString().slice(0,10), w=read();
       if(!w){ w={bal:500,day:today,total:0}; bonus=-1; }
-      else if(w.day!==today){ bonus=w.bal<1000?150:50; w.bal+=bonus; w.day=today; }
+      else if(w.day!==today){ bonus=w.bal<1000?150:50; w.bal+=bonus; w.day=today; w.bb=bonus; }
       try{ localStorage.setItem(KEY,JSON.stringify(w)); }catch(e){}
       show();
     }
-    load(); addEventListener('storage',show); addEventListener('pageshow',function(e){ if(e.persisted) load(); });
+    load(); addEventListener('hamstr-purse',show); addEventListener('hamstr-lang',show); addEventListener('storage',show); addEventListener('pageshow',function(e){ if(e.persisted) load(); });
+  })();
+  // Purse code: create, show, open on another device
+  (function(){
+    var $=function(i){ return document.getElementById(i); }, pd=$('pd'), open=false, fresh=false, sure=0;
+    function H(){ return window.HamstrPurse; }
+    function msg(t){ $('pdMsg').textContent=t||''; }
+    function when(t){ var m=Math.floor((Date.now()-t)/60000); return m<1?HL.t('gerade eben','just now'):m<60?HL.t('vor '+m+' Min.',m+' min ago'):HL.t('am ','on ')+new Date(t).toLocaleString(HL.loc,{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}); }
+    function draw(){
+      if(!sure) $('pdOut').textContent=HL.t('Börse von diesem Gerät entfernen','Remove from this device');
+      var h=H(), c=h?h.code:''; $('safe').textContent=c?(h.state==='offline'?HL.t('🔑 Gesichert (offline)','🔑 Saved (offline)'):h.state==='gone'?HL.t('⚠️ Code prüfen','⚠️ Check code'):HL.t('🔑 Gesichert ✓','🔑 Saved ✓')):HL.t('🔑 Sats sichern','🔑 Save sats');
+      $('pdT').textContent=c?HL.t('Deine Börse ist gesichert','Your sats are saved'):HL.t('Sats sichern','Save your sats'); $('pdNone').hidden=!!c; $('pdHas').hidden=!c; $('pdOut').hidden=!c;
+      $('pdOpenT').textContent=c?HL.t('Du willst hier eine andere Börse nutzen?','Want to use a different code here?'):HL.t('Du hast schon einen Code?','Already have a code?');
+      if(!c) return;
+      $('pdCode').textContent=open?c:c.slice(0,8)+'-••••-••••-••••'; $('pdShow').textContent=open?HL.t('Verbergen','Hide'):HL.t('Anzeigen','Show');
+      $('pdNote').innerHTML=h.state==='gone'?HL.t('<b>Der Server kennt diesen Code nicht mehr.</b> Deine Sats hier im Browser bleiben erhalten.','<b>The server no longer knows this code.</b> Your sats in this browser are kept.')
+        :fresh?HL.t('<b>Speichere den Code jetzt</b>, zum Beispiel in deinen Notizen. Wir können ihn dir nicht nochmal schicken.','<b>Save this code now</b>, for example in your notes. We cannot send it to you again.')
+        :HL.t('Mit diesem Code öffnest du deine Sats auf jedem Gerät. <b>Gib ihn niemandem</b>, sonst kann die Person deine Sats ausgeben. ','This code opens your sats on any device. <b>Never share it</b>, whoever has it can spend your sats. ')+(h.state==='offline'?HL.t('Gerade keine Verbindung, zuletzt gesichert ','No connection right now, last saved '):HL.t('Zuletzt gesichert: ','Last saved: '))+when(h.at)+'.';
+    }
+    function fail(e){ msg(e.status===404?HL.t('Diesen Code gibt es nicht. Schau nochmal genau hin.','This code does not exist. Please check it again.'):e.status===400?HL.t('Der Code ist nicht vollständig.','The code is not complete.'):e.status===429?HL.t('Zu viele Versuche. Warte ein paar Minuten.','Too many tries. Wait a few minutes.'):e.status===-1?HL.t('Deine letzten Sats sind noch nicht gesichert. Versuch es mit Internet nochmal.','Your latest sats are not saved yet. Try again when you are online.'):HL.t('Keine Verbindung. Versuch es gleich nochmal.','No connection. Try again in a moment.')); }
+    $('safe').onclick=function(){ open=false; fresh=false; sure=0; msg(''); $('pdIn').value=''; $('pdOut').textContent=HL.t('Börse von diesem Gerät entfernen','Remove from this device'); draw(); pd.showModal(); };
+    $('pdX').onclick=function(){ pd.close(); }; pd.addEventListener('click',function(e){ if(e.target===pd) pd.close(); });
+    $('pdNew').onclick=function(){ var b=this; if(!H()) return; b.disabled=true; msg(HL.t('Einen Moment …','One moment …')); H().create().then(function(){ open=fresh=true; msg(''); draw(); },fail).then(function(){ b.disabled=false; }); };
+    $('pdShow').onclick=function(){ open=!open; draw(); };
+    $('pdCopy').onclick=function(){ (navigator.clipboard?navigator.clipboard.writeText(H().code):Promise.reject()).then(function(){ msg(HL.t('Kopiert! Jetzt sicher ablegen.','Copied! Now keep it somewhere safe.')); },function(){ open=true; draw(); msg(HL.t('Kopieren ging nicht. Markiere den Code oben von Hand.','Copying failed. Select the code above by hand.')); }); };
+    $('pdForm').onsubmit=function(e){ e.preventDefault(); var v=$('pdIn').value.trim(); if(!v||!H()) return; msg(HL.t('Einen Moment …','One moment …'));
+      H().open(v).then(function(x){ $('pdIn').value=''; open=fresh=false; draw(); msg(HL.t('Börse geöffnet!','Sats opened!')+(x?HL.t(' Deine '+HL.num(x)+' hier erspielten Sats sind dazugekommen.',' The '+HL.num(x)+' sats you earned here were added.'):'')); },fail); };
+    $('pdOut').onclick=function(){ if(!sure){ sure=1; this.textContent=HL.t('Code notiert? Nochmal tippen zum Entfernen','Code written down? Tap again to remove'); return; } H().forget().then(function(){ sure=0; pd.close(); draw(); },fail); };
+    addEventListener('hamstr-purse',draw); addEventListener('hamstr-lang',function(){ msg(''); sure=0; draw(); }); addEventListener('load',draw); draw();
   })();
 </script>
+<script src="/games/purse.js?v=1" defer></script>
 </body>
 </html>

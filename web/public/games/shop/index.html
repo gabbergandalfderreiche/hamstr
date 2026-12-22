@@ -48,9 +48,26 @@
   .note{margin-top:22px;background:var(--card);border:2px dashed var(--line);border-radius:18px;padding:14px 18px;font:500 13.5px/1.55 var(--f-body);color:var(--muted)} .note b{color:var(--ink)}
   @media (max-width:860px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media (max-width:640px){.top{grid-template-columns:1fr;gap:14px}.room{height:220px}.fig{width:128px;height:128px;margin-left:-64px}.brand b{font-size:20px}.wrap{padding-inline:12px}}
+  @media (max-width:370px){.brand b{display:none}}
   @media (max-width:560px){.grid{grid-template-columns:1fr}}
   @media (prefers-reduced-motion:reduce){.fig{animation:none}}
+  .lang{display:flex;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:2px}
+  .lang button{border:0;background:none;color:var(--muted);font:800 12px var(--f-body);border-radius:999px;padding:6px 9px;cursor:pointer}
+  .lang button[aria-pressed="true"]{background:var(--orange);color:#2a1406}
+  .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;perspective:900px}
+  .tc{--x:50%;--y:30%;position:relative;aspect-ratio:5/7;border-radius:18px;padding:7px;background:linear-gradient(135deg,#ffe9a8,#f7931a 40%,#fff3c9 52%,#c9650a 80%,#ffd27a);box-shadow:0 12px 26px rgba(40,15,80,.3);transition:transform .15s;will-change:transform}
+  .tc .in{position:relative;height:100%;border-radius:13px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;background:radial-gradient(circle at 50% 38%,var(--c1),var(--c2) 72%)}
+  .tc .in::before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 40%,rgba(255,255,255,.13) 0 8deg,transparent 8deg 20deg)}
+  .tc img{position:absolute;left:8%;top:9%;width:84%;filter:drop-shadow(0 8px 10px rgba(10,0,40,.45))}
+  .tc .nr{position:absolute;right:9px;top:8px;font:900 12px var(--f-round);background:rgba(20,8,50,.65);border-radius:999px;padding:3px 9px}
+  .tc .tx{position:relative;background:linear-gradient(transparent,rgba(18,6,48,.92) 32%);padding:34px 12px 12px;text-align:center}
+  .tc .tx b{display:block;font:900 19px/1.1 var(--f-round)} .tc .tx small{display:block;font:600 12px/1.3 var(--f-body);color:#ffdca0;margin-top:3px}
+  .tc::after{content:"";position:absolute;inset:0;border-radius:18px;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(circle at var(--x) var(--y),rgba(255,255,255,.26),transparent 38%),linear-gradient(115deg,transparent 30%,rgba(120,255,240,.16) 42%,rgba(255,120,220,.16) 52%,rgba(255,230,120,.16) 60%,transparent 72%) var(--x) 0/220% 100%}
+  .soon{font:800 12px var(--f-body);color:#2a1406;background:var(--orange);border-radius:999px;padding:4px 10px;margin-left:8px;vertical-align:middle}
+  .sub{font:500 14px/1.5 var(--f-body);color:var(--muted);margin:-4px 0 14px}
+  @media (max-width:760px){.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tc .tx b{font-size:17px}}
 </style>
+<script src="/games/i18n.js?v=1"></script>
 <script>
   (function(){try{var t=localStorage.getItem('hamstr-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}})();
 </script>
@@ -59,49 +76,61 @@
 <div class="wrap">
   <header>
     <a class="brand" href="/games" aria-label="Hamstr Games"><img src="/games/logo.svg" alt=""><b>Hamstr</b></a>
-    <nav class="hnav"><button class="pill icon" id="theme" type="button" aria-label="Hell/Dunkel umschalten">🌙</button><a class="pill" href="/games">← Alle Spiele</a></nav>
+    <nav class="hnav"><div class="lang" role="group" aria-label="Sprache" data-en-label="Language"><button type="button" data-lang="de" lang="de" title="Deutsch">DE</button><button type="button" data-lang="en" lang="en" title="English">EN</button></div><button class="pill icon" id="theme" type="button" aria-label="Hell/Dunkel umschalten" data-en-label="Switch light/dark">🌙</button><a class="pill" href="/games" data-en="← All games">← Alle Spiele</a></nav>
   </header>
   <section class="top">
     <div>
       <h1>Hamstr <em>Shop</em></h1>
-      <p>Tippe etwas an und probier es gleich aus. Kaufen geht bald, bezahlt wird nur mit Sats, die du erspielt hast.</p>
+      <p data-en="Tap something to try it on. Buying comes soon, and only with sats you earned by playing.">Tippe etwas an und probier es gleich aus. Kaufen geht bald, bezahlt wird nur mit Sats, die du erspielt hast.</p>
       <div class="bal"><i class="c">₿</i><span><span id="bal">0</span> Sats</span></div>
     </div>
     <div class="room" aria-live="polite"><div class="cap" id="cap"></div><div class="trail" id="trail"></div><div class="fig"><img id="figImg" src="../hodl-boom/assets/hamstr-new.webp" alt=""><div class="on" id="figOn"></div></div></div>
   </section>
   <div id="shelves"></div>
-  <div class="note"><b>Vorschau.</b> Noch lässt sich nichts kaufen, Preise und Auswahl können sich ändern. Alles ist nur fürs Aussehen, niemand spielt dadurch stärker. Sats sind Spielgeld ohne echten Wert und lassen sich nicht mit echtem Geld kaufen oder auszahlen.</div>
+  <h2><span data-en="Hamstr Universe cards">Hamstr-Universe-Karten</span><span class="soon" data-en="Soon">Bald</span></h2>
+  <p class="sub" data-en="Collectible cards of all the hamsters. A first look, move over them or tap them.">Sammelkarten mit allen Hamstern. Ein erster Blick, fahr drüber oder tipp sie an.</p>
+  <div class="cards" id="cards"></div>
+  <div class="note" data-en="&lt;b&gt;Preview.&lt;/b&gt; Nothing can be bought yet, prices and items may change. Everything is for looks only, nobody plays better with it. Sats are play money without real value. They cannot be bought with real money or paid out."><b>Vorschau.</b> Noch lässt sich nichts kaufen, Preise und Auswahl können sich ändern. Alles ist nur fürs Aussehen, niemand spielt dadurch stärker. Sats sind Spielgeld ohne echten Wert und lassen sich nicht mit echtem Geld kaufen oder auszahlen.</div>
 </div>
 <script>
 (function(){
   var A='../hodl-boom/assets/', $=function(i){return document.getElementById(i);};
   // DRAFT: a preview only, nothing is bought and nothing is stored
   var SHELVES=[
-    ['Hamster',[['sora','Sora','Rennt am liebsten in Lila',800],['kuro','Kuro','Der Nachtschwärmer',800],['yuki','Yuki','Weiß wie der Krypto-Winter',1200]],'img'],
-    ['Accessoires',[['👑','ATH-Krone','Für alle, die oben waren',2100,-2,36],['🕶️','Coole Brille','Verluste? Welche Verluste?',500,22,34],['🎩','Zylinder','Alter Geldadel, seit gestern',900,-9,39]],'on'],
-    ['Spuren',[['linear-gradient(90deg,#ffe9a8,#f7931a)','Goldspur','Glänzt bei jedem Schritt',600],['linear-gradient(#ff5a6e,#ffb42e 25%,#ffe95e 45%,#35e08c 62%,#5fdcff 80%,#a56bff)','Regenbogen','Hopium zum Anschauen',1500],['linear-gradient(90deg,#fff,#8fe9ff)','Frostspur','Kalt wie 2018',600]],'trail']
+    [['Hamster','Hamsters'],[['sora','Sora',['Rennt am liebsten in Lila','Runs best in purple'],800],['kuro','Kuro',['Der Nachtschwärmer','The night owl'],800],['yuki','Yuki',['Weiß wie der Krypto-Winter','White as the crypto winter'],1200]],'img'],
+    [['Accessoires','Accessories'],[['👑',['ATH-Krone','ATH crown'],['Für alle, die oben waren','For those who saw the top'],2100,-2,36],['🕶️',['Coole Brille','Cool shades'],['Verluste? Welche Verluste?','Losses? What losses?'],500,22,34],['🎩',['Zylinder','Top hat'],['Alter Geldadel, seit gestern','Old money, since yesterday'],900,-9,39]],'on'],
+    [['Spuren','Trails'],[['linear-gradient(90deg,#ffe9a8,#f7931a)',['Goldspur','Gold trail'],['Glänzt bei jedem Schritt','Shines with every step'],600],['linear-gradient(#ff5a6e,#ffb42e 25%,#ffe95e 45%,#35e08c 62%,#5fdcff 80%,#a56bff)',['Regenbogen','Rainbow'],['Hopium zum Anschauen','Hopium you can see'],1500],['linear-gradient(90deg,#fff,#8fe9ff)',['Frostspur','Frost trail'],['Kalt wie 2018','Cold as 2018'],600]],'trail']
   ];
+  var CARDS=[['hamstr','Hamstr',['Der Stapler','The Stacker'],'#ffe2a6','#d9481c'],['sora','Sora',['Direkt zum Mond','Straight to the moon'],'#dcb8ff','#4a22a0'],['kuro','Kuro',['Der Nachthändler','The Night Trader'],'#8fa2d8','#141a3c'],['yuki','Yuki',['Eiskalt gehalten','Ice-cold Holder'],'#d6f6ff','#1f6fb0']];
+  function L(x){ return typeof x==='string'?x:HL.t(x[0],x[1]); }
   var sel={img:null,on:null,trail:null};
   function bal(){ try{ var w=JSON.parse(localStorage.getItem('hamstr-sats')); return w?w.bal:500; }catch(e){ return 500; } }
-  function fmt(n){ return n.toLocaleString('de-CH'); }
+  function fmt(n){ return HL.num(n); }
   function draw(){
     var b=bal(), h=''; $('bal').textContent=fmt(b);
-    SHELVES.forEach(function(s,i){ h+='<h2>'+s[0]+'</h2><div class="grid">'; s[1].forEach(function(t,j){
+    SHELVES.forEach(function(s,i){ h+='<h2>'+L(s[0])+'</h2><div class="grid">'; s[1].forEach(function(t,j){
       var pic=s[2]==='img'?'<img src="'+A+t[0]+'-new.webp" alt="">':s[2]==='on'?t[0]:'<i style="background:'+t[0]+'"></i>';
-      h+='<button class="it" type="button" data-i="'+i+'" data-j="'+j+'" aria-pressed="'+(sel[s[2]]===t)+'"><span class="p">'+pic+'</span><span><b>'+t[1]+'</b><small>'+t[2]+'</small><span class="pr"><i class="c">₿</i>'+fmt(t[3])+'<span>'+(b>=t[3]?'Reicht schon!':'noch '+fmt(t[3]-b))+'</span></span></span></button>'; }); h+='</div>'; });
+      h+='<button class="it" type="button" data-i="'+i+'" data-j="'+j+'" aria-pressed="'+(sel[s[2]]===t)+'"><span class="p">'+pic+'</span><span><b>'+L(t[1])+'</b><small>'+L(t[2])+'</small><span class="pr"><i class="c">₿</i>'+fmt(t[3])+'<span>'+(b>=t[3]?HL.t('Reicht schon!','You can afford it!'):HL.t('noch '+fmt(t[3]-b),fmt(t[3]-b)+' to go'))+'</span></span></span></button>'; }); h+='</div>'; });
     $('shelves').innerHTML=h;
+    $('cards').innerHTML=CARDS.map(function(c,i){ return '<div class="tc" style="--c1:'+c[3]+';--c2:'+c[4]+'"><div class="in"><img src="'+A+c[0]+'-new.webp" alt=""><span class="nr">#00'+(i+1)+'</span><div class="tx"><b>'+c[1]+'</b><small>'+L(c[2])+'</small></div></div></div>'; }).join('');
     $('figImg').src=A+(sel.img?sel.img[0]:'hamstr')+'-new.webp';
     var o=sel.on; $('figOn').textContent=o?o[0]:''; if(o){ $('figOn').style.top=o[4]+'%'; $('figOn').style.fontSize=o[5]*$('figImg').parentNode.offsetWidth/100+'px'; }
     $('trail').style.background=sel.trail?sel.trail[0]:'none';
-    var names=['img','on','trail'].map(function(k){return sel[k]&&sel[k][1];}).filter(Boolean);
-    $('cap').textContent=names.length?'Anprobe: '+names.join(' + '):'Anprobe: tippe unten etwas an';
+    var names=['img','on','trail'].map(function(k){return sel[k]&&L(sel[k][1]);}).filter(Boolean);
+    $('cap').textContent=names.length?HL.t('Anprobe: ','Trying on: ')+names.join(' + '):HL.t('Anprobe: tippe unten etwas an','Try-on: tap something below');
   }
   $('shelves').addEventListener('click',function(e){ var b=e.target.closest('.it'); if(!b) return; var s=SHELVES[b.dataset.i], t=s[1][b.dataset.j]; sel[s[2]]=sel[s[2]]===t?null:t; draw();
     var n=document.querySelector('[data-i="'+b.dataset.i+'"][data-j="'+b.dataset.j+'"]'); if(n) n.focus({preventScroll:true}); });
+  // cards tilt towards the pointer, the shine follows
+  var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $('cards').addEventListener('pointermove',function(e){ var c=e.target.closest('.tc'); if(!c) return; var b=c.getBoundingClientRect(), x=Math.min(1,Math.max(0,(e.clientX-b.left)/b.width)), y=Math.min(1,Math.max(0,(e.clientY-b.top)/b.height));
+    c.style.setProperty('--x',x*100+'%'); c.style.setProperty('--y',y*100+'%'); if(!still) c.style.transform='rotateY('+(x-.5)*22+'deg) rotateX('+(.5-y)*18+'deg)'; });
+  $('cards').addEventListener('pointerout',function(e){ var c=e.target.closest('.tc'); if(c&&!c.contains(e.relatedTarget)){ c.style.transform=''; c.style.removeProperty('--x'); c.style.removeProperty('--y'); } });
   var r=document.documentElement, th=$('theme'); function ic(){ th.textContent=r.dataset.theme==='dark'?'☀️':'🌙'; }
   th.onclick=function(){ r.dataset.theme=r.dataset.theme==='dark'?'light':'dark'; try{localStorage.setItem('hamstr-theme',r.dataset.theme);}catch(e){} ic(); }; ic();
-  addEventListener('storage',draw); addEventListener('pageshow',draw); draw();
+  HL.apply(); addEventListener('hamstr-lang',draw); addEventListener('storage',draw); addEventListener('hamstr-purse',draw); addEventListener('pageshow',draw); draw();
 })();
 </script>
+<script src="/games/purse.js?v=1" defer></script>
 </body>
 </html>
