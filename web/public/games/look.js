@@ -273,7 +273,9 @@ function cast(seats) {
   seats.forEach(function (s) { if (!out[s.i]) { var d = CHARS[s.i]; if (used[d]) d = CHARS.filter(function (c) { return !used[c]; })[0]; used[d] = 1; out[s.i] = d; } });
   return out;
 }
-window.HLook = {
+// calm backdrop colour (hue) that lets each hamster stand out
+var HUE = { hamstr: 256, sora: 196, kuro: 338, yuki: 214, gold: 262, diamond: 286, lava: 216, galaxy: 334, robot: 262, zombie: 276, dragon: 268, cyber: 292 };
+window.HLook = { hue: function (c) { return HUE[c] || 262; },
   get ready() { return loaded; }, loaded: function (id) { return loadedAll([id]); }, top: top, behind: behind, pet: pet, leash: leash, emote: emote, win: win, emoteBar: emoteBar,
   isEmote: function (id) { return typeof id === 'string' && has(id) && ITEMS[id].slot === 'emote'; },
   ITEMS: ITEMS, SLOTS: SLOTS, CHARS: CHARS, clean: clean, mine: mine, owned: owned, wear: wear, trail: trail, attr: attr, put: put, icon: icon, cast: cast,

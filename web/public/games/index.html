@@ -127,7 +127,8 @@
   .cta b{display:block;font:900 20px/1.1 var(--f-round)} .cta small{display:block;font:700 13px/1.25 var(--f-body)}
   .dice{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:18px;padding:11px 18px;font:800 15px var(--f-round);cursor:pointer} .dice:hover{border-color:var(--orange)}
   .me{display:grid;grid-template-columns:190px minmax(0,1fr);gap:6px 18px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:26px;padding:14px 18px 14px 14px;box-shadow:0 5px 0 var(--line)}
-  .me .fig{position:relative;display:block;height:212px;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#f4ece4,#cfc3c0 70%,#b3a6ab)} :root[data-theme="dark"] .me .fig{background:radial-gradient(ellipse at 50% 42%,#8d8290,#5d5463 65%,#413947)}
+  .me .fig{position:relative;display:block;height:212px;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 50% 46%,hsl(var(--hue,256) 90% 96%),hsl(var(--hue,256) 68% 85%) 58%,hsl(var(--hue,256) 48% 73%))} :root[data-theme="dark"] .me .fig{background:radial-gradient(ellipse at 50% 46%,hsl(var(--hue,256) 52% 58%),hsl(var(--hue,256) 48% 37%) 56%,hsl(var(--hue,256) 48% 21%))}
+  .me .fig::after{content:"";position:absolute;inset:-30%;background:repeating-conic-gradient(from 6deg at 50% 52%,rgba(255,255,255,.13) 0 12deg,transparent 12deg 30deg);-webkit-mask:radial-gradient(circle at 50% 52%,#000 12%,transparent 62%);mask:radial-gradient(circle at 50% 52%,#000 12%,transparent 62%)} .me .fig img{z-index:1}
   .me .fig::before{content:"";position:absolute;left:14%;right:14%;bottom:10px;height:30px;border-radius:50%;background:rgba(40,20,40,.2);border:2.5px solid var(--orange)}
   .me .fig img{position:absolute;left:8px;right:8px;top:8px;bottom:24px;width:calc(100% - 16px);height:calc(100% - 32px);object-fit:contain;object-position:50% 100%;animation:bob 3s ease-in-out infinite}
   .me .tx{display:grid;gap:3px;min-width:0} .me .tx>small{font:700 13px var(--f-body);color:var(--muted)} .me .tx>b{font:900 25px/1.1 var(--f-round);margin-bottom:6px}
@@ -189,7 +190,7 @@
 
 
   <section class="today" aria-labelledby="tdT">
-    <div class="th"><h2 id="tdT"><span data-en="Today">Heute</span></h2><span class="fire" id="fire" hidden></span><p id="purseInfo" role="status"></p><span class="left" id="left"></span></div>
+    <div class="th"><h2 id="tdT"><span data-en="Daily quests">Tagesaufgaben</span></h2><span class="fire" id="fire" hidden></span><p id="purseInfo" role="status"></p><span class="left" id="left"></span></div>
     <div class="qs" id="qs"></div>
   </section>
 
@@ -316,7 +317,7 @@
       $('goalT').textContent=can.length?HL.t('Kannst du dir leisten!','You can afford this!'):HL.t('Noch '+HL.num(t.price-b)+' Sats bis','Only '+HL.num(t.price-b)+' sats to go');
       $('goalP').style.width=Math.min(100,Math.round(b/t.price*100))+'%';
     }
-    function me(){ var l=HLook.mine(), t=HLook.ITEMS['c-'+l.c]; HLook.put($('meImg'),l,'new',true); $('meN').textContent=t?HL.t(t.name[0],t.name[1]):'Hamstr'; goal(); }
+    function me(){ var l=HLook.mine(), t=HLook.ITEMS['c-'+l.c]; HLook.put($('meImg'),l,'new',true); $('meImg').parentNode.style.setProperty('--hue',HLook.hue(l.c)); $('meN').textContent=t?HL.t(t.name[0],t.name[1]):'Hamstr'; goal(); }
     function quests(){
       var d=HQ.today(), done=d.q.every(function(q){ return q.got; }), ready=0;
       $('qs').innerHTML=d.q.map(function(q){ var ok=q.have>=q.n; if(ok&&!q.got) ready++;
@@ -324,7 +325,7 @@
           (q.got?'<span class="qr">+'+q.pay+'</span>':ok?'<button type="button" data-q="'+q.id+'">+'+q.pay+' '+HL.t('holen','claim')+'</button>':'<a href="/games/'+q.game+'">+'+q.pay+' ▶</a>')+'</div>'; }).join('')+
         '<div class="q chest'+(d.chest?' got':done?' ok':'')+'"><span class="ci" aria-hidden="true">'+(d.chest?'🎉':'🎁')+'</span><span class="qt"><b>'+HL.t('Tageskiste','Daily chest')+'</b><small>'+(d.chest?HL.t('Morgen gibt es neue Aufgaben','New quests tomorrow'):HL.t('Alle drei schaffen: ','Finish all three: ')+d.q.filter(function(q){ return q.got; }).length+'/3')+'</small></span>'+(d.chest?'<span class="qr">+'+HQ.CHEST+'</span>':done?'<button type="button" data-q="chest">+'+HQ.CHEST+' '+HL.t('holen','claim')+'</button>':'<span class="qr">+'+HQ.CHEST+'</span>')+'</div>';
       $('fire').hidden=!d.streak; $('fire').textContent='🔥 '+d.streak+' '+HL.t(d.streak===1?'Tag':'Tage in Folge',d.streak===1?'day':'days in a row');
-      var h=Math.floor((864e5-Date.now()%864e5)/36e5); $('left').textContent=h?HL.t('neu in '+h+' Std.','new in '+h+' h'):HL.t('gleich neu','new very soon');
+      var h=Math.floor((864e5-Date.now()%864e5)/36e5); $('left').textContent=h?HL.t('Neue Aufgaben in '+h+' Std.','New quests in '+h+' h'):HL.t('Gleich neue Aufgaben','New quests very soon');
     }
     function cont(){ var g=HQ.last(); $('cont').href='/games/'+(g||'candle-runner'); $('contB').textContent=g?HL.t('Weiterspielen','Keep playing'):HL.t('Losspielen','Start playing'); $('contT').textContent=NAMES[g||'candle-runner']; }
     function all(){ me(); quests(); cont(); }
