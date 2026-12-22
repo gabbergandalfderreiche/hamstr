@@ -89,6 +89,7 @@
   .purse .safe{margin-left:auto;font-size:13px;padding:8px 12px;border-width:1.5px;border-radius:999px;color:var(--muted);background:none}
   .safe{font:800 14px var(--f-round);color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 16px;cursor:pointer;white-space:nowrap}
   .safe:hover{border-color:var(--orange)}
+  #gF{scroll-margin-top:90px}
   dialog{border:2px solid var(--line);border-radius:26px;background:var(--card);color:var(--ink);padding:22px;width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-shadow:0 24px 60px rgba(20,8,40,.45)}
   dialog::backdrop{background:rgba(20,11,30,.6)}
   dialog h2{margin:0 34px 6px 0;font-size:24px} dialog p{font:500 14.5px/1.5 var(--f-body);color:var(--muted);margin:0 0 12px} dialog p b{color:var(--ink)}
@@ -101,10 +102,8 @@
   dialog hr{border:0;border-top:2px solid var(--line);margin:14px 0} dialog .msg{min-height:1.4em;font-weight:700;color:var(--ink);margin:0}
   dialog .lnk{background:none;border:0;padding:4px 0;color:var(--muted);font:600 13px var(--f-body);text-decoration:underline;cursor:pointer}
   dialog [hidden]{display:none!important}
-  .wallet{display:flex;align-items:center;gap:6px;font:900 14px var(--f-round);padding:5px 12px 5px 5px}
-  .wallet i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:900 13px var(--f-round);color:#fff;background:radial-gradient(circle at 35% 30%,#ffe2a6,#f7931a 58%,#c9650a)}
   @media (max-width:860px){ .bar{grid-template-columns:minmax(0,1fr);gap:10px} }
-  @media (max-width:640px){ .wallet{display:none}
+  @media (max-width:640px){
     header{padding:12px 0}.hnav{gap:6px}.brand span,.hnav .txt{display:none}.hnav .ico{display:inline}.pill.home{padding:6px 9px;font-size:16px;line-height:1.2}.hero{gap:10px;padding-top:14px}.hero .pics{height:190px}.hero .pics img{max-width:34%}.hero .pics img:nth-child(2){max-width:46%}.brand b{font-size:21px}.brand img{width:40px;height:40px} }
   @media (max-width:380px){ .brand b{display:none} }
   @media (max-width:440px){ .purse{padding:12px;gap:10px;flex-wrap:wrap} .purse>div:nth-child(2){flex:1;min-width:0} .purse .safe{margin:0;flex:1 0 100%} }
@@ -160,11 +159,11 @@
     </a>
     <nav class="hnav">
       <div class="lang" role="group" aria-label="Sprache" data-en-label="Language"><button type="button" data-lang="de" lang="de" title="Deutsch">DE</button><button type="button" data-lang="en" lang="en" title="English">EN</button></div>
-      <a class="pill wallet" href="#boerse" aria-label="Deine Sats (Spielgeld)" data-en-label="Your sats (play money)" title="Deine Sats (Spielgeld)"><i>₿</i><span data-bal>0</span></a>
       <button class="pill icon" id="theme" type="button" aria-label="Hell/Dunkel umschalten" data-en-label="Switch light/dark" title="Hell/Dunkel">🌙</button>
       <a class="pill home" href="/" aria-label="Zu hamstr.online" data-en-label="Go to hamstr.online"><span class="txt" data-en="Go to hamstr.online">Zu hamstr.online</span><span class="ico" aria-hidden="true">🏠</span></a>
     </nav>
   </header>
+  <script src="/games/wallet.js?v=1"></script>
 
   <section class="hero">
     <div>
@@ -283,7 +282,7 @@
     var KEY='hamstr-sats', bonus=0;
     function read(){ try{ return JSON.parse(localStorage.getItem(KEY)); }catch(e){ return null; } }
     function show(){
-      var w=read()||{bal:500,total:0}, n=HL.num(w.bal);
+      var w=read()||{bal:500,total:0}, n=HL.num(w.bal); HamstrWallet.show();
       document.querySelectorAll('[data-bal]').forEach(function(e){ e.textContent=n; });
       document.getElementById('purseInfo').textContent=bonus===-1?HL.t('500 Sats zum Start geschenkt','500 sats to get you started'):bonus>0?HL.t('Tagesbonus: +'+bonus+' Sats','Daily bonus: +'+bonus+' sats'):HL.t('Spielgeld für alle Spiele','Play money for all games');
     }

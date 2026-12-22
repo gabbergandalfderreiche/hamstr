@@ -53,6 +53,7 @@
   .wallet{display:flex;align-items:center;gap:6px;font:900 14px var(--f-round);padding:6px 12px 6px 6px;cursor:default}
   .wallet i,.payout i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:900 12px var(--f-round);color:#fff;background:radial-gradient(circle at 35% 30%,#ffd48a,#f7931a 60%,#c9650a)}
   .wallet.bump{animation:bump .5s cubic-bezier(.2,1.6,.4,1)}
+  @media (min-width:900px) and (min-height:600px){.wallet{font-size:19px;gap:8px;padding:4px 15px 4px 5px;border-color:var(--orange,#f7931a)}.wallet i{width:30px;height:30px;font-size:17px}}
   @keyframes bump{40%{transform:scale(1.18)}}
   #frame{position:relative;flex:1;min-height:0;width:100%;max-width:1400px;padding:7px;border-radius:24px;
     background:linear-gradient(#ffb04d,#f7931a);box-shadow:0 0 0 3px var(--orange-d) inset,0 14px 30px rgba(80,40,10,.22)}
