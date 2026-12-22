@@ -137,6 +137,7 @@
   .seg{display:inline-flex;background:var(--seg);border-radius:12px;padding:3px;gap:3px}
   .seg button{border:0;background:transparent;font:800 14px var(--f-round);color:var(--muted);border-radius:9px;padding:7px 12px;cursor:pointer}
   .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 0 var(--line)}
+  .seg.maps button{padding:7px 9px;white-space:nowrap}
   .seg button:disabled{opacity:.3;cursor:default}
   .big{position:relative;border:0;cursor:pointer;font:900 20px var(--f-round);color:#fff;background:linear-gradient(#ffa63d,#f7931a);
     border-radius:16px;padding:13px 30px;box-shadow:0 5px 0 var(--orange-d),0 10px 20px rgba(247,147,26,.3);overflow:hidden}
@@ -221,6 +222,38 @@
     .res .win{width:clamp(70px,24vh,120px)}
   }
 
+  /* menu and lobby fit without scrolling, also on small phones and flat screens */
+  .lobby{grid-template-columns:minmax(0,1fr)}
+  @media (max-height:760px){ .menu .lineup{display:none} }
+  @media (max-width:560px){
+    .menu .keys{display:none}
+    .opt.mapopt label{display:none}
+    .seg.maps button{padding:7px 7px}
+    .lobby{gap:9px}
+  }
+  @media (max-width:560px) and (max-height:700px){
+    .menu .title em{display:inline}
+    .menu .hero img{height:min(110px,16vh)}
+    .opt{margin:3px 0}
+    .startrow{margin-top:8px}
+  }
+  @media (max-width:340px){ .seg button{padding:7px 9px;font-size:13px} .seg.maps button{padding:7px 5px} }
+  @media (max-height:560px) and (orientation:landscape){
+    .menu .opt,#hostOpts .opt{display:inline-flex;margin:3px 8px 3px 0;gap:6px}
+    .menu .opt label,#hostOpts .opt label{width:auto}
+    .menu .title em{display:inline}
+    .startrow{margin-top:8px}
+    .lobby{gap:6px;padding-block:10px;width:min(700px,100%)}
+    .lobby h2,#lobbySub{display:none}
+    .seat{display:flex;align-items:center;justify-content:center;gap:5px;padding:3px}
+    .seat img{width:28px;margin:0}
+  }
+  @media (max-height:560px) and (max-width:760px) and (orientation:landscape){
+    .menu .hero{display:none}
+    .menu .seg button{padding:6px 9px;font-size:13px}
+    .menu .title{font-size:28px;margin-bottom:4px}
+  }
+
   /* ---------- touch controls ---------- */
   #touch{display:none;width:100%;max-width:520px;justify-content:space-between;align-items:center;margin-top:12px;padding:0 10px}
   #touch.show{display:flex}
@@ -258,7 +291,7 @@
   }
   @media (max-width:560px){ #frame{padding:4px;border-radius:16px} #frame::before{display:none} canvas{border-radius:12px} .stage{padding-inline:6px} }
 
-  .how{position:relative;z-index:1;width:min(var(--gw),100% - 24px);margin:22px auto 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .how{position:relative;z-index:1;width:min(var(--gw),100% - 24px);margin:22px auto 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .how div{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px}
   .how h3{font:800 16px var(--f-round);margin:0 0 4px}
   .how p{margin:0;font:500 13.5px/1.5 var(--f-body);color:var(--muted)}
@@ -318,7 +351,8 @@
 <section class="how">
   <div><h3>Fiat sprengen</h3><p>Die grünen Geldstapel und Körnersäcke gehen kaputt. Darunter liegen oft Upgrades.</p></div>
   <div><h3>Upgrades</h3><p><i class="pi" style="--x:5;--y:1"></i>mehr Bomben · <i class="pi" style="--x:6;--y:1"></i>größere Explosion · <i class="pi" style="--x:0;--y:2"></i>schneller · <i class="pi" style="--x:1;--y:2"></i>Cold Wallet schützt einmal.</p></div>
-  <div><h3>Winter is coming</h3><p>Nach 2 Minuten fallen Eisblöcke von aussen nach innen. Rot leuchtende Felder trifft gleich eine Bombe.</p></div>
+  <div><h3>5 Maps</h3><p>🏦 Tresor · 🌀 Portale beamen dich · ⚙️ Förderbänder schieben auch Bomben · ❄️ Eis lässt dich rutschen · 📉 Upgrades fallen vom Himmel.</p></div>
+  <div><h3>Winter is coming</h3><p>Läuft die Zeit ab, fallen Eisblöcke von aussen nach innen. Rot leuchtende Felder trifft gleich eine Bombe.</p></div>
 </section>
 <footer>HODL BOOM ist ein Spiel von <a href="/">hamstr.online</a>. Sats im Spiel sind Spielgeld ohne echten Wert.</footer>
 
@@ -332,6 +366,8 @@
       <div class="opt"><label>Spieler</label><div class="seg" id="selH"></div></div>
       <div class="opt"><label>Bots</label><div class="seg" id="selB"></div></div>
       <div class="opt"><label>Bot-Level</label><div class="seg" id="selD"></div></div>
+      <div class="opt mapopt"><label>Map</label><div class="seg maps" id="selM"></div></div>
+      <div class="hint" id="mapHint"></div>
       <div class="opt" id="optS"><label>Einsatz</label><div class="seg" id="selS"></div></div>
       <div class="hint" id="stakeHint"></div>
       <div class="row startrow"><button class="big" id="start" type="button">Los geht's!</button>
@@ -351,6 +387,7 @@
     <div id="hostOpts">
       <div class="opt"><label>Bots</label><div class="seg" id="selFill"></div></div>
       <div class="opt"><label>Bot-Level</label><div class="seg" id="selD2"></div></div>
+      <div class="opt mapopt"><label>Map</label><div class="seg maps" id="selM2"></div></div>
     </div>
     <div class="lstatus" id="lobbyStatus"></div>
     <div class="row">
@@ -415,6 +452,33 @@ let THEME = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
 let C = PAL[THEME];
 let OUTLINE = C.outline;
 const FUSE = 2.5, FLAME_T = 0.6, DROP_CHANCE = 0.42, ROUND_TIME = 120, WIN_TARGET = 3;
+// ======================================================================
+// Maps. Tiles: # wall · . always free · ? maybe a crate · a/b portals (pairs) · ^v<> conveyor belts · ~ ice (maybe a crate)
+// ======================================================================
+const MAPS = {
+  tresor: { icon:'🏦', name:'Fiat-Tresor', twist:'Der Klassiker: viele Kisten, viele Upgrades', crates:.74,
+    floor:{ light:'rgba(226,214,255,.42)', dark:'' }, rows:[
+    '###############','#..?????????..#','#.#?#?#?#?#?#.#','#?????????????#','#?#?#?#?#?#?#?#','#?????????????#','#?#?#?#?#?#?#?#',
+    '#?????????????#','#?#?#?#?#?#?#?#','#?????????????#','#.#?#?#?#?#?#.#','#..?????????..#','###############'] },
+  mempool: { icon:'🌀', name:'Mempool', twist:'Portale beamen dich zum Portal gleicher Farbe', crates:.66, time:95,
+    floor:{ light:'rgba(178,240,232,.5)', dark:'rgba(0,130,140,.24)' }, border:['#1fa7a0',.55], pillar:['#7a5cff',.75], rows:[
+    '###############','#..???.a.???..#','#.#?#?###?#?#.#','#?????????????#','#?##?#???#?##?#','#.????###????.#','#b.???...???.b#',
+    '#.????###????.#','#?##?#???#?##?#','#?????????????#','#.#?#?###?#?#.#','#..???.a.???..#','###############'] },
+  farm: { icon:'⚙️', name:'Mining-Farm', twist:'Förderbänder schieben Hamster und Bomben', crates:.7,
+    floor:{ light:'rgba(214,222,236,.55)', dark:'rgba(70,95,130,.26)' }, border:['#5b6b85',.8], pillar:['#e8742a',.5], rows:[
+    '###############','#..?????????..#','#.#?#?#?#?#?#.#','#?>>>>>>>>>>>?#','#?#?#?#?#?#?#?#','#????v???^????#','#?#?#v#?#^#?#?#',
+    '#????v???^????#','#?#?#?#?#?#?#?#','#?<<<<<<<<<<<?#','#.#?#?#?#?#?#.#','#..?????????..#','###############'] },
+  cold: { icon:'❄️', name:'Cold Storage', twist:'Auf dem Eis rutschst du bis zum nächsten Halt', crates:.74, iceCrates:.3,
+    floor:{ light:'rgba(214,238,255,.55)', dark:'rgba(60,120,190,.22)' }, border:['#6fb4e8',.75], pillar:['#8fd0ff',.8], rows:[
+    '###############','#..?????????..#','#.#?#?#?#?#?#.#','#??~~~~~~~~~??#','#?#~#~~~~~#~#?#','#??~~~~#~~~~??#','#?#~~~###~~~#?#',
+    '#??~~~~#~~~~??#','#?#~#~~~~~#~#?#','#??~~~~~~~~~??#','#.#?#?#?#?#?#.#','#..?????????..#','###############'] },
+  crash: { icon:'📉', name:'Flash Crash', twist:'Kaum Deckung, 2 Bomben, Upgrades regnen vom Himmel', crates:.9, bombs:2, range:3, rain:3.2, time:75,
+    floor:{ light:'rgba(255,208,204,.5)', dark:'rgba(190,30,50,.2)' }, border:['#c23a4a',.65], pillar:['#e5394f',.7], rows:[
+    '###############','#.............#','#.##.#...#.##.#','#.#....?....#.#','#....#...#....#','#.#.?..#..?.#.#','#...#.?#?.#...#',
+    '#.#.?..#..?.#.#','#....#...#....#','#.#....?....#.#','#.##.#...#.##.#','#.............#','###############'] },
+};
+let mapId = 'tresor', MAP = MAPS.tresor, selM = 'mix', mapBag = [], rainT = 0;
+const BELT = { '^':[0,-1], 'v':[0,1], '<':[-1,0], '>':[1,0] }, BELT_BOMB = 0.45;
 const DIRS = { up:[0,-1], down:[0,1], left:[-1,0], right:[1,0] };
 const DLIST = [[0,-1],[0,1],[-1,0],[1,0]];
 const FONT = '"M PLUS Rounded 1c", ui-rounded, system-ui, sans-serif';
@@ -444,7 +508,7 @@ const store = {
 // stakes (Einsatz) stay switched off until the betting version (testnet first); the code stays for later
 const BETTING = false;
 let selS = 25;
-{ const st = store.get('hodlboom-settings', {}); if (st.selH) selH = st.selH; if (st.selB !== undefined) selB = st.selB; if (st.selD) selD = st.selD; if (st.selS !== undefined) selS = st.selS; }
+{ const st = store.get('hodlboom-settings', {}); if (st.selH) selH = st.selH; if (st.selB !== undefined) selB = st.selB; if (st.selD) selD = st.selD; if (st.selS !== undefined) selS = st.selS; if (MAPS[st.selM]) selM = st.selM; }
 if (!BETTING) selS = 0;
 
 // ======================================================================
@@ -552,6 +616,7 @@ function sfx(type) {
     s.connect(f).connect(g).connect(ac.destination); s.start(t);
     tone('sine', 120, 40, 0.35, 0.35);
   } else if (type === 'place') { tone('triangle', 520, 300, 0.09, 0.12); }
+  else if (type === 'warp')  { tone('sine', 300, 1400, 0.16, 0.1); tone('triangle', 1400, 500, 0.18, 0.06, 0.1); }
   else if (type === 'pick')  { tone('sine', 880, 1320, 0.1, 0.12); tone('sine', 1320, 1760, 0.14, 0.1, 0.08); }
   else if (type === 'die')   { tone('square', 660, 120, 0.5, 0.06); }
   else if (type === 'shield'){ tone('sine', 1200, 600, 0.3, 0.1); }
@@ -732,7 +797,19 @@ function block3d(g, top1, top2, front, edge) {
   g.fillStyle = 'rgba(255,255,255,.35)'; rr(g, 11, 8, T - 22, 5, 2.5); g.fill();
 }
 let SPR = {};
+function tinted(src, [color, a]) {
+  const c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+  const g = c.getContext('2d'); g.drawImage(src, 0, 0);
+  g.globalCompositeOperation = 'color'; g.globalAlpha = a; g.fillStyle = color; g.fillRect(0, 0, c.width, c.height);
+  g.globalCompositeOperation = 'destination-in'; g.globalAlpha = 1; g.drawImage(src, 0, 0);
+  return c;
+}
 function buildSprites() {
+  baseSprites();
+  if (MAP.border) SPR.border = tinted(SPR.border, MAP.border);
+  if (MAP.pillar) SPR.pillar = tinted(SPR.pillar, MAP.pillar);
+}
+function baseSprites() {
   if (artOK) {
     const blk = (k, h = T + 8, pad = 0) => makeSprite(g => { g.imageSmoothingQuality = 'high'; art(g, k, pad, T + H3 - h, T - pad * 2, h); });
     SPR = { border:blk('stone', T + 12, -1), pillar:blk('gold', T + 6), ice:blk('ice'), cash:[0, 1, 2].map(i => blk('cash' + i, T + 2)), sack:blk('sack', T + 2, 1) };
@@ -796,20 +873,39 @@ function buildSprites() {
 // ======================================================================
 // Map
 // ======================================================================
+function setMap(id) {
+  if (!MAPS[id]) id = 'tresor';
+  if (id === mapId) return;
+  mapId = id; MAP = MAPS[id]; buildSprites();
+}
+// "Mix": every map once in random order before one repeats
+function pickMap() {
+  if (selM !== 'mix') return selM;
+  if (!mapBag.length) { mapBag = shuffle(Object.keys(MAPS)); if (mapBag[mapBag.length - 1] === mapId) mapBag.unshift(mapBag.pop()); }
+  return mapBag.pop();
+}
+// special floor under a tile; a fallen ice block switches it off
+const tileAt = (x,y) => grid[y][x] === EMPTY ? MAP.rows[y][x] : '#';
+const beltAt = (x,y) => BELT[tileAt(x,y)];
+const isIce = (x,y) => tileAt(x,y) === '~';
+function portalExit(x, y) {
+  const c = tileAt(x, y);
+  if (c !== 'a' && c !== 'b') return null;
+  for (let v = 0; v < ROWS; v++) for (let u = 0; u < COLS; u++)
+    if ((u !== x || v !== y) && MAP.rows[v][u] === c) return walkable(u, v) ? [u, v] : null;
+  return null;
+}
+const isPortal = (x,y) => MAP.rows[y][x] === 'a' || MAP.rows[y][x] === 'b';
+
 function buildMap() {
+  setMap(pickMap());
   grid = []; crateKind = []; pupGrid = []; flameGrid = []; iceGrid = [];
-  const safe = new Set();
-  for (const r of ROSTER) {
-    const [sx,sy] = r.spawn; safe.add(key(sx,sy));
-    for (const [dx,dy] of DLIST) safe.add(key(sx+dx, sy+dy));
-  }
   for (let y = 0; y < ROWS; y++) {
     grid.push([]); crateKind.push([]); pupGrid.push([]); flameGrid.push([]); iceGrid.push([]);
     for (let x = 0; x < COLS; x++) {
-      let g = EMPTY;
-      if (x === 0 || y === 0 || x === COLS-1 || y === ROWS-1 || (x % 2 === 0 && y % 2 === 0)) g = WALL;
-      else if (!safe.has(key(x,y)) && Math.random() < 0.74) g = CRATE;
-      grid[y].push(g);
+      const c = MAP.rows[y][x];
+      const chance = c === '?' ? MAP.crates : c === '~' ? MAP.iceCrates : 0;
+      grid[y].push(c === '#' ? WALL : Math.random() < chance ? CRATE : EMPTY);
       crateKind[y].push(Math.random() < 0.22 ? 'sack' : (Math.random() * 3 | 0));
       pupGrid[y].push(null); flameGrid[y].push(0); iceGrid[y].push(false);
     }
@@ -831,7 +927,7 @@ function renderFloor() {
       const crack = (x * 7 + y * 13 + x * y) % 11 === 0;
       art(g, crack ? 'floorC' : 'floorA', px, py, T, T);
       if ((x + y) % 2) { g.globalAlpha = .28; art(g, 'floorB', px, py, T, T); g.globalAlpha = 1; }
-      if (THEME === 'light') { g.fillStyle = 'rgba(226,214,255,.42)'; g.fillRect(px, py, T, T); }
+      if (MAP.floor[THEME]) { g.fillStyle = MAP.floor[THEME]; g.fillRect(px, py, T, T); }
       g.strokeStyle = 'rgba(20,10,45,.28)'; g.lineWidth = 1.5; g.strokeRect(px + .5, py + .5, T - 1, T - 1);
       continue;
     }
@@ -845,6 +941,7 @@ function renderFloor() {
     }
     if (r() < 0.07) { sparkle(g, px + 14 + r()*36, py + 14 + r()*36, 4, 'rgba(255,183,194,.7)'); }
   }
+  for (let y = 1; y < ROWS-1; y++) for (let x = 1; x < COLS-1; x++) floorTile(g, x, y, MAP.rows[y][x]);
   // inner shadow along walls
   g.fillStyle = C.wallShadow;
   for (let y = 1; y < ROWS-1; y++) for (let x = 1; x < COLS-1; x++) {
@@ -853,15 +950,68 @@ function renderFloor() {
   }
 }
 
+// painted once into the floor: ice sheets, belt beds, portal plates
+function floorTile(g, x, y, c) {
+  const px = x*T, py = y*T;
+  if (c === '~') {
+    const gr = g.createLinearGradient(px, py, px + T, py + T);
+    gr.addColorStop(0, '#dff5ff'); gr.addColorStop(.5, '#a9dcfb'); gr.addColorStop(1, '#7fc0ee');
+    g.globalAlpha = THEME === 'dark' ? .62 : .95; g.fillStyle = gr; g.fillRect(px, py, T, T); g.globalAlpha = 1;
+    g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 3; g.lineCap = 'round';
+    const o = (x * 17 + y * 29) % 22;
+    g.beginPath(); g.moveTo(px + 10 + o, py + 30); g.lineTo(px + 24 + o, py + 14); g.moveTo(px + 18 + o, py + 38); g.lineTo(px + 26 + o, py + 29); g.stroke();
+    // darker rim where the ice ends
+    g.strokeStyle = '#3f86bd'; g.lineWidth = 3; g.beginPath();
+    for (const [dx,dy] of DLIST) if (MAP.rows[y+dy][x+dx] !== '~') {
+      const ax = px + (dx > 0 ? T : 0), ay = py + (dy > 0 ? T : 0);
+      g.moveTo(ax, ay); g.lineTo(ax + (dx ? 0 : T), ay + (dy ? 0 : T));
+    }
+    g.stroke();
+  } else if (BELT[c]) {
+    const v = !!BELT[c][1];
+    g.fillStyle = '#2b2f3d'; g.fillRect(px, py, T, T);
+    g.fillStyle = '#8b94a8';
+    if (v) { g.fillRect(px, py, 6, T); g.fillRect(px + T - 6, py, 6, T); } else { g.fillRect(px, py, T, 6); g.fillRect(px, py + T - 6, T, 6); }
+    g.fillStyle = '#474e61';
+    for (let i = 8; i < T; i += 16) v ? g.fillRect(px + 8, py + i, T - 16, 2) : g.fillRect(px + i, py + 8, 2, T - 16);
+  } else if (c === 'a' || c === 'b') {
+    g.fillStyle = '#1c1430'; rr(g, px + 3, py + 3, T - 6, T - 6, 14); g.fill();
+    g.strokeStyle = PORTAL[c][1]; g.lineWidth = 3; rr(g, px + 5, py + 5, T - 10, T - 10, 12); g.stroke();
+  }
+}
+const PORTAL = { a:['#ff9f2e','#ffd36b',3], b:['#22d3c5','#a5fff5',5] };
+// drawn every frame: running belt arrows and spinning portals
+function drawTiles() {
+  for (let y = 1; y < ROWS-1; y++) for (let x = 1; x < COLS-1; x++) {
+    const c = tileAt(x, y), cx = (x+.5)*T, cy = (y+.5)*T;
+    if (BELT[c]) {
+      ctx.save(); ctx.beginPath(); ctx.rect(x*T, y*T, T, T); ctx.clip();
+      ctx.translate(cx, cy); ctx.rotate(Math.atan2(BELT[c][1], BELT[c][0]));
+      ctx.strokeStyle = '#ffb347'; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      const o = (time * T / BELT_BOMB * .6) % T;
+      for (const k of [-1, 0]) { const u = k * T + o; ctx.beginPath(); ctx.moveTo(u - 6, -12); ctx.lineTo(u + 6, 0); ctx.lineTo(u - 6, 12); ctx.stroke(); }
+      ctx.restore();
+    } else if (PORTAL[c]) {
+      const [c1, c2, arms] = PORTAL[c], on = !!portalExit(x, y);
+      ctx.save(); ctx.translate(cx, cy); ctx.globalAlpha = on ? 1 : .3;
+      ctx.fillStyle = c1; ctx.beginPath(); ctx.arc(0, 0, 22 + Math.sin(time * 4) * 1.5, 0, 7); ctx.fill();
+      ctx.rotate(time * 2.6); ctx.strokeStyle = c2; ctx.lineWidth = 4; ctx.lineCap = 'round';
+      for (let i = 0; i < arms; i++) { ctx.rotate(Math.PI * 2 / arms); ctx.beginPath(); ctx.moveTo(4, 0); ctx.quadraticCurveTo(14, 2, 13, 14); ctx.stroke(); }
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, 5, 0, 7); ctx.fill();
+      ctx.restore();
+    }
+  }
+}
+
 // ======================================================================
 // Round lifecycle
 // ======================================================================
 function newRound() {
-  buildMap();
+  buildMap(); rainT = 2;
   roundSats = 0; ffwd = false;
   if (net.on) for (const id in net.inputs) net.inputs[id].seen = net.inputs[id].b || 0;
   bombs = []; particles = []; explosions = []; drops = [];
-  time = 0; roundT = ROUND_TIME; shake = 0; hitstop = 0; introT = 2.6;
+  time = 0; roundT = MAP.time || ROUND_TIME; shake = 0; hitstop = 0; introT = 3.6;
   suddenDeath = false; sdQueue = []; sdTimer = 0;
   const seats = net.on
     ? [0,1,2,3].filter(i => net.peers.has(i) || net.fill).map(i => ({ i, bot: !net.peers.has(i), remote: i !== net.me && net.peers.has(i) }))
@@ -872,7 +1022,7 @@ function newRound() {
     players.push({ remote,
       id:i, char:r.char, name:r.name, color:r.color, tag: bot ? 'CPU' : (selH === 1 ? 'DU' : `${i+1}P`),
       x:r.spawn[0], y:r.spawn[1], tx:r.spawn[0], ty:r.spawn[1], prog:0, moving:false,
-      dir:[0,1], face: r.spawn[0] > 7 ? -1 : 1, speed:4, maxBombs:1, range:2, shield:false, inv:0,
+      dir:[0,1], face: r.spawn[0] > 7 ? -1 : 1, speed:4, maxBombs:MAP.bombs || 1, range:MAP.range || 2, shield:false, inv:0, push:false,
       alive:true, deadT:0, spawnT:0, walk:0, blink:0, blinkT:rnd(1.5,4), squash:0,
       bot, ctrl: bot || remote ? null : (net.on || selH === 1 ? CTRL_SOLO : (i === 0 ? CTRL_P1 : CTRL_P2)),
       think:rnd(0.1,0.4), want:null,
@@ -893,30 +1043,81 @@ function renderPos(p) {
   return { x:p.x + (p.tx - p.x) * p.prog, y:p.y + (p.ty - p.y) * p.prog };
 }
 
+// belts speed you up or slow you down, ice makes you fast
+function pace(p) {
+  const b = beltAt(p.x, p.y);
+  if (b) { if (p.push) return 2.6; const dot = (p.tx - p.x) * b[0] + (p.ty - p.y) * b[1]; return p.speed * (dot > 0 ? 1.4 : dot < 0 ? .6 : 1); }
+  return isIce(p.x, p.y) ? p.speed * 1.25 : p.speed;
+}
+function goTo(p, nx, ny, prog, push) { p.tx = nx; p.ty = ny; p.moving = true; p.prog = Math.min(prog, 0.5); p.push = !!push; }
 function movePlayer(p, dt, want) {
+  let over = 0;
+  const arrived = p.moving;
   if (p.moving) {
-    p.prog += p.speed * dt;
-    p.walk += dt * p.speed * Math.PI;
+    const v = pace(p);
+    p.prog += v * dt;
+    if (!p.push) p.walk += dt * v * Math.PI;
     if (p.prog < 1) return;
-    const over = p.prog - 1;
+    over = p.prog - 1;
+    const dx = p.tx - p.x, dy = p.ty - p.y;
     p.x = p.tx; p.y = p.ty; p.moving = false; p.prog = 0;
     pickup(p);
-    if (want) startMove(p, want, over);
-    return;
+    const out = portalExit(p.x, p.y);
+    if (out) {
+      puff((p.x+.5)*T, (p.y+.5)*T, PORTAL[tileAt(p.x, p.y)][1], 12);
+      [p.x, p.y] = out; p.tx = p.x; p.ty = p.y; p.squash = 1; over = 0;
+      puff((p.x+.5)*T, (p.y+.5)*T, PORTAL[tileAt(p.x, p.y)][1], 12);
+      sfx('warp'); pickup(p);
+    } else if (isIce(p.x, p.y) && walkable(p.x + dx, p.y + dy)) { goTo(p, p.x + dx, p.y + dy, over); return; }
   }
-  if (want) startMove(p, want, 0);
+  if (want) startMove(p, want, over);
+  // bots get one step to decide before the belt takes them along
+  if (!p.moving && !(p.bot && arrived)) { const b = beltAt(p.x, p.y); if (b && walkable(p.x + b[0], p.y + b[1])) goTo(p, p.x + b[0], p.y + b[1], over, true); }
 }
 function startMove(p, d, prog) {
   p.dir = d; if (d[0]) p.face = d[0];
   let nx = p.x + d[0], ny = p.y + d[1];
   if (!walkable(nx, ny) && p.alt && walkable(p.x + p.alt[0], p.y + p.alt[1])) { d = p.alt; p.dir = d; if (d[0]) p.face = d[0]; nx = p.x + d[0]; ny = p.y + d[1]; }
-  if (walkable(nx, ny)) { p.tx = nx; p.ty = ny; p.moving = true; p.prog = Math.min(prog, 0.5); if (p.bot) p.want = null; }
+  if (walkable(nx, ny)) { goTo(p, nx, ny, prog); if (p.bot) p.want = null; }
+}
+
+// bombs ride the belts too, one tile at a time, until something is in the way
+function rideBelt(b, dt) {
+  b.sl = Math.max(0, (b.sl || 0) - dt / 0.3);
+  const d = beltAt(b.x, b.y);
+  if (!d) return;
+  b.bt = (b.bt === undefined ? BELT_BOMB : b.bt) - dt;
+  if (b.bt > 0) return;
+  b.bt = BELT_BOMB;
+  const nx = b.x + d[0], ny = b.y + d[1];
+  if (!walkable(nx, ny) || players.some(p => { if (!p.alive) return false; const t = tileOf(p); return t.x === nx && t.y === ny; })) return;
+  b.fx = b.x; b.fy = b.y; b.x = nx; b.y = ny; b.sl = 1;
+}
+// where a bomb will be when it goes off
+function bombEnd(x, y, t) {
+  for (let n = Math.floor(t / BELT_BOMB); n > 0; n--) { const d = beltAt(x, y); if (!d || !walkable(x + d[0], y + d[1])) break; x += d[0]; y += d[1]; }
+  return [x, y];
+}
+// Flash Crash: upgrades fall from the sky
+function rainPups(dt) {
+  if (!MAP.rain || suddenDeath || state !== 'play' || (rainT -= dt) > 0) return;
+  rainT = MAP.rain;
+  const free = [];
+  let n = 0;
+  for (let y = 1; y < ROWS-1; y++) for (let x = 1; x < COLS-1; x++) {
+    if (pupGrid[y][x]) n++;
+    else if (walkable(x, y) && !flameGrid[y][x] && !players.some(p => p.alive && Math.abs(p.x - x) + Math.abs(p.y - y) < 2)) free.push([x, y]);
+  }
+  if (n >= 6 || !free.length) return;
+  const [x, y] = pick(free), r = Math.random();
+  pupGrid[y][x] = { t: r < .3 ? 'bomb' : r < .6 ? 'range' : r < .84 ? 'speed' : 'shield', born: time };
+  starsPick((x+.5)*T, (y+.4)*T);
 }
 
 function placeBomb(p) {
   if (!p.alive || activeBombs(p) >= p.maxBombs) return false;
   const t = tileOf(p);
-  if (bombAt(t.x, t.y) || grid[t.y][t.x] !== EMPTY) return false;
+  if (bombAt(t.x, t.y) || grid[t.y][t.x] !== EMPTY || isPortal(t.x, t.y)) return false;
   bombs.push({ x:t.x, y:t.y, t:FUSE, range:p.range, owner:p, born:time });
   p.squash = 1;
   sfx('place');
@@ -1074,11 +1275,20 @@ function blastInto(x, y, range, set) {
 }
 function dangerSet() {
   const s = new Set();
-  for (const b of bombs) blastInto(b.x, b.y, b.range, s);
+  for (const b of bombs) { blastInto(b.x, b.y, b.range, s); const [ex, ey] = bombEnd(b.x, b.y, b.t); if (ex !== b.x || ey !== b.y) blastInto(ex, ey, b.range, s); }
   for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (flameGrid[y][x] > 0) s.add(key(x,y));
   for (const d of drops) s.add(key(d.x, d.y));
   if (suddenDeath) for (const [x,y] of sdQueue.slice(0, 4)) s.add(key(x,y));
   return s;
+}
+// stepping onto (x,y) in direction d: where does the hamster come to rest? (null = into fire or danger)
+function land(x, y, d, avoid) {
+  const bad = (u, v) => !walkable(u, v) || flameGrid[v][u] > 0 || (avoid && avoid.has(key(u, v)));
+  if (bad(x, y)) return null;
+  const out = portalExit(x, y);
+  if (out) return bad(out[0], out[1]) ? null : out;
+  while (isIce(x, y) && walkable(x + d[0], y + d[1])) { x += d[0]; y += d[1]; if (bad(x, y)) return null; }
+  return [x, y];
 }
 function bfs(sx, sy, goal, avoid, maxD = 60) {
   if (goal(sx, sy)) return { dir:null, d:0 };
@@ -1088,11 +1298,11 @@ function bfs(sx, sy, goal, avoid, maxD = 60) {
     const [x, y, fd, d] = q[qi++];
     if (d >= maxD) continue;
     for (const dd of shuffle(DLIST.slice())) {
-      const nx = x + dd[0], ny = y + dd[1], k = key(nx, ny);
+      const to = land(x + dd[0], y + dd[1], dd, avoid);
+      if (!to) continue;
+      const [nx, ny] = to, k = key(nx, ny);
       if (seen.has(k)) continue;
       seen.add(k);
-      if (!walkable(nx, ny) || flameGrid[ny][nx] > 0) continue;
-      if (avoid && avoid.has(k)) continue;
       const f = fd || dd;
       if (goal(nx, ny)) return { dir:f, d:d + 1 };
       q.push([nx, ny, f, d + 1]);
@@ -1116,19 +1326,20 @@ function botThink(p) {
   const cfg = DIFF[selD];
   const D = dangerSet();
   if (D.has(key(p.x, p.y))) {
-    const r = bfs(p.x, p.y, (x,y) => !D.has(key(x,y)), null);
+    const r = bfs(p.x, p.y, (x,y) => !D.has(key(x,y)) && !beltAt(x,y), null) || bfs(p.x, p.y, (x,y) => !D.has(key(x,y)), null);
     return { move: r && r.dir, delay: cfg.flee };
   }
-  const canBomb = activeBombs(p) < p.maxBombs && !bombAt(p.x, p.y);
+  const canBomb = activeBombs(p) < p.maxBombs && !bombAt(p.x, p.y) && !isPortal(p.x, p.y);
   if (canBomb && ((enemyInLine(p.x, p.y, p.range, p) && Math.random() < cfg.aggr) || nextToCrate(p.x, p.y))) {
     const D2 = new Set(D); blastInto(p.x, p.y, p.range, D2);
-    const esc = bfs(p.x, p.y, (x,y) => !D2.has(key(x,y)), null, 8);
+    const [ex, ey] = bombEnd(p.x, p.y, FUSE); blastInto(ex, ey, p.range, D2);
+    const esc = bfs(p.x, p.y, (x,y) => !D2.has(key(x,y)) && !beltAt(x,y), null, 8);
     if (esc && esc.dir) return { bomb:true, move:esc.dir, delay:cfg.flee };
   }
   let r = bfs(p.x, p.y, (x,y) => !!pupGrid[y][x], D, 10);
   if (!r || !r.dir) r = bfs(p.x, p.y, (x,y) => nextToCrate(x,y) || enemyInLine(x,y,p.range,p), D);
   if (r && r.dir) return { move:r.dir };
-  const opts = DLIST.filter(([dx,dy]) => walkable(p.x+dx, p.y+dy) && !D.has(key(p.x+dx, p.y+dy)));
+  const opts = DLIST.filter(d => land(p.x+d[0], p.y+d[1], d, D));
   return { move: opts.length && Math.random() < 0.6 ? pick(opts) : null };
 }
 
@@ -1182,6 +1393,7 @@ function update(dt) {
     if (roundT <= 0 && !suddenDeath) startSuddenDeath();
   }
   if (suddenDeath) stepSuddenDeath(dt);
+  rainPups(dt);
 
   for (const p of players) {
     if (!p.alive) continue;
@@ -1190,7 +1402,7 @@ function update(dt) {
     if (p.bot) {
       if (!p.moving) {
         p.think -= dt;
-        if (p.think <= 0) {
+        if (p.think <= 0 || beltAt(p.x, p.y)) {
           const d = botThink(p);
           if (d.bomb) placeBomb(p);
           p.want = d.move || null;
@@ -1215,7 +1427,7 @@ function update(dt) {
   }
 
   for (const b of bombs.slice()) {
-    b.t -= dt;
+    b.t -= dt; rideBelt(b, dt);
     if (flameGrid[b.y][b.x] > 0) b.t = Math.min(b.t, 0.08);
     if (b.t <= 0) explode(b);
   }
@@ -1265,6 +1477,7 @@ function draw() {
   ctx.drawImage(floorCanvas, 0, 0);
   ctx.translate(0, OY);
 
+  drawTiles();
   // ground layer: shadows of power-ups, flames base
   for (let y = 1; y < ROWS-1; y++) for (let x = 1; x < COLS-1; x++) if (pupGrid[y][x]) drawPup(x, y, pupGrid[y][x]);
   for (const d of drops) {
@@ -1349,7 +1562,7 @@ function drawBomb(b) {
   const pulse = Math.sin(el * (6 + el * 5));
   const pop = Math.min(1, el * 6);
   const sx = (1 + pulse * 0.07) * pop, sy = (1 - pulse * 0.07) * pop;
-  const cx = (b.x+.5)*T, base = (b.y+.5)*T + 20;
+  const k = b.sl || 0, cx = (b.x + ((b.fx ?? b.x) - b.x) * k + .5)*T, base = (b.y + ((b.fy ?? b.y) - b.y) * k + .5)*T + 20;
   ctx.fillStyle = 'rgba(122,64,20,.25)'; ctx.beginPath(); ctx.ellipse(cx, base, 22, 7, 0, 0, Math.PI*2); ctx.fill();
   if (artOK) {
     const w = 52, h = 60;
@@ -1545,6 +1758,20 @@ function drawParticles() {
   ctx.globalAlpha = 1;
 }
 
+// map name and its twist, above the countdown
+function drawMapCard() {
+  const w = Math.min(cv.width - 40, 760), cx = cv.width / 2, y = 120;
+  ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = `800 27px ${FONT}`;
+  const lines = ['']; // wrap the twist on narrow phones
+  for (const word of MAP.twist.split(' ')) { const t = (lines[lines.length - 1] + ' ' + word).trim(); if (ctx.measureText(t).width > w - 50 && lines[lines.length - 1]) lines.push(word); else lines[lines.length - 1] = t; }
+  const h = 92 + lines.length * 34;
+  ctx.fillStyle = 'rgba(30,18,48,.93)'; rr(ctx, cx - w/2, y - 20, w, h, 26); ctx.fill();
+  ctx.strokeStyle = '#f7931a'; ctx.lineWidth = 5; ctx.stroke();
+  ctx.fillStyle = '#ffd36b'; ctx.font = `900 48px ${FONT}`; ctx.fillText(`${MAP.icon} ${MAP.name}`, cx, y + 24);
+  ctx.fillStyle = '#fff8ee'; ctx.font = `800 27px ${FONT}`; lines.forEach((l, i) => ctx.fillText(l, cx, y + 74 + i * 34));
+  ctx.restore();
+}
 function drawCountdown() {
   const v = introT - 0.6;
   const n = Math.ceil(v);
@@ -1559,6 +1786,7 @@ function drawCountdown() {
   ctx.lineJoin = 'round'; ctx.lineWidth = 18; ctx.strokeStyle = '#2a1e14'; ctx.strokeText(label, 0, 0);
   ctx.fillStyle = v > 0 ? '#fff8ee' : '#f7931a'; ctx.fillText(label, 0, 0);
   ctx.restore();
+  if (v > 0) drawMapCard();
 }
 
 // ======================================================================
@@ -1595,12 +1823,19 @@ function seg(id, items, cur, onPick, disabled = () => false) {
   UI(id).innerHTML = items.map(([v, l]) => `<button type="button" data-v="${v}" class="${String(v) === String(cur) ? 'on' : ''}" ${disabled(v) ? 'disabled' : ''}>${l}</button>`).join('');
   UI(id).onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) { onPick(b.dataset.v); b.blur(); } };
 }
+function mapSeg(id, redraw) {
+  const all = [['mix', '🎲', 'Mix'], ...Object.entries(MAPS).map(([k, m]) => [k, m.icon, m.name])];
+  seg(id, all.map(([k, i, n]) => [k, k === selM ? `${i} ${n}` : i]), selM, v => { selM = v; mapBag = []; store.set('hodlboom-settings', { selH, selB, selD, selS, selM }); redraw(); });
+  [...UI(id).children].forEach((b, i) => { b.title = all[i][2]; b.setAttribute('aria-label', all[i][2]); });
+}
 function renderMenu() {
   if (selH + selB < 2) selB = 2 - selH;
   if (selH + selB > 4) selB = 4 - selH;
   seg('selH', [[1,'1 Spieler'],[2,'2 Spieler']], selH, v => { selH = +v; renderMenu(); });
   seg('selB', [[0,'0'],[1,'1'],[2,'2'],[3,'3']], selB, v => { selB = +v; renderMenu(); }, v => selH + +v < 2 || selH + +v > 4);
   seg('selD', Object.entries(DIFF).map(([k, d]) => [k, d.label]), selD, v => { selD = v; renderMenu(); });
+  mapSeg('selM', renderMenu);
+  UI('mapHint').textContent = selM === 'mix' ? 'Jede Runde eine andere Map.' : MAPS[selM].twist + '.';
   const bal = wallet.bal;
   if (selS > bal) selS = STAKES.filter(v => v <= bal).pop() || 0;
   seg('selS', STAKES.map(v => [v, v ? `${v} Sats` : 'Ohne']), selS, v => { selS = +v; renderMenu(); }, v => selH > 1 || +v > bal);
@@ -1612,7 +1847,7 @@ function renderMenu() {
   UI('keyhelp').innerHTML = UI('touch').classList.contains('show') ? 'Laufen mit dem Joystick, Bombe mit dem <b style="color:#f7931a">₿</b>-Knopf.' : selH === 1
     ? 'Laufen <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> oder Pfeiltasten · Bombe <kbd>Leertaste</kbd> · Pause <kbd>P</kbd>'
     : '<b style="color:#f7931a">Hamstr</b> <kbd>WASD</kbd> + <kbd>Leertaste</kbd> · <b style="color:#8b6cf0">Sora</b> Pfeiltasten + <kbd>Enter</kbd>';
-  store.set('hodlboom-settings', { selH, selB, selD, selS });
+  store.set('hodlboom-settings', { selH, selB, selD, selS, selM });
   const n = selH + selB;
   UI('lineup').innerHTML = ROSTER.slice(0, n).map((r, i) =>
     `<figure><img src="assets/${r.char}-new.webp" alt="${r.name}">${r.name}<br><span style="color:${r.color}">${i < selH ? (selH === 1 ? 'Du' : (i+1)+'P') : 'CPU'}</span></figure>`).join('');
@@ -1854,7 +2089,8 @@ function renderLobby() {
   UI('leaveRoom').textContent = dead ? 'Zum Menü' : 'Verlassen';
   if (host) {
     seg('selFill', [[1,'Plätze auffüllen'],[0,'Keine Bots']], net.fill ? 1 : 0, v => { net.fill = v === '1'; hostBroadcastLobby(); });
-    seg('selD2', Object.entries(DIFF).map(([k, d]) => [k, d.label]), selD, v => { selD = v; store.set('hodlboom-settings', { selH, selB, selD, selS }); renderLobby(); });
+    seg('selD2', Object.entries(DIFF).map(([k, d]) => [k, d.label]), selD, v => { selD = v; store.set('hodlboom-settings', { selH, selB, selD, selS, selM }); renderLobby(); });
+    mapSeg('selM2', renderLobby);
     const enough = net.peers.size >= 2 || net.fill;
     UI('onlineStart').disabled = !enough;
     lobbyStatus(enough ? (net.peers.size > 1 ? `${net.peers.size} Hamster im Bau. Bereit?` : 'Noch keine Freunde da. Du kannst auch schon gegen Bots starten.') : 'Warte auf Freunde oder schalte Bots ein.');
@@ -1885,16 +2121,16 @@ function snapBody() {
   }
   return {
     st:state, tm:+time.toFixed(2), it:+introT.toFixed(2), rt:+roundT.toFixed(2), sd:suddenDeath ? 1 : 0, sq:sdQueue.slice(0, 4), sh:+shake.toFixed(1), g, pu, fl,
-    b: bombs.map(b => [b.x, b.y, +b.t.toFixed(2), b.range, b.owner.id, +b.born.toFixed(2)]),
+    b: bombs.map(b => [b.x, b.y, +b.t.toFixed(2), b.range, b.owner.id, +b.born.toFixed(2), b.fx ?? b.x, b.fy ?? b.y, +(b.sl || 0).toFixed(2)]),
     e: explosions.map(e => [e.x, e.y, e.arms, +e.t.toFixed(2), +e.seed.toFixed(2)]),
     d: drops.map(d => [d.x, d.y, +d.t.toFixed(2), d.max]),
     p: players.map(p => [p.id, p.x, p.y, p.tx, p.ty, +p.prog.toFixed(3), p.moving ? 1 : 0, p.dir[0], p.dir[1], p.face, p.speed, p.maxBombs, p.range,
-                         p.shield ? 1 : 0, +p.inv.toFixed(2), p.alive ? 1 : 0, p.celebrate ? 1 : 0, p.bot ? 1 : 0, +p.squash.toFixed(2)]),
+                         p.shield ? 1 : 0, +p.inv.toFixed(2), p.alive ? 1 : 0, p.celebrate ? 1 : 0, p.bot ? 1 : 0, +p.squash.toFixed(2), p.push ? 1 : 0]),
     w: wins,
   };
 }
 function hostSendRound(to) {
-  const body = { t:'round', seats: players.map(p => [p.id, p.bot ? 1 : 0]), ck: crateKind.flat(), ...snapBody() };
+  const body = { t:'round', map: mapId, seats: players.map(p => [p.id, p.bot ? 1 : 0]), ck: crateKind.flat(), ...snapBody() };
   netSend(to === undefined ? body : { to, ...body });
 }
 
@@ -1906,6 +2142,7 @@ function newPlayerShell(i, bot) {
     alive:true, deadT:0, spawnT:0, walk:0, blink:0, blinkT:rnd(1.5,4), squash:0, bot:!!bot, ctrl:null, think:0, want:null };
 }
 function applyRound(m) {
+  setMap(m.map);
   grid = []; crateKind = []; pupGrid = []; flameGrid = []; iceGrid = [];
   for (let y = 0; y < ROWS; y++) {
     grid.push([]); crateKind.push([]); pupGrid.push([]); flameGrid.push([]); iceGrid.push([]);
@@ -1933,7 +2170,7 @@ function applySnap(m) {
   for (const [x, y, t, born] of m.pu) pupGrid[y][x] = { t, born };
   for (const [x, y, v] of m.fl) flameGrid[y][x] = v;
   const byId = id => players.find(p => p.id === id);
-  bombs = m.b.map(([x, y, t, range, o, born]) => ({ x, y, t, range, owner: byId(o), born }));
+  bombs = m.b.map(([x, y, t, range, o, born, fx, fy, sl]) => ({ x, y, t, range, owner: byId(o), born, fx, fy, sl }));
   explosions = m.e.map(([x, y, arms, t, seed]) => ({ x, y, arms, t, seed }));
   drops = m.d.map(([x, y, t, max]) => ({ x, y, t, max }));
   for (const a of m.p) {
@@ -1941,7 +2178,7 @@ function applySnap(m) {
     const wasAlive = p.alive;
     [, p.x, p.y, p.tx, p.ty, p.prog] = a;
     p.moving = !!a[6]; p.dir = [a[7], a[8]]; p.face = a[9]; p.speed = a[10]; p.maxBombs = a[11]; p.range = a[12];
-    p.shield = !!a[13]; p.inv = a[14]; p.alive = !!a[15]; p.celebrate = !!a[16]; p.bot = !!a[17]; p.squash = Math.max(p.squash, a[18]);
+    p.shield = !!a[13]; p.inv = a[14]; p.alive = !!a[15]; p.celebrate = !!a[16]; p.bot = !!a[17]; p.squash = Math.max(p.squash, a[18]); p.push = !!a[19];
     if (wasAlive && !p.alive) {
       p.deadT = 0;
       if (p.id === net.me && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(160);
@@ -1962,7 +2199,7 @@ function guestStep(dt) {
     p.blinkT -= dt; if (p.blinkT <= 0) { p.blink = 0.13; p.blinkT = rnd(2, 5); }
     p.blink = Math.max(0, p.blink - dt);
     if (!p.alive) p.deadT += dt;
-    else if (p.moving) { p.prog = Math.min(0.98, p.prog + p.speed * dt); p.walk += dt * p.speed * Math.PI; }
+    else if (p.moving) { const v = pace(p); p.prog = Math.min(0.98, p.prog + v * dt); if (!p.push) p.walk += dt * v * Math.PI; }
     p.inv = Math.max(0, p.inv - dt);
   }
   if (state === 'intro') introT = Math.max(0, introT - dt);
@@ -1973,7 +2210,7 @@ function guestStep(dt) {
     net.lastTick = tick;
   }
   if (state === 'play') roundT -= dt;
-  for (const b of bombs) b.t -= dt;
+  for (const b of bombs) { b.t -= dt; b.sl = Math.max(0, (b.sl || 0) - dt / 0.3); }
   for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (flameGrid[y][x] > 0) flameGrid[y][x] = Math.max(0, flameGrid[y][x] - dt);
   for (const e of explosions) e.t -= dt;
   explosions = explosions.filter(e => e.t > 0);
