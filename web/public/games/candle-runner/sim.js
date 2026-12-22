@@ -25,7 +25,13 @@ const JUMP = 1, JUMP_UP = 2, DUCK = 3, DUCK_UP = 4;   // input codes
 const CHAPTERS = {
   // cw: width of a day, scale: px per 1.0 of ln(price), drop: loss that makes an abyss, pad: gain that makes a trampoline
   hype2017: { name: '2017 Hype', from: '2017-01-01', to: '2017-12-17', v0: 296, v1: 372, cw: 42, scale: 360, drop: 0.07, pad: 0 },
-  winter2018: { name: 'Krypto-Winter 2018', from: '2017-12-18', to: '2018-12-15', v0: 300, v1: 376, cw: 42, scale: 400, drop: 0.07, pad: 0.04 }
+  winter2018: { name: 'Krypto-Winter 2018', from: '2017-12-18', to: '2018-12-15', v0: 300, v1: 376, cw: 42, scale: 400, drop: 0.07, pad: 0.04 },
+  covid2020: { name: 'Covid-Dip 2020', from: '2020-01-01', to: '2020-07-27', v0: 304, v1: 372, cw: 42, scale: 420, drop: 0.055, pad: 0.07, deep: true },
+  ath2021: { name: 'ATH 2021', from: '2020-12-16', to: '2021-11-10', v0: 306, v1: 382, cw: 42, scale: 380, drop: 0.07, pad: 0.09, deep: true },
+  bear2022: { name: 'Bärenmarkt 2022', from: '2021-11-11', to: '2022-11-21', v0: 308, v1: 388, cw: 42, scale: 420, drop: 0.07, pad: 0.06, deep: true },
+  etf2024: { name: 'ETF 2024', from: '2024-01-01', to: '2024-12-05', v0: 312, v1: 392, cw: 42, scale: 460, drop: 0.045, pad: 0.06, deep: true },
+  // the whole history up to the last day of the data; "to" is fixed, so stored runs stay valid when the data grows
+  endless: { name: 'Endlos', from: '2015-01-01', to: '2026-12-21', v0: 300, v1: 470, cw: 42, scale: 380, drop: 0.07, pad: 0.08, deep: true, pads: 60, shields: 14, wick: 0.5 }
 };
 
 function rng(seed) {                  // mulberry32
@@ -51,10 +57,17 @@ function buildTrack(data, chapterId, seed) {
   let last = -9, run = 0;
   C.forEach((k, i) => {
     k.gap = false; k.w = CW;
-    if (i < first || i > N - 9 || k.c / k.o - 1 > -ch.drop) return;
+    if (ch.deep || i < first || i > N - 9 || k.c / k.o - 1 > -ch.drop) return;
     if (i === last + 1 && run < 2) { k.gap = true; run++; last = i; }
     else if (i - last >= apart) { k.gap = true; k.w = WIDE; run = 1; last = i; }
   });
+  if (ch.deep) {                      // the deepest falls of the chapter come first, so no famous crash is left out
+    const G = [];
+    for (let i = first; i <= N - 9; i++) if (C[i].c / C[i].o - 1 <= -ch.drop) G.push(i);
+    G.sort((p, q) => C[p].c / C[p].o - C[q].c / C[q].o || p - q);
+    for (const i of G) { let ok = true; for (let q = Math.max(0, i - apart); q < Math.min(N, i + apart + 1); q++) if (C[q].gap) ok = false;
+      if (ok) { C[i].gap = true; C[i].w = C[i].c / C[i].o < 0.75 ? 174 : WIDE; } }
+  }
   const X = [0], Y = [];
   const y0 = ln(C[0].o);
   for (let i = 0; i < N; i++) { X.push(X[i] + C[i].w); Y.push(Math.round((ln(C[i].o) - y0) * SCALE)); }
@@ -74,14 +87,14 @@ function buildTrack(data, chapterId, seed) {
     let n = 0;
     for (const i of P) {
       const a = X[i] + CW / 2, v = speed(a), b = a + v * FLIGHT;
-      if (n < 6 && b < end - 200 && obs.every(o => a - o.b >= v * (o.t === 'pad' ? 2 : 0.8) || o.a - b >= v * (o.t === 'pad' ? 2 : 0.35))) { obs.push({ t: 'pad', i, a, b }); n++; }
+      if (n < (ch.pads || 6) && b < end - 200 && obs.every(o => a - o.b >= v * (o.t === 'pad' ? 2 : 0.8) || o.a - b >= v * (o.t === 'pad' ? 2 : 0.35))) { obs.push({ t: 'pad', i, a, b }); n++; }
     }
   }
-  const cand = [];
+  const cand = [], WK = ch.wick || 1;   // WK < 1: shorter wicks count too, so calm years are not empty
   for (let i = first; i < N - 8; i++) if (!C[i].gap) {
     const k = C[i], x = X[i] + k.w / 2, up = ln(k.h / Math.max(k.o, k.c)), lo = ln(Math.min(k.o, k.c) / k.l);
-    if (up >= UP_WICK) cand.push({ t: 'spike', i, a: x, b: x, s: up / UP_WICK, h: Math.round(Math.min(64, Math.max(38, up * SCALE * 1.7))) });
-    if (lo >= LOW_WICK) cand.push({ t: 'hang', i, a: x, b: x, s: lo / LOW_WICK, h: Math.round(Math.min(150, Math.max(50, lo * SCALE * 1.7))) });
+    if (up >= UP_WICK * WK) cand.push({ t: 'spike', i, a: x, b: x, s: up / UP_WICK, h: Math.round(Math.min(64, Math.max(38, up * SCALE * 1.7))) });
+    if (lo >= LOW_WICK * WK) cand.push({ t: 'hang', i, a: x, b: x, s: lo / LOW_WICK, h: Math.round(Math.min(150, Math.max(50, lo * SCALE * 1.7))) });
   }
   cand.sort((p, q) => q.s - p.s || p.i - q.i || (p.t < q.t ? -1 : 1));
   for (const c of cand) {
@@ -103,7 +116,8 @@ function buildTrack(data, chapterId, seed) {
     else if (o.t === 'spike') put(o.a, 104, 0);
     else { put(o.a - 26, 16, 0); put(o.a + 26, 16, 0); }
   }
-  const sh = [0.2, 0.5, 0.78].map(f => { let b = 0; spots.forEach((s, i) => { if (Math.abs((s[0] + s[1]) / 2 - f * end) < Math.abs((spots[b][0] + spots[b][1]) / 2 - f * end)) b = i; }); return b; });
+  const at = ch.shields ? Array.from({ length: ch.shields }, (_, i) => (i + 0.6) / ch.shields) : [0.2, 0.5, 0.78];
+  const sh = at.map(f => { let b = 0; spots.forEach((s, i) => { if (Math.abs((s[0] + s[1]) / 2 - f * end) < Math.abs((spots[b][0] + spots[b][1]) / 2 - f * end)) b = i; }); return b; });
   spots.forEach(([l, r], i) => {
     const slack = Math.min(40, (r - l - 200) / 2), m = (l + r) / 2 + (R() * 2 - 1) * slack, p = Math.floor(R() * 4);
     const H = p === 0 ? [20, 20, 20, 20] : p === 1 ? [62, 96, 96, 62] : p === 2 ? [88, 88, 88, 88] : [20, 48, 76, 100];
@@ -204,7 +218,7 @@ function pack(T, s, inputs) {
 }
 function replay(data, r) {
   const T = buildTrack(data, r.chapter, r.seed), s = create(T); let p = 0, buf = [];
-  while (!s.end && s.t < 120 * 600) {
+  while (!s.end && s.t < 120 * 1200) {
     buf = []; while (p < r.inputs.length && r.inputs[p][0] === s.t) buf.push(r.inputs[p++][1]);
     step(T, s, buf);
   }

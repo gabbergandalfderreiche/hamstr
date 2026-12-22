@@ -183,7 +183,7 @@
 </div></div>
 <div id="toast" class="hidden"></div>
 
-<script src="sim.js?v=3"></script>
+<script src="sim.js?v=4"></script>
 <script>
 (() => {
 'use strict';
@@ -213,18 +213,38 @@ const wallet = {   // play money shared by all Hamstr games
 function toast(m, ms = 2400) { const e = UI('toast'); e.textContent = m; e.classList.remove('hidden'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.add('hidden'), ms); }
 
 // ---------------------------------------------------------------- content
-const PLAN = [['hype2017', '2017 Hype'], ['winter2018', 'Krypto-Winter 2018'], ['', 'Covid-Dip 2020'], ['', 'ATH 2021'], ['', 'Bärenmarkt 2022'], ['', 'ETF 2024'], ['', 'Endlos']];
+const PLAN = [['hype2017', '2017 Hype'], ['winter2018', 'Krypto-Winter 2018'], ['covid2020', 'Covid-Dip 2020'], ['ath2021', 'ATH 2021'], ['bear2022', 'Bärenmarkt 2022'], ['etf2024', 'ETF 2024'], ['endless', 'Endlos']];
 // looks and words per chapter; marks: price levels that make a headline (dir 1 = rising, -1 = falling)
 const INFO = {
   hype2017: { sub: 'Jan bis Dez 2017: von 966 $ zum Allzeithoch', goal: 'zum Allzeithoch', flag: 'ATH', win: 'Allzeithoch!', next: 'winter2018',
     say: p => `17. Dez 2017, ${p}. Hamstr ist auf dem Papier Millionär. Was soll da noch schiefgehen?`, dir: 1, marks: [2000, 5000, 10000, 15000],
     news: { '2017-08-01': 'Bitcoin Cash spaltet sich ab', '2017-09-04': 'China verbietet ICOs', '2017-12-10': 'Erste Bitcoin-Futures starten in Chicago' },
     soil: ['#33206e', '#150a38'], city: '#1c0f4e', roots: [110, 87.31, 130.81, 98], bpm: 132 },
-  winter2018: { sub: 'Dez 2017 bis Dez 2018: vom Hype in den Keller', goal: 'zum Boden', flag: 'BODEN', win: 'Boden gefunden!', next: '', snow: true,
+  winter2018: { sub: 'Dez 2017 bis Dez 2018: vom Hype in den Keller', goal: 'zum Boden', flag: 'BODEN', win: 'Boden gefunden!', next: 'covid2020', snow: true, tint: 'rgba(70,130,215,.72)',
     say: p => `15. Dez 2018, ${p}. Vom Millionär zum Eiszapfen. Aber Hamstr hat nicht verkauft.`, dir: -1, marks: [15000, 10000, 7000, 5000, 4000],
     news: { '2018-01-26': 'Tokio: Börse Coincheck gehackt', '2018-01-30': 'Facebook verbietet Krypto-Werbung', '2018-11-15': 'Bitcoin Cash spaltet sich nochmal' },
     soil: ['#24457a', '#0b1a3a'], city: '#12264f', roots: [110, 130.81, 87.31, 82.41], bpm: 120 },
+  covid2020: { sub: 'Jan bis Juli 2020: der tiefste Sturz an einem Tag', goal: 'zurück über 10’000 $', flag: '10K', win: 'Erholt!', next: 'ath2021', tint: 'rgba(30,150,130,.55)',
+    say: p => `27. Juli 2020, ${p}. Halbiert, verdoppelt, und Hamstr hat immer noch Klopapier.`, dir: 1, marks: [8000, 9000, 10000],
+    news: { '2020-01-30': 'WHO ruft Gesundheitsnotstand aus', '2020-03-11': 'WHO: Corona ist eine Pandemie', '2020-03-12': 'Schwarzer Donnerstag: −39 % an einem Tag', '2020-05-11': 'Drittes Bitcoin-Halving' },
+    soil: ['#17605c', '#07262b'], city: '#0c3a40', roots: [110, 87.31, 98, 82.41], bpm: 126 },
+  ath2021: { sub: 'Dez 2020 bis Nov 2021: Achterbahn auf 69’000 $', goal: 'zum Allzeithoch', flag: '69K', win: 'Allzeithoch!', next: 'bear2022', tint: 'rgba(255,140,50,.42)',
+    say: p => `10. Nov 2021, ${p}. Hamstr bestellt den Lambo. Lieferzeit: ein Bärenmarkt.`, dir: 1, marks: [30000, 40000, 50000, 60000],
+    news: { '2021-02-08': 'Tesla kauft Bitcoin für 1,5 Mrd. $', '2021-04-14': 'Coinbase geht an die Börse', '2021-05-12': 'Tesla nimmt doch keine Bitcoin mehr', '2021-09-07': 'El Salvador: Bitcoin ist Zahlungsmittel', '2021-10-19': 'Erster Bitcoin-Futures-ETF in den USA' },
+    soil: ['#6b2a5e', '#260a2e'], city: '#3a1244', roots: [130.81, 98, 110, 87.31], bpm: 138 },
+  bear2022: { sub: 'Nov 2021 bis Nov 2022: alles geht pleite', goal: 'zum Boden', flag: 'BODEN', win: 'Überlebt!', next: 'etf2024', rain: true, tint: 'rgba(170,30,60,.5)',
+    say: p => `21. Nov 2022, ${p}. Börsen weg, Lambo storniert, Hamstr steht noch.`, dir: -1, marks: [60000, 50000, 40000, 30000, 20000],
+    news: { '2022-05-09': 'Terra/UST verliert die Dollar-Bindung', '2022-06-13': 'Celsius stoppt alle Auszahlungen', '2022-09-15': 'Ethereum schafft das Mining ab', '2022-11-11': 'FTX ist pleite' },
+    soil: ['#5a1f3a', '#1d0818'], city: '#2c0d26', roots: [82.41, 87.31, 110, 82.41], bpm: 124 },
+  etf2024: { sub: 'Jan bis Dez 2024: Wall Street kauft, 100’000 $ fallen', goal: 'über 100’000 $', flag: '100K', win: 'Sechsstellig!', next: 'endless', tint: 'rgba(40,110,255,.38)',
+    say: p => `5. Dez 2024, ${p}. Sechsstellig. Hamstr hat es natürlich immer gewusst.`, dir: 1, marks: [50000, 60000, 70000, 80000, 90000],
+    news: { '2024-01-10': 'USA erlauben Bitcoin-Spot-ETFs', '2024-04-20': 'Viertes Bitcoin-Halving', '2024-11-05': 'US-Präsidentschaftswahl', '2024-12-05': 'Bitcoin kostet 100’000 $' },
+    soil: ['#1f3f8f', '#0a1740'], city: '#13265f', roots: [98, 130.81, 110, 146.83], bpm: 140 },
+  endless: { sub: 'Ab 2015 durch die ganze Geschichte, immer schneller', goal: 'bis heute', flag: 'HEUTE', win: 'Ganze Geschichte!', next: '', end: 'c',
+    say: p => `21. Dez 2026, ${p}. Fast zwölf Jahre Bitcoin in einem Lauf. Unfassbar.`, dir: 1, marks: [500, 1000, 5000, 10000, 20000, 50000, 100000],
+    news: { '2016-07-09': 'Zweites Bitcoin-Halving' }, soil: ['#33206e', '#150a38'], city: '#1c0f4e', roots: [110, 87.31, 130.81, 98], bpm: 136 },
 };
+for (const k in INFO) if (k !== 'endless') Object.assign(INFO.endless.news, INFO[k].news);   // endless shows every headline
 const MON = ['Jan', 'Feb', 'März', 'Apr', 'Mai', 'Juni', 'Juli', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
 const dateOf = day => new Date(day * 864e5), iso = day => dateOf(day).toISOString().slice(0, 10);
 const nice = day => { const d = dateOf(day); return `${d.getUTCDate()}. ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
@@ -358,7 +378,7 @@ function showResult() {
   UI('resImg').src = '../hodl-boom/assets/hamstr-' + (w ? 'cheer' : 'ko') + '.webp';
   UI('resTitle').textContent = w ? I.win : 'Rekt am ' + nice(k.day);
   const J = JOKES[s.why] || JOKES.gap;
-  UI('resSub').textContent = w ? I.say(usd(I.dir > 0 ? T.C[T.N - 1].h : T.C[T.N - 1].l)) : `${J[s.t % J.length]} Kurs: ${usd(k.o)}`;
+  UI('resSub').textContent = w ? I.say(usd(T.C[T.N - 1][I.end || (I.dir > 0 ? 'h' : 'l')])) : `${J[s.t % J.length]} Kurs: ${usd(k.o)}`;
   UI('stScore').innerHTML = r.score.toLocaleString('de-CH') + (!film && r.rec ? ' <small class="rec">Neuer Rekord!</small>' : '');
   UI('stPct').textContent = pct(r.days) + ' %'; UI('stSats').textContent = (film ? '' : '+') + (film ? r.coins : r.pay);
   if (!film && r.first) UI('stSats').insertAdjacentHTML('beforeend', '<small>inkl. 100 Bonus</small>');
@@ -442,7 +462,7 @@ function prep() {     // everything heavy is painted once at screen size, frames
   if (BG.complete && BG.naturalWidth) {
     const sh = 676 / 900 * BG.naturalHeight, w = Math.round(Math.max(BG.naturalWidth * cv.height * .86 / sh, cv.width * 1.25)), h = Math.round(sh * w / BG.naturalWidth);
     bgc = mk(w, cv.height); const c = bgc.getContext('2d'); c.fillStyle = '#120a38'; c.fillRect(0, 0, w, cv.height); c.drawImage(BG, 0, 0, BG.naturalWidth, sh, 0, 0, w, h);
-    const f = c.createLinearGradient(0, h * .45, 0, cv.height); if (I.snow) { c.globalCompositeOperation = 'color'; c.fillStyle = 'rgba(70,130,215,.72)'; c.fillRect(0, 0, w, cv.height); c.globalCompositeOperation = 'source-over'; }
+    const f = c.createLinearGradient(0, h * .45, 0, cv.height); if (I.tint) { c.globalCompositeOperation = 'color'; c.fillStyle = I.tint; c.fillRect(0, 0, w, cv.height); c.globalCompositeOperation = 'source-over'; }
     f.addColorStop(0, 'rgba(18,8,52,.12)'); f.addColorStop(1, 'rgba(18,8,52,.88)'); c.fillStyle = f; c.fillRect(0, 0, w, cv.height);
   }
   const R = S.rng(42), sw = 1400; sil = mk(sw * K, 300 * K); { const c = sil.getContext('2d'); c.scale(K, K);
@@ -506,7 +526,7 @@ function draw() {
   if (camX < 0) { g.beginPath(); g.moveTo(-20, SY(T.Y[0])); g.lineTo(SX(0), SY(T.Y[0])); g.stroke(); }
   if (i1 === T.N - 1) { g.beginPath(); g.moveTo(SX(T.end), SY(T.Y[T.N])); g.lineTo(SX(T.end) + VW, SY(T.Y[T.N])); g.stroke(); flag(SX(T.end - 40), SY(S.lineY(T.X, T.Y, T.end - 40))); }
   // month marks
-  for (let i = i0; i <= i1; i++) { const d = dateOf(T.C[i].day); if (d.getUTCDate() === 1 && !T.C[i].gap) label(MON[d.getUTCMonth()].toUpperCase(), SX(T.X[i]) + 34, SY(Math.min(T.Y[i], T.Y[i + 1])) + 62, 17, 'rgba(255,255,255,.72)'); }
+  for (let i = i0; i <= i1; i++) { const d = dateOf(T.C[i].day); if (d.getUTCDate() === 1 && !T.C[i].gap) label(d.getUTCMonth() ? MON[d.getUTCMonth()].toUpperCase() : String(d.getUTCFullYear()), SX(T.X[i]) + 34, SY(Math.min(T.Y[i], T.Y[i + 1])) + 62, 17, 'rgba(255,255,255,.72)'); }
   // wicks
   let firstS = null, firstH = null, firstG = null;
   for (const o of T.obs) { if (o.t === 'gap') { firstG ??= o; continue; } if (o.t === 'pad') { if (o.a > camX - 90 && o.a < camX + VW + 90) pad(SX(o.a), SY(S.lineY(T.X, T.Y, o.a)), o); continue; } if (o.t === 'spike') firstS ??= o; else firstH ??= o;
@@ -519,7 +539,7 @@ function draw() {
     if (it.k) diamond(cx, cy, 19 + Math.sin(clock * 6) * 1.5); else { const w = 34 * (.62 + .38 * Math.abs(Math.cos(clock * 3 + it.x * .01))); g.drawImage(coinC, cx - w / 2, cy - 17, w, 34); } }
   hamster(SX(x), SY(y), x);
   for (const p of parts) { g.globalAlpha = clamp(p.t * 3, 0, 1); g.fillStyle = p.c; g.beginPath(); g.arc(SX(p.x), SY(p.y), p.r, 0, 7); g.fill(); } g.globalAlpha = 1;
-  if (I.snow) snow();
+  if (I.snow) snow(); else if (I.rain) rain();
   if (flash > 0) { g.fillStyle = `rgba(255,255,255,${flash * .6})`; g.fillRect(0, 0, VW, VH); }
   if (state !== 'menu') hud(x);
 }
@@ -546,6 +566,11 @@ function snow() {              // flakes follow from the clock alone, nothing to
     const fx = (((i * 197.3 - camX * .5 * z - clock * 30 * z + Math.sin(clock * 1.3 + i) * 12) % (VW + 20)) + VW + 20) % (VW + 20) - 10, fy = (i * 91.7 + clock * (46 + 60 * z)) % (VH + 20) - 10;
     g.moveTo(fx + r, fy); g.arc(fx, fy, r, 0, 7); }
   g.fill();
+}
+function rain() {
+  g.strokeStyle = 'rgba(200,215,255,.34)'; g.lineWidth = 2; g.beginPath();
+  for (let i = 0; i < 60; i++) { const z = .6 + (i * 37 % 40) / 50, L = 26 * z, fx = (((i * 197.3 - camX * .7 * z - clock * 120 * z) % (VW + 40)) + VW + 40) % (VW + 40) - 20, fy = (i * 91.7 + clock * 900 * z) % (VH + 60) - 40; g.moveTo(fx, fy); g.lineTo(fx - L * .22, fy + L); }
+  g.stroke();
 }
 function hang(x, y, o) {       // a candle hanging upside down, its wick points at you
   const tip = y - S.CLEAR - 3, neck = tip - Math.min(70, o.h * .7), top = neck - 74, sw = Math.sin(clock * 2 + o.a) * 0;
@@ -621,7 +646,7 @@ UI('mute').textContent = muted ? '🔇' : '🔊'; themeIcon();
 BG.onload = prep; new ResizeObserver(fit).observe(cv); fit(); if (document.fonts) document.fonts.ready.then(prep);
 UI('start').disabled = true;
 fetch('assets/btc-daily.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => { data = d; // first visit after a win: go straight on to the next chapter
-  const c = store.get('candle-runner-chapter', '') || (beaten('hype2017') ? 'winter2018' : ''); if (INFO[c]) { chap = c; I = INFO[c]; prep(); } UI('start').disabled = false; showMenu(); }).catch(() => toast('Kursdaten konnten nicht geladen werden. Bitte neu laden.', 9000));
+  const c = store.get('candle-runner-chapter', '') || (PLAN.find(p => !beaten(p[0])) || [''])[0]; if (INFO[c]) { chap = c; I = INFO[c]; prep(); } UI('start').disabled = false; showMenu(); }).catch(() => toast('Kursdaten konnten nicht geladen werden. Bitte neu laden.', 9000));
 requestAnimationFrame(frame);
 })();
 </script>
