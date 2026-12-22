@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800;900&family=Inter:wght@400;600;700&display=swap">
-<link rel="preload" as="image" href="assets/hamsters8.webp">
+<link rel="preload" as="image" href="assets/hamsters12.webp">
 <style>
   :root{
     --cream:#fff8ee; --peach:#fde4ce; --orange:#f7931a; --orange-d:#c9650a;
@@ -308,7 +308,7 @@
   @media (max-width:360px){.pc{min-width:0;overflow:hidden}}
 </style>
 <script src="/games/i18n.js?v=2"></script>
-<script src="/games/look.js?v=5"></script>
+<script src="/games/look.js?v=6"></script>
 <script>
   // theme before first paint (shared with /games)
   (function(){try{var t=localStorage.getItem('hamstr-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}})();
@@ -527,6 +527,10 @@ const ROSTER = [
   { char:'diamond', name:'Karat', color:'#4fb9ee' },
   { char:'lava', name:'Magma', color:'#d8412f' },
   { char:'galaxy', name:'Nova', color:'#5b57e0' },
+  { char:'robot', name:'Chip', color:'#8fa3b5' },
+  { char:'zombie', name:'Rekto', color:'#7fa35a' },
+  { char:'dragon', name:'Drako', color:'#1c9a72' },
+  { char:'cyber', name:'Byte', color:'#12a9c4' },
 ];
 const DIFF = {
   easy:   { label:'Easy',   think:[0.2,0.4],  aggr:0.35, flee:0.12 },
@@ -624,7 +628,7 @@ addEventListener('keydown', e => {
 // Images
 // ======================================================================
 // hamster sheet: rows = roster, columns = poses
-const HAM = new Image(); HAM.src = 'assets/hamsters8.webp';
+const HAM = new Image(); HAM.src = 'assets/hamsters12.webp';
 const POSE = { stand:0, front:1, back:2, side:3, ko:4, cheer:5 };
 
 // ======================================================================

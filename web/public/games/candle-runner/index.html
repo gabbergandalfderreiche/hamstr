@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800;900&family=Inter:wght@400;600;700&display=swap">
-<link rel="preload" as="image" href="../hodl-boom/assets/hamsters8.webp">
+<link rel="preload" as="image" href="../hodl-boom/assets/hamsters12.webp">
 <style>
   :root{
     --cream:#fff8ee; --orange:#f7931a; --orange-d:#c9650a; --green:#1fa35c;
@@ -141,7 +141,7 @@
   }
 </style>
 <script src="/games/i18n.js?v=2"></script>
-<script src="/games/look.js?v=5"></script>
+<script src="/games/look.js?v=6"></script>
 <script>
   (function(){try{var t=localStorage.getItem('hamstr-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}})();
 </script>
@@ -476,7 +476,7 @@ UI('share').onclick = async () => {
 };
 
 // ---------------------------------------------------------------- drawing
-const HAM = new Image(); HAM.src = '../hodl-boom/assets/hamsters8.webp';
+const HAM = new Image(); HAM.src = '../hodl-boom/assets/hamsters12.webp';
 const BG = new Image(); BG.src = '../tanks/assets/map-tokyo.webp';
 let quality = 1, slow = 0, seen = 0, VW = 500, VH = 800, K = 1, bgc = null, sil = null, coinC = null, soil = null;
 function fit() {
