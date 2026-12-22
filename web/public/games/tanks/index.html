@@ -51,7 +51,7 @@
     padding:0 12px calc(10px + env(safe-area-inset-bottom))}
   header{width:100%;max-width:1280px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 6px 6px}
   .brand{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink)}
-  .brand svg{width:34px;height:34px}
+  .brand img{width:42px;height:42px;display:block;margin:-4px 0}
   .brand b{font:900 22px/1 var(--f-round);letter-spacing:-.01em}
   .brand span{font:800 12px/1 var(--f-round);background:var(--ink);color:var(--cream);border-radius:999px;padding:5px 9px}
   .hnav{display:flex;gap:6px;align-items:center}
@@ -269,7 +269,7 @@
     .hp{width:52px}
   }
   @media (max-width:560px){
-    .brand b{font-size:19px}.brand svg{width:30px;height:30px}.brand span{display:none}
+    .brand b{font-size:19px}.brand img{width:36px;height:36px}.brand span{display:none}
     .hnav{gap:4px}
     .hnav .txt{display:none}.hnav .ico{display:inline}
     .pill.icon,.hnav a.pill{width:34px;height:32px;padding:0;display:grid;place-items:center;font-size:15px}
@@ -279,53 +279,10 @@
     .pc>div{padding-right:4px}
     .pc img{width:28px;height:28px}
     .hp{width:30px;margin-top:0}
-    #hud{grid-template-columns:1fr 1fr;grid-template-areas:'t t' 'l r';row-gap:5px}
-    #hudL{grid-area:l}#hudR{grid-area:r}#turnbox{grid-area:t;min-width:0;flex-direction:row;gap:10px}
-    #turn{font-size:13px;padding:7px 10px}
-    #wind{font-size:13px;padding:3px 8px;gap:6px}
-    #wind .bar{width:60px;height:9px}
-    #windTxt{font-size:16px;min-width:36px}
     .tag{display:none}
     .stage{padding-inline:6px}
     #frame{padding:4px;border-radius:16px} canvas{border-radius:12px}
-    #ctrl{gap:5px}
-    .cg{padding:3px;border-radius:14px;gap:2px}
-    .cg button{width:34px;height:36px}
-    .cg .val{min-width:48px;font-size:14px}
-    .cg.mv{display:none}
-    #fire{padding:0 18px;min-height:46px;font-size:18px;flex:1}
-    #arsenal{flex-direction:column;align-items:stretch;gap:2px;height:112px;padding:7px 6px 4px;border-radius:18px}
-    .arh{flex:none;flex-direction:row;align-items:baseline;gap:8px;padding:0 4px}
-    .arh span{font-size:16px;margin-left:auto}.arh small{display:none}
-    #arList{gap:7px;align-items:center}
-    .bomb{flex:0 0 68px;height:66px}.bomb i{width:44px;height:44px}
-    .bomb:disabled{display:none}
   }
-  @media (max-height:560px) and (orientation:landscape){
-    #play{flex-direction:row;justify-content:center;align-items:center;gap:10px}
-    #ctrl{width:auto;flex-direction:column;flex-wrap:nowrap;margin:0;align-items:stretch}
-    .cg{justify-content:space-between}
-    .cg.mv{display:none}
-    #fire{min-height:44px}
-  }
-  @media (max-height:560px) and (orientation:landscape){
-    #arsenal{flex:none;width:228px;flex-direction:column;align-items:stretch;gap:0;height:78px;padding:4px 5px 2px;border-width:2px;border-radius:16px}
-    .arh{flex:none;flex-direction:row;align-items:baseline;gap:6px;padding:0 4px}
-    .arh b{font-size:10.5px}.arh span{font-size:13px;margin-left:auto}.arh small{display:none}
-    #arList{padding:5px 5px 3px 3px;align-items:center}
-    .bomb{flex:0 0 46px;height:44px;justify-content:center}.bomb em{display:none}.bomb i{width:36px;height:36px}
-    .bomb u{font-size:11px;line-height:16px}
-    .bomb:disabled{display:none}
-  }
-  /* phones with little height (browser bars showing): aim, power and FEUER share one row */
-  @media (max-width:560px) and (max-height:740px) and (orientation:portrait){
-    #arsenal{height:96px;padding:5px 6px 2px}
-    .arh b{font-size:11px}.arh span{font-size:14px}
-    .bomb{flex-basis:62px;height:56px}.bomb i{width:35px;height:35px}
-    .cg button{width:30px;height:38px}.cg .val{min-width:40px;font-size:13px}.cg .val small{letter-spacing:0}
-    #fire{padding:0 6px;font-size:17px;min-width:72px}
-  }
-  @media (max-width:350px) and (max-height:740px){ #ctrl{gap:3px} .cg button{width:24px} #fire{min-width:60px;font-size:14px;padding:0 2px;letter-spacing:0} }
   /* flat laptop screens: weapons and controls share one row, the field stays big */
   @media (min-width:1180px) and (min-height:561px) and (max-height:760px){
     #ctrl{width:min(1360px,100%);flex-wrap:nowrap}
@@ -347,10 +304,77 @@
     .opt{margin:3px 0}
     .big{padding:10px 24px;font-size:17px}
     .res .win{width:clamp(70px,24vh,120px)}
-    #ctrl{margin-top:5px;gap:5px}
-    .cg button{width:32px;height:32px}
-    #fire{min-height:40px}
   }
+
+  /* ---------- game controls: desktop order, then phones ---------- */
+  .lc{display:contents}
+  .cg.an{order:1}.cg.pw{order:2}.cg.mv{order:3}#fire{order:4}
+  .cg .val{position:relative}
+  #fire{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;-webkit-touch-callout:none}
+  #fire small{display:none;font:800 12px/1 var(--f-round);letter-spacing:0;opacity:.95}
+  #fire.chg{background:linear-gradient(90deg,#d93a3a calc(var(--p,0)*1%),#f7931a 0)}
+  /* phones, upright: field on top, one thumb deck below */
+  @media (max-width:560px) and (orientation:portrait){
+    header{padding:5px 4px 5px}.brand img{width:36px;height:36px}
+    #ctrl{--k:54px;width:100%;margin-top:7px;gap:8px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+    #arsenal{grid-column:1/-1;width:100%;height:58px;padding:3px 4px 3px 8px;gap:4px;border-width:2px;border-radius:18px;box-shadow:0 3px 0 var(--orange-d)}
+    .lc{display:grid;gap:8px;min-width:0}.lc .mv{order:0}.lc .an{order:1}
+    .cg{padding:3px;border-radius:18px;justify-content:space-between;gap:4px}
+    .cg.pw{display:none}
+    .cg button{width:calc(var(--k) + 10px);height:var(--k);border-radius:15px;font-size:24px}
+    .cg .val{flex:1;min-width:40px;font-size:18px}
+    #fire{--d:calc(var(--k)*2 + 14px);width:var(--d);height:var(--d);min-height:0;padding:0;margin:4px 6px 8px;border-radius:50%;font-size:22px;letter-spacing:.02em}
+    #ctrl .bomb{flex:0 0 50px;height:46px;justify-content:center;flex-direction:row;gap:5px;padding:2px}
+    #ctrl .bomb.on{flex:0 0 auto;max-width:none;padding:2px 14px 2px 6px}
+  }
+  @media (max-width:560px) and (max-height:640px) and (orientation:portrait){ #ctrl{--k:44px;gap:6px 10px;margin-top:5px}.lc{gap:6px}#arsenal{height:52px}#ctrl .bomb{height:42px}#fire{font-size:18px} }
+  @media (max-width:350px) and (orientation:portrait){ .cg button{width:50px} }
+  /* phones, sideways: a thumb on each side, field in the middle */
+  @media (max-height:560px) and (orientation:landscape){
+    #play{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) auto;grid-template-areas:'l f a' 'l f b';gap:6px 8px;justify-items:center;align-items:stretch}
+    #ctrl{display:contents}
+    #frame{grid-area:f;align-self:center;padding:4px}
+    .lc{grid-area:l;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding-bottom:6px}
+    .cg{padding:3px;gap:3px;flex-wrap:wrap;width:122px;border-radius:18px;justify-content:space-between}
+    .cg.pw{display:none}
+    .cg .val{order:-1;flex:1 0 100%;font-size:15px;padding:3px 0 1px}.cg .val small{display:inline;margin-left:5px}
+    .cg button{width:54px;height:50px;border-radius:15px;font-size:22px}
+    #fire{grid-area:b;width:104px;height:104px;min-height:0;padding:0;margin:4px 0 12px;border-radius:50%;font-size:19px;letter-spacing:.02em}
+    #arsenal{grid-area:a;flex:none;width:122px;height:auto;min-height:0;align-self:stretch;flex-direction:column;align-items:stretch;gap:0;padding:4px;border-width:2px;border-radius:18px;overflow:hidden}
+    #arList{flex:1 1 0;min-height:0;display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:6px;overflow-x:hidden;overflow-y:auto;padding:7px 5px 4px 3px}
+    #ctrl .bomb{height:46px;max-width:none;justify-content:center}#ctrl .bomb.on{grid-column:auto}
+    #ctrl .bomb em{display:none}
+  }
+  @media (max-width:560px) and (orientation:portrait),(max-height:560px) and (orientation:landscape){
+    /* names, life and wind are drawn in the field: only the turn clock stays, on top of the field */
+    #hud{display:block;position:relative;z-index:3;width:var(--gw);height:0;margin:0;pointer-events:none}
+    #hudL,#hudR,#wind{display:none}
+    #turnbox{position:absolute;right:12px;top:12px;min-width:0}
+    #turn{font-size:13px;padding:7px 11px;box-shadow:0 2px 0 #0005}
+    .stage{padding-bottom:calc(4px + env(safe-area-inset-bottom))}
+    #ctrl.idle>.lc,#ctrl.idle>#fire{opacity:.5;pointer-events:none}
+    .cg button{transition:transform .08s;box-shadow:0 3px 0 var(--line)}
+    .cg button.on{transform:translateY(2px) scale(.96);box-shadow:none}
+    .cg.an button{font-size:31px;line-height:1}
+    .cg.mv.empty{opacity:.45}
+    .cg.mv .val::after{content:"";display:block;height:5px;margin:4px 2px 0;border-radius:9px;background:linear-gradient(90deg,var(--orange) calc(var(--f,100)*1%),var(--seg) 0)}
+    #fire{border:5px solid var(--card);box-shadow:0 0 0 5px color-mix(in srgb,var(--orange) 45%,transparent),0 7px 0 5px var(--orange-d);transition:transform .08s}
+    #fire small{display:block}
+    #fire:active,#fire.chg{transform:translateY(4px) scale(.97)}
+    #fire.chg{background:linear-gradient(#ff8a3d,#d93a3a);box-shadow:none}
+    #fire.chg::before{content:"";position:absolute;inset:-13px;border-radius:50%;background:conic-gradient(hsl(calc(120 - var(--p)*1.2) 85% 48%) calc(var(--p)*1%),var(--seg) 0);
+      -webkit-mask:radial-gradient(closest-side,#0000 calc(100% - 10px),#000 calc(100% - 9px));mask:radial-gradient(closest-side,#0000 calc(100% - 10px),#000 calc(100% - 9px))}
+    .arh{flex:0 0 40px;align-items:center;gap:1px}.arh span,.arh small{display:none!important}
+    .arh b{font-size:0!important;text-align:center}
+    .arh b::before{content:"💣";font-size:19px;display:block;line-height:1.1}.arh b::after{content:"BOMBE";font-size:9px;letter-spacing:.03em}
+    #arList{gap:6px;align-items:center}
+    #ctrl .bomb i{width:36px;height:36px;flex:none}#ctrl .bomb em{display:none;font-size:14px}#ctrl .bomb.on{transform:none}
+    #ctrl .bomb:disabled{display:none}
+  }
+  @media (max-width:560px) and (orientation:portrait){ #ctrl .bomb.on em{display:block} }
+  @media (max-height:560px) and (orientation:landscape){ .arh{flex:none;display:block;text-align:center}.arh b::before{display:inline;font-size:13px}.arh b::after{font-size:11px;margin-left:3px} }
+  @media (max-width:365px){ .brand b{display:none} }
+  @media (pointer:coarse) and (min-width:561px) and (min-height:561px){ .cg button{width:52px;height:50px;font-size:22px} #fire{min-height:58px;padding:0 34px} }
 </style>
 <script>
   // theme before first paint (shared with /games)
@@ -361,8 +385,8 @@
 <div class="stage" id="stage">
   <header id="top">
     <a class="brand" href="/games" aria-label="Hamstr Games Übersicht">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="8.5" cy="8" r="4.2" fill="#C9560C"/><circle cx="23.5" cy="8" r="4.2" fill="#C9560C"/><ellipse cx="16" cy="18.5" rx="13.5" ry="11.5" fill="#F5B83D"/><ellipse cx="7.2" cy="21.5" rx="5" ry="4.2" fill="#FFDB96"/><ellipse cx="24.8" cy="21.5" rx="5" ry="4.2" fill="#FFDB96"/><circle cx="12" cy="15.8" r="1.8" fill="#14110F"/><circle cx="20" cy="15.8" r="1.8" fill="#14110F"/><ellipse cx="16" cy="19.6" rx="1.7" ry="1.2" fill="#7A3A10"/></svg>
-      <b>hamstr</b><span>games</span>
+      <img src="/games/logo.svg" alt="" width="40" height="40">
+      <b>Hamstr</b><span>games</span>
     </a>
     <nav class="hnav">
       <span class="pill wallet" id="wallet" title="Deine Sats (Spielgeld)"><i>₿</i><span id="bal">0</span></span>
@@ -390,10 +414,12 @@
       <div class="arh"><b>💣 Bombe wählen</b><span id="arName"></span><small id="arDesc"></small></div>
       <div id="arList"></div>
     </div>
-    <div class="cg"><button type="button" data-hold="aL" aria-label="Rohr nach links">↶</button><div class="val" id="aVal">45°<small>Winkel</small></div><button type="button" data-hold="aR" aria-label="Rohr nach rechts">↷</button></div>
-    <div class="cg"><button type="button" data-hold="pD" aria-label="weniger Kraft">−</button><div class="val" id="pVal">60<small>Kraft</small></div><button type="button" data-hold="pU" aria-label="mehr Kraft">+</button></div>
+    <div class="lc">
+    <div class="cg an"><button type="button" data-hold="aL" aria-label="Rohr nach links">↶</button><div class="val" id="aVal">45°<small>Winkel</small></div><button type="button" data-hold="aR" aria-label="Rohr nach rechts">↷</button></div>
     <div class="cg mv"><button type="button" data-hold="mL" aria-label="nach links fahren">◀</button><div class="val" id="fVal">100<small>Sprit</small></div><button type="button" data-hold="mR" aria-label="nach rechts fahren">▶</button></div>
-    <button id="fire" type="button">FEUER</button>
+    </div>
+    <div class="cg pw"><button type="button" data-hold="pD" aria-label="weniger Kraft">−</button><div class="val" id="pVal">60<small>Kraft</small></div><button type="button" data-hold="pU" aria-label="mehr Kraft">+</button></div>
+    <button id="fire" type="button" title="Halten lädt die Kraft, loslassen feuert"><span id="fLbl">FEUER</span><small id="fPow">Kraft 60</small></button>
   </div>
   </div>
 </div>
@@ -480,7 +506,7 @@
   <div class="card res">
     <img class="win" src="../hodl-boom/assets/kuro-new.webp" alt="" style="animation:none">
     <h2>Pause</h2>
-    <p>Kisten abschießen oder hineinfahren, da sind Waffen drin. Der Wind schiebt dein Geschoss. Ab der 4. Zugrunde zählen Treffer mehr.</p>
+    <p><b>◀ ▶</b> fahren, <b>↶ ↷</b> zielen (oder übers Spielfeld ziehen). <b>FEUER</b> halten lädt die Kraft, loslassen schießt, wegziehen bricht ab. Kisten abschießen oder hineinfahren, da sind Waffen drin. Der Wind schiebt dein Geschoss. Ab der 4. Zugrunde zählen Treffer mehr.</p>
     <div class="full row">
       <button class="big" id="resume" type="button">Weiter</button>
       <button class="ghost" id="toMenu2" type="button">Menü</button>
@@ -703,9 +729,14 @@ let stake = 0, pot = 0, earned = 0, sessionWins = {};
 let rounds = 1, roundNo = 0, shopQ = [], shopUndo = [];
 let terrainCv = document.createElement('canvas'), skyCv = document.createElement('canvas');
 terrainCv.width = skyCv.width = W; terrainCv.height = skyCv.height = H;
+// upright phones: the world is as tall as the free space, so the field fills the screen
+function tallWorld() {
+  const s = fieldSpace();
+  return clamp(Math.round(720 * s.h / s.w / 20) * 20, 720, 1100);
+}
 function setWorld(dims) {
   const portrait = innerHeight > innerWidth * 1.1 && innerWidth < 760;
-  const [w, h] = dims || (portrait ? [720, 860] : [1280, 720]);
+  const [w, h] = dims || (portrait ? [720, tallWorld()] : [1280, 720]);
   if (w === W && h === H && heights.length === w) return false;
   W = w; H = h;
   cv.width = terrainCv.width = skyCv.width = W; cv.height = terrainCv.height = skyCv.height = H;
@@ -1364,7 +1395,9 @@ function stepBot(dt) {
 // Input
 // ======================================================================
 const keys = {};
-let charge = null; // Space held: power rises 5 → 100 → 5 … until released
+let charge = null; // Space or FEUER held: power rises 5 → 100 → 5 … until released
+let fireHold = null;
+const vib = p => { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(p); };
 addEventListener('keydown', e => {
   audio();
   const k = e.code;
@@ -1391,7 +1424,7 @@ addEventListener('keyup', e => {
   // Space released: fire with the charged power
   if (e.code === 'Space' && charge) { charge = null; e.preventDefault(); humanFire(); }
 });
-addEventListener('blur', () => { charge = null; for (const k in keys) keys[k] = false; if ((state === 'aim' || state === 'fly') && !paused && local(cur) && !net.on) togglePause(); });
+addEventListener('blur', () => { if (fireHold) cancelCharge(); charge = null; for (const k in keys) keys[k] = false; if ((state === 'aim' || state === 'fly') && !paused && local(cur) && !net.on) togglePause(); });
 
 // on-screen buttons: hold to repeat
 const hold = {};
@@ -1399,13 +1432,38 @@ document.querySelectorAll('[data-hold]').forEach(b => {
   const k = b.dataset.hold;
   const down = e => {
     e.preventDefault(); audio();
-    hold[k] = performance.now(); b.classList.add('on');
+    try { b.setPointerCapture(e.pointerId); } catch (err) {}
+    hold[k] = performance.now(); b.classList.add('on'); vib(8);
+    if (canAim() && (k === 'aL' || k === 'aR')) { cur.angle = clamp(Math.round(cur.angle) + (k === 'aL' ? 1 : -1), 0, 180); renderCtrl(); hideBanner(); } // a tap = exactly 1 degree
+    if (canAim() && (k === 'pU' || k === 'pD')) { cur.power = clamp(Math.round(cur.power) + (k === 'pU' ? 1 : -1), 5, 100); renderCtrl(); hideBanner(); }
   };
   const up = () => { delete hold[k]; b.classList.remove('on'); };
   b.addEventListener('pointerdown', down);
   b.addEventListener('pointerup', up); b.addEventListener('pointerleave', up); b.addEventListener('pointercancel', up);
 });
-UI('fire').addEventListener('click', () => { audio(); humanFire(); });
+// FEUER: a short tap fires with the power you aimed, holding charges it up, letting go fires. Slide off the button to cancel.
+function cancelCharge() {
+  if (charge && fireHold && cur) cur.power = fireHold.p0;
+  charge = null; fireHold = null; renderCtrl();
+}
+UI('fire').addEventListener('pointerdown', e => {
+  e.preventDefault(); audio();
+  if (!canAim() || fireHold || charge) return;
+  try { UI('fire').setPointerCapture(e.pointerId); } catch (err) {}
+  fireHold = { id:e.pointerId, t:performance.now(), p0:cur.power }; vib(12);
+});
+UI('fire').addEventListener('pointermove', e => {
+  if (!fireHold || !charge || e.pointerId !== fireHold.id) return;
+  const r = UI('fire').getBoundingClientRect();
+  if (Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2) > r.width / 2 + 70) { cancelCharge(); toast('Schuss abgebrochen', 900); }
+});
+UI('fire').addEventListener('pointerup', e => {
+  if (!fireHold || e.pointerId !== fireHold.id) return;
+  fireHold = null; charge = null; vib(35); humanFire(); renderCtrl();
+});
+UI('fire').addEventListener('pointercancel', () => { if (fireHold) cancelCharge(); });
+UI('fire').addEventListener('click', e => { if (e.detail === 0) { audio(); humanFire(); } }); // keyboard and screen readers
+UI('ctrl').addEventListener('contextmenu', e => e.preventDefault());
 
 function cycleWeapon(d) {
   if (!canAim()) return;
@@ -1442,11 +1500,14 @@ function aimAt(p) {
 function stepHumanAim(dt) {
   if (!canAim()) return;
   const fine = keys.ShiftLeft || keys.ShiftRight ? 0.25 : 1;
-  const holdK = k => hold[k] !== undefined ? Math.min(3, 1 + (performance.now() - hold[k]) / 600) : 0;
+  const holdK = k => hold[k] !== undefined ? Math.max(0, Math.min(2.6, (performance.now() - hold[k] - 180) / 350)) : 0; // tap = one step, holding speeds up
   const aSpeed = 55 * fine * dt, pSpeed = 38 * fine * dt;
   let changed = false;
+  if (fireHold && !charge && performance.now() - fireHold.t > 170) { charge = { dir:1 }; cur.power = 5; }
   if (charge) {
+    const ten = Math.floor(cur.power / 10);
     cur.power += charge.dir * 70 * dt;
+    if (fireHold && Math.floor(cur.power / 10) !== ten) vib(cur.power >= 99 ? 28 : 7);
     if (cur.power >= 100) { cur.power = 100; charge.dir = -1; } else if (cur.power <= 5) { cur.power = 5; charge.dir = 1; }
     changed = true;
   }
@@ -1833,7 +1894,13 @@ function renderCtrl() {
   UI('aVal').innerHTML = `${Math.round(t.angle)}°<small>Winkel</small>`;
   UI('pVal').innerHTML = `${Math.round(t.power)}<small>Kraft</small>`;
   UI('fVal').innerHTML = `${Math.round(t.fuel)}<small>Sprit</small>`;
+  UI('fVal').parentElement.classList.toggle('empty', t.fuel <= 0);
+  UI('fVal').style.setProperty('--f', Math.round(t.fuel / (t.fuelMax || 100) * 100));
+  if (!my && fireHold) { fireHold = null; charge = null; }
   UI('fire').disabled = !my;
+  UI('fire').classList.toggle('chg', !!(charge && fireHold)); UI('fire').style.setProperty('--p', Math.round(t.power));
+  UI('fLbl').textContent = charge && fireHold ? Math.round(t.power) : 'FEUER';
+  UI('fPow').textContent = charge && fireHold ? 'loslassen!' : `Kraft ${Math.round(t.power)}`;
 }
 UI('arList').addEventListener('click', e => {
   const b = e.target.closest('.bomb'), t = ctrlTank(); if (!b) return;
@@ -2023,15 +2090,20 @@ function toggleFullscreen() {
   else (d.exitFullscreen || d.webkitExitFullscreen).call(d);
 }
 // size the field so header + HUD + field + controls fit the screen, no scrolling while playing
-function fit() {
-  const side = getComputedStyle(UI('play')).flexDirection === 'row';
-  const availH = innerHeight - UI('top').offsetHeight - UI('hud').offsetHeight - (side ? 0 : UI('ctrl').offsetHeight) - 10 - 32;
-  const availW = Math.min(document.documentElement.clientWidth - (innerWidth < 560 ? 12 : 24) - (side ? UI('ctrl').offsetWidth + 10 : 0), 1300);
-  const pad = parseFloat(getComputedStyle(UI('frame')).paddingLeft) * 2;
-  const w = Math.max(160, Math.min(availW, availH * (W / H) + pad));
-  document.documentElement.style.setProperty('--gw', Math.floor(w) + 'px');
+function fieldSpace() {
+  const side = getComputedStyle(UI('play')).display === 'grid', full = (e, d) => { const c = getComputedStyle(e); return e['offset' + d] + (d === 'Height' ? parseFloat(c.marginTop) + parseFloat(c.marginBottom) : 0); };
+  const fr = getComputedStyle(UI('frame')), pad = parseFloat(fr.paddingLeft) * 2, st = getComputedStyle(UI('stage'));
+  const h = innerHeight - full(UI('top'), 'Height') - full(UI('hud'), 'Height') - (side ? 0 : full(UI('ctrl'), 'Height')) - parseFloat(st.paddingBottom) - 5 - pad;
+  const w = document.documentElement.clientWidth - parseFloat(st.paddingLeft) * 2 - (side ? document.querySelector('.lc').offsetWidth + UI('arsenal').offsetWidth + 16 : 0) - pad;
+  return { w: Math.min(w, 1300), h, pad };
 }
-
+function fit() {
+  const s = fieldSpace();
+  const w = Math.floor(Math.max(160, Math.min(s.w, s.h * W / H) + s.pad)) + 'px';
+  if (document.documentElement.style.getPropertyValue('--gw') !== w) document.documentElement.style.setProperty('--gw', w);
+}
+// the bars change height when weapons or fonts load: always fit again, so nothing slips off the screen
+if (window.ResizeObserver) { const ro = new ResizeObserver(() => requestAnimationFrame(fit)); for (const e of [UI('top'), UI('ctrl'), UI('arsenal')]) ro.observe(e); }
 
 UI('start').addEventListener('click', startMatch);
 UI('again').addEventListener('click', again);
@@ -2043,7 +2115,7 @@ UI('mute').addEventListener('click', e => { audio(); toggleMute(); e.currentTarg
 UI('theme').addEventListener('click', e => { applyTheme(THEME === 'dark' ? 'light' : 'dark'); e.currentTarget.blur(); });
 UI('fs').addEventListener('click', e => { toggleFullscreen(); e.currentTarget.blur(); });
 if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) UI('fs').style.display = 'none';
-if (matchMedia('(pointer: coarse)').matches) UI('keyhelp').innerHTML = 'Zieh auf dem Spielfeld vom Panzer weg, um zu zielen. Dann <b style="color:#f7931a">FEUER</b>.';
+if (matchMedia('(pointer: coarse)').matches) UI('keyhelp').innerHTML = '<b>◀ ▶</b> fahren · <b>↶ ↷</b> zielen · <b style="color:#f7931a">FEUER</b> halten lädt die Kraft, loslassen schießt.';
 addEventListener('resize', () => { if (state === 'menu' && !net.on && setWorld()) { genTerrain(); renderTerrain(); } fit(); });
 addEventListener('orientationchange', () => setTimeout(fit, 200));
 document.addEventListener('fullscreenchange', () => setTimeout(fit, 50));

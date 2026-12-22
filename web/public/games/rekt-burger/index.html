@@ -48,7 +48,7 @@
     padding:0 12px calc(10px + env(safe-area-inset-bottom))}
   header{width:100%;max-width:1280px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 6px 6px}
   .brand{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink)}
-  .brand svg{width:34px;height:34px}
+  .brand img{width:42px;height:42px;display:block;margin:-4px 0}
   .brand b{font:900 22px/1 var(--f-round);letter-spacing:-.01em}
   .brand span{font:800 12px/1 var(--f-round);background:var(--ink);color:var(--cream);border-radius:999px;padding:5px 9px}
   .hnav{display:flex;gap:6px;align-items:center}
@@ -162,7 +162,7 @@
           .how{grid-template-columns:1fr}
   }
   @media (max-width:560px){
-    .brand b{font-size:19px}.brand svg{width:30px;height:30px}.brand span{display:none}
+    .brand b{font-size:19px}.brand img{width:36px;height:36px}.brand span{display:none}
     .hnav{gap:4px}
     .hnav .txt{display:none}.hnav .ico{display:inline}
     .pill.icon,.hnav a.pill{width:34px;height:32px;padding:0;display:grid;place-items:center;font-size:15px}
@@ -194,6 +194,7 @@
     .big{padding:10px 24px;font-size:17px}
     .res .win{width:clamp(70px,24vh,120px)}
   }
+  @media (max-width:365px){ .brand b{display:none} }
 </style>
 <script>
   (function(){try{var t=localStorage.getItem('hamstr-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}})();
@@ -203,8 +204,8 @@
 <div class="stage" id="stage">
   <header id="top">
     <a class="brand" href="/games" aria-label="Hamstr Games Übersicht">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="8.5" cy="8" r="4.2" fill="#C9560C"/><circle cx="23.5" cy="8" r="4.2" fill="#C9560C"/><ellipse cx="16" cy="18.5" rx="13.5" ry="11.5" fill="#F5B83D"/><ellipse cx="7.2" cy="21.5" rx="5" ry="4.2" fill="#FFDB96"/><ellipse cx="24.8" cy="21.5" rx="5" ry="4.2" fill="#FFDB96"/><circle cx="12" cy="15.8" r="1.8" fill="#14110F"/><circle cx="20" cy="15.8" r="1.8" fill="#14110F"/><ellipse cx="16" cy="19.6" rx="1.7" ry="1.2" fill="#7A3A10"/></svg>
-      <b>hamstr</b><span>games</span>
+      <img src="/games/logo.svg" alt="" width="40" height="40">
+      <b>Hamstr</b><span>games</span>
     </a>
     <nav class="hnav">
       <span class="pill wallet" id="wallet" title="Deine Sats (Spielgeld, gilt für alle Hamstr Games)"><i>₿</i><span id="bal">0</span></span>
