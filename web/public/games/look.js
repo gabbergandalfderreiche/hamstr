@@ -4,11 +4,35 @@
 (function () {
 'use strict';
 var LOOK = 'hamstr-look', OWN = 'hamstr-own', SATS = 'hamstr-sats', SLOTS = ['head', 'face', 'neck', 'trail'], CHARS = ['hamstr', 'sora', 'kuro', 'yuki'];
+// size of each hat inside its cell
+var CELL = 176, SIZE = [[172,131],[172,131],[172,135],[172,158],[172,119],[172,128],[172,103],[172,106],[172,144],[172,115],[172,139],[172,98],[172,135],[172,99],[172,115],[154,172],[172,132],[172,122],[172,73],[172,119],[172,97],[172,128],[172,159],[172,117]];
+function hat(cell, w, b, price, de, en, tde, ten) { return { slot: 'head', cell: cell, w: w, b: b, h: w * SIZE[cell][1] / SIZE[cell][0], price: price, name: [de, en], text: [tde, ten] }; }
 var ITEMS = {
-  beanie: { slot: 'head', price: 9000, name: ['Wintermütze', 'Winter beanie'], text: ['Für lange Bärenmärkte', 'For long bear markets'] },
-  tophat: { slot: 'head', price: 12000, name: ['Zylinder', 'Top hat'], text: ['Alter Geldadel, seit gestern', 'Old money, since yesterday'] },
-  halo: { slot: 'head', price: 40000, name: ['Heiligenschein', 'Halo'], text: ['Hat noch nie verkauft', 'Never sold a single sat'] },
-  crown: { slot: 'head', price: 69000, name: ['ATH-Krone', 'ATH crown'], text: ['Für alle, die oben waren', 'For those who saw the top'] },
+  // painted hats, items/hats.webp (6 x 4 cells of 176 px): cell, w = width, b = lower edge below the top of the head, both in % of the hamster
+  headband: hat(13, 90, 36, 5000, 'Stirnband', 'Headband', 'Volle Konzentration', 'Fully focused'),
+  cap: hat(2, 72, 15, 6000, 'Bitcoin-Kappe', 'Bitcoin cap', 'Schlicht und orange', 'Plain and orange'),
+  party: hat(15, 46, 7, 7000, 'Partyhut', 'Party hat', 'Gefeiert wird jeder Pump', 'Every pump is a party'),
+  straw: hat(6, 82, 12, 7500, 'Strohhut', 'Straw hat', 'Urlaub vom Chart', 'A break from the chart'),
+  chef: hat(5, 60, 6, 8000, 'Kochmütze', 'Chef hat', 'Gelernt bei Rekt Burger', 'Trained at Rekt Burger'),
+  beanie: hat(3, 70, 13, 9000, 'Wintermütze', 'Winter beanie', 'Für lange Bärenmärkte', 'For long bear markets'),
+  builder: hat(4, 72, 12, 9500, 'Bauhelm', 'Hard hat', 'Wir bauen weiter', 'Still building'),
+  tophat: hat(1, 66, 9, 12000, 'Zylinder', 'Top hat', 'Alter Geldadel, seit gestern', 'Old money, since yesterday'),
+  flowers: hat(20, 76, 15, 13000, 'Blütenkranz', 'Flower crown', 'Frühling im Portfolio', 'Spring in the portfolio'),
+  santa: hat(14, 76, 11, 14000, 'Nikolausmütze', 'Santa hat', 'Die Rallye kommt bestimmt', 'The rally will come'),
+  cowboy: hat(7, 84, 14, 15000, 'Cowboyhut', 'Cowboy hat', 'Wilder Westen, wilder Markt', 'Wild west, wild market'),
+  miner: hat(17, 72, 13, 16000, 'Miner-Helm', 'Miner helmet', 'Gräbt noch selbst', 'Still digs by hand'),
+  phones: hat(21, 124, 50, 18000, 'Gaming-Kopfhörer', 'Gaming headset', 'Hört nur auf gute Calls', 'Only hears good calls'),
+  pirate: hat(11, 84, 14, 20000, 'Piratenhut', 'Pirate hat', 'Not your keys, not your ship', 'Not your keys, not your ship'),
+  tanker: hat(16, 84, 35, 22000, 'Panzerhaube', 'Tank cap', 'Für echte Dip-Fahrer', 'For real dip drivers'),
+  devil: hat(19, 74, 24, 24000, 'Teufelshörner', 'Devil horns', 'Kauft, wenn alle weinen', 'Buys when others cry'),
+  horned: hat(9, 78, 13, 26000, 'Hörnerhelm', 'Horned helmet', 'Plündert jeden Dip', 'Raids every dip'),
+  wizard: hat(8, 78, 12, 30000, 'Zauberhut', 'Wizard hat', 'Magisches Internetgeld', 'Magic internet money'),
+  rocket: hat(22, 66, 25, 33000, 'Mond-Rakete', 'Moon rocket', 'Startet immer morgen', 'Always launching tomorrow'),
+  whale: hat(23, 76, 13, 36000, 'Wal-Mütze', 'Whale hat', 'Kleiner Fisch? Von wegen', 'Small fish? No way'),
+  halo: hat(18, 52, -5, 40000, 'Heiligenschein', 'Halo', 'Hat noch nie verkauft', 'Never sold a single sat'),
+  samurai: hat(12, 88, 33, 48000, 'Samurai-Helm', 'Samurai helmet', 'Hält mit Ehre', 'Holds with honour'),
+  crown: hat(0, 62, 7, 69000, 'ATH-Krone', 'ATH crown', 'Für alle, die oben waren', 'For those who saw the top'),
+  astro: hat(10, 108, 68, 90000, 'Astronautenhelm', 'Astronaut helmet', 'Nächster Halt: Mond', 'Next stop: moon'),
   shades: { slot: 'face', price: 8000, name: ['Coole Brille', 'Cool shades'], text: ['Verluste? Welche Verluste?', 'Losses? What losses?'] },
   laser: { slot: 'face', price: 50000, name: ['Laseraugen', 'Laser eyes'], text: ['Bis zum nächsten Hoch', 'Until the next high'] },
   bowtie: { slot: 'neck', price: 7000, name: ['Fliege', 'Bow tie'], text: ['Fein gemacht für den Dip', 'Dressed up for the dip'] },
@@ -41,21 +65,6 @@ function ell(g, x, y, a, b) { g.beginPath(); g.ellipse(x, y, a, b, 0, 0, 7); }
 function coin(g, x, y, r) { ell(g, x, y, r, r); fs(g, '#ffc53a', 4.5); ell(g, x, y, r * .72, r * .72); g.fillStyle = '#f7931a'; g.fill(); g.fillStyle = '#fff6da'; g.font = '900 ' + r * 1.25 + 'px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('₿', x, y + r * .08); }
 // items are drawn around their anchor, 100 units = width of the hamster picture
 var DRAW = {
-  crown: function (g) {
-    P(g, [[-23, 5], [-27, -20], [-13, -8], [0, -28], [13, -8], [27, -20], [23, 5]]); fs(g, '#ffc53a');
-    P(g, [[-23, 5], [-27, -20], [-13, -8], [-9, -15], [-12, 5]]); g.fillStyle = '#ffe28a'; g.fill(); box(g, -23, -1, 46, 7, 2); g.fillStyle = '#e88a10'; g.fill();
-    [[-27, -20], [0, -28], [27, -20]].forEach(function (p) { ell(g, p[0], p[1], 3.6, 3.6); fs(g, '#ff5a6e', 3.5); }); ell(g, 0, 2.5, 3, 3); g.fillStyle = '#8fe9ff'; g.fill();
-  },
-  tophat: function (g) {
-    ell(g, 0, 2, 31, 7); fs(g, '#332c40'); P(g, [[-18, 0], [-21, -34], [21, -34], [18, 0]]); fs(g, '#3d354c'); ell(g, 0, -34, 21, 4.5); g.fillStyle = '#5a5070'; g.fill();
-    P(g, [[-18.4, -4], [-19.3, -13], [19.3, -13], [18.4, -4]]); g.fillStyle = '#f7931a'; g.fill(); P(g, [[-15, -16], [-16, -29], [-11, -29], [-10.5, -16]]); g.fillStyle = 'rgba(255,255,255,.22)'; g.fill();
-  },
-  beanie: function (g) {
-    g.beginPath(); g.moveTo(-25, 3); g.bezierCurveTo(-27, -32, 27, -32, 25, 3); g.closePath(); fs(g, '#f7931a');
-    g.strokeStyle = 'rgba(255,240,215,.75)'; g.lineWidth = 3; [-12, 0, 12].forEach(function (x) { g.beginPath(); g.moveTo(x, -3); g.quadraticCurveTo(x * .9, -14, x * .45, -21); g.stroke(); });
-    box(g, -28, -3, 56, 11, 5.5); fs(g, '#fff2dc'); ell(g, 0, -27, 8, 8); fs(g, '#fff2dc'); ell(g, -2, -29, 3, 3); g.fillStyle = '#fff'; g.fill();
-  },
-  halo: function (g) { g.lineWidth = 11; g.strokeStyle = INK; ell(g, 0, -15, 23, 6.5); g.stroke(); g.lineWidth = 6; g.strokeStyle = '#ffd45e'; g.stroke(); g.lineWidth = 2; g.strokeStyle = '#fff8d8'; g.stroke(); },
   shades: function (g, a) {
     if (a.side) { P(g, [[-28, -4], [-6, -3]], false); g.strokeStyle = INK; g.lineWidth = 5; g.stroke(); box(g, -10, -9, 19, 19, 7); fs(g, '#2b2740', 4); P(g, [[-5, -5], [0, -5], [-4, 4], [-7, 4]]); g.fillStyle = 'rgba(255,255,255,.55)'; g.fill(); return; }
     P(g, [[-30, -7], [30, -7]], false); g.strokeStyle = INK; g.lineWidth = 5; g.stroke();
@@ -71,7 +80,13 @@ var DRAW = {
   bowtie: function (g) { [-1, 1].forEach(function (d) { P(g, [[0, 0], [d * 17, -9], [d * 17, 9]]); fs(g, '#f7931a', 4.5); P(g, [[d * 5, 0], [d * 15, -5], [d * 15, 0]]); g.fillStyle = '#ffc06a'; g.fill(); }); box(g, -5, -5.5, 10, 11, 3.5); fs(g, '#e0760c', 4); },
   chain: function (g, a) { var w = a.side ? 13 : 21; g.beginPath(); g.moveTo(-w, -7); g.quadraticCurveTo(0, 15, w, -7); g.lineCap = 'round'; g.lineWidth = 7.5; g.strokeStyle = INK; g.stroke(); g.lineWidth = 4; g.strokeStyle = '#ffd45e'; g.stroke(); g.setLineDash([1, 5]); g.lineWidth = 2; g.strokeStyle = '#c97a08'; g.stroke(); g.setLineDash([]); coin(g, 0, 9, 8.5); }
 };
-function item(g, id, at, a, x, y, s) { g.save(); g.translate(x + at[0] * s, y + at[1] * s); if (a.r) g.rotate(a.r); g.scale(s / 100, s / 100); DRAW[id](g, a); g.restore(); }
+var SHEET = new Image(), ready = false, waiting = [];
+SHEET.onload = function () { ready = true; waiting.splice(0).forEach(function (f) { f(); }); dispatchEvent(new Event('hamstr-look')); };
+SHEET.src = '/games/items/hats.webp?v=1';
+function sheet(g, t, cx, cy, w) { var k = w / SIZE[t.cell][0] * CELL; if (ready) g.drawImage(SHEET, t.cell % 6 * CELL, Math.floor(t.cell / 6) * CELL, CELL, CELL, cx - k / 2, cy - k / 2, k, k); }
+function item(g, id, at, a, x, y, s) { g.save(); g.translate(x + at[0] * s, y + at[1] * s); if (a.r) g.rotate(a.r); g.scale(s / 100, s / 100); var t = ITEMS[id]; if (t.cell !== undefined) { if (a.side && t.b > 25) { g.translate(5, 0); g.scale(.74, 1); } sheet(g, t, 0, t.b - t.h / 2, t.w); } else DRAW[id](g, a); g.restore(); }
+// how far a hat reaches above the picture, as part of its width
+function top(l, pose) { var t = l && l.head && ITEMS[l.head], a = A[pose || 'stand']; return t ? Math.max(0, (t.h - t.b) / 100 - a.h[1] + .02) : 0; }
 // puts everything the look wears onto a hamster picture drawn at x, y with width s
 function wear(g, l, pose, x, y, s, noHat) {
   var a = A[pose]; if (!l || !a) return;
@@ -103,8 +118,8 @@ var DIR = '/games/hodl-boom/assets/', done = {}, wait = {};
 function key(l, pose) { return [l.c, l.head || '', l.face || '', l.neck || '', pose].join('.'); }
 function plain(l, pose) { return DIR + l.c + '-' + pose + '.webp'; }
 function paint(l, pose) {
-  var k = key(l, pose); if (done[k] || wait[k]) return; wait[k] = 1; var im = new Image();
-  im.onload = function () { var c = document.createElement('canvas'), S = 220, z = l.head ? .84 : 1, w = S * z, x = (S - w) / 2, y = S - w; c.width = c.height = S; var g = c.getContext('2d'); g.drawImage(im, x, y, w, w); wear(g, l, pose, x, y, w);
+  var k = key(l, pose); if (done[k] || wait[k]) return; wait[k] = 1; if (l.head && !ready) { waiting.push(function () { delete wait[k]; paint(l, pose); }); return; } var im = new Image();
+  im.onload = function () { var c = document.createElement('canvas'), S = 220, z = 1 / Math.max(1 + top(l, pose), l.head ? 1.06 : 1), w = S * z, x = (S - w) / 2, y = S - w; c.width = c.height = S; var g = c.getContext('2d'); g.drawImage(im, x, y, w, w); wear(g, l, pose, x, y, w);
     done[k] = c.toDataURL(); document.querySelectorAll('img[data-look="' + k + '"]').forEach(function (e) { e.src = done[k]; }); };
   im.onerror = function () { delete wait[k]; }; im.src = plain(l, pose);
 }
@@ -114,8 +129,9 @@ function put(img, l, pose) { l = clean(l); if (!dressed(l)) { img.removeAttribut
 function icon(id) {
   var c = document.createElement('canvas'), g; c.width = c.height = 144; g = c.getContext('2d'); var it = ITEMS[id];
   if (it.col) { g.translate(-10, 72); trail(g, id, [0, 1, 2, 3, 4, 5, 6, 7, 8].map(function (i) { return [i * 20, Math.sin(i * .8) * 14]; }), 52); return c.toDataURL(); }
-  var z = { shades: 1.9, laser: 1.7, bowtie: 2.7, chain: 2.5, halo: 2.2, crown: 2, tophat: 1.9, beanie: 1.9 }[id], dy = { crown: 11, tophat: 16, beanie: 12, halo: 15, chain: -5, shades: -1 }[id] || 0;
-  g.translate(72, 72); g.scale(z, z); g.translate(0, dy); DRAW[id](g, {}); return c.toDataURL();
+  g.translate(72, 72); if (it.cell !== undefined) { sheet(g, it, 0, 0, 132 * Math.min(1, SIZE[it.cell][0] / SIZE[it.cell][1])); return c.toDataURL(); }
+  var z = { shades: 1.9, laser: 1.7, bowtie: 2.7, chain: 2.5 }[id], dy = { chain: -5, shades: -1 }[id] || 0;
+  g.scale(z, z); g.translate(0, dy); DRAW[id](g, {}); return c.toDataURL();
 }
 // who plays which hamster: wishes first (in seat order), nobody twice, everyone else gets what is left
 function cast(seats) {
@@ -125,6 +141,7 @@ function cast(seats) {
   return out;
 }
 window.HLook = {
+  get ready() { return ready; }, top: top,
   ITEMS: ITEMS, SLOTS: SLOTS, CHARS: CHARS, clean: clean, mine: mine, owned: owned, wear: wear, trail: trail, attr: attr, put: put, icon: icon, cast: cast,
   save: function (l) { set(LOOK, clean(l)); changed(); },
   // pays with play sats; false = not enough, already owned or storage is full

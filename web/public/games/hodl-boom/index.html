@@ -307,7 +307,7 @@
   @media (max-width:430px){.brand b{display:none}}
   @media (max-width:360px){.pc{min-width:0;overflow:hidden}}
 </style>
-<script src="/games/look.js?v=1"></script>
+<script src="/games/look.js?v=2"></script>
 <script>
   // theme before first paint (shared with /games)
   (function(){try{var t=localStorage.getItem('hamstr-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}})();
@@ -1735,9 +1735,9 @@ function drawFlameTops() {
 }
 
 // pose with a light sticker rim, so every hamster stands out on the dark floor (built once per pose)
-const OPAD = 5, OTOP = 46, OSIDE = 30, HS = 128, OUTCACHE = {};
+const OPAD = 5, OTOP = 78, OSIDE = 30, HS = 128, OUTCACHE = {};
 function hamster(char, col, look) {
-  const id = char + col + (look ? [look.head, look.face, look.neck].join() : '');
+  const id = char + col + (look ? [look.head, look.face, look.neck, HLook.ready].join() : '');
   if (OUTCACHE[id]) return OUTCACHE[id];
   if (!HAM.complete || !HAM.naturalWidth) return null;
   const row = ROSTER.findIndex(r => r.char === char);
@@ -1806,7 +1806,7 @@ function drawPlayer(p) {
   }
   // name tag
   if (p.alive || p.deadT < 0.4) {
-    const ty = base - size + 2 - bob - (p.look && p.look.head ? 16 : 0);
+    const ty = base - size + 2 - bob - HLook.top(p.look) * size * .85;
     ctx.font = `800 12px ${FONT}`;
     const tg = tagOf(p), label = tg === 'CPU' ? p.name : `${tg} · ${p.name}`;
     const w = ctx.measureText(label).width + 14;
