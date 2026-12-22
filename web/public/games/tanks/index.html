@@ -387,7 +387,7 @@
   @media (max-height:480px){#menu .hero,#menu .tag,#menu .keys{display:none}#menu .title{font-size:24px;white-space:nowrap;margin:0 0 6px}#menu .title em{display:inline}#menu .opt{margin-bottom:4px}#menu .seg button{padding-block:5px}#menu .hint{margin:3px 0 6px;font-size:12px}#menu .big{padding-block:9px}}
 </style>
 <script src="/games/i18n.js?v=2"></script>
-<script src="/games/look.js?v=7"></script>
+<script src="/games/look.js?v=8"></script>
 <script>
   // theme before first paint (shared with /games)
   (function(){try{var t=localStorage.getItem('hamstr-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}})();
@@ -397,17 +397,13 @@
 <body>
 <div class="stage" id="stage">
   <header id="top">
-    <a class="brand" href="/games" aria-label="Hamstr Games Übersicht">
-      <img src="/games/logo.svg" alt="" width="40" height="40">
-      <b>Hamstr</b><span>games</span>
-    </a>
+    <a class="brand home" href="/games" title="Zurück zur Spiele-Übersicht"><i aria-hidden="true">←</i><img src="/games/logo.svg" alt="" width="40" height="40"><div><b>Hamstr</b><em>Alle Spiele</em></div></a>
     <nav class="hnav">
       <span class="pill wallet" id="wallet" title="Deine Sats (Spielgeld)"><i>₿</i><span id="bal">0</span></span>
       <button class="pill icon" id="pauseBtn" type="button" aria-label="Pause" title="Pause (P)">⏸</button>
       <button class="pill icon" id="mute" type="button" aria-label="Ton an/aus" title="Ton (M)">🔊</button>
       <button class="pill icon" id="theme" type="button" aria-label="Hell/Dunkel umschalten" title="Hell/Dunkel">🌙</button>
       <button class="pill icon" id="fs" type="button" aria-label="Vollbild" title="Vollbild (F)">⛶</button>
-      <a class="pill" href="/games"><span class="txt">Alle Spiele</span><span aria-hidden="true" class="ico">🎮</span></a>
     </nav>
   </header>
 

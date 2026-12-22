@@ -3,6 +3,13 @@
 // Looks only, nothing here changes how a game plays. purse.js keeps both in step between devices.
 (function () {
 'use strict';
+// the logo in every game is the way back to all games, and looks like a button
+(function () { var st = document.createElement('style'); st.textContent = 'header .brand.home{gap:7px;background:var(--card,#fffdf9);border:2px solid #f7931a;border-radius:999px;padding:3px 15px 3px 5px;color:var(--ink,#2a1e14);box-shadow:0 3px 0 #c9650a;transition:transform .12s,box-shadow .12s;flex:none}' +
+  'header .brand.home i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#f7931a;color:#fff;font:900 17px/1 system-ui,sans-serif;transition:transform .15s}header .brand.home img{width:34px;height:34px;margin:0}' +
+  'header .brand.home div{display:flex;flex-direction:column;gap:2px;line-height:1}header .brand.home b{font-size:16px}header .brand.home em{font:800 12px/1.05 var(--f-round,system-ui);color:#b85a00;white-space:nowrap}:root[data-theme="dark"] header .brand.home em{color:#ffb45c}' +
+  'header .brand.home:hover{transform:translateY(-1px);box-shadow:0 4px 0 #c9650a}header .brand.home:hover i{transform:translateX(-2px)}header .brand.home:active{transform:translateY(2px);box-shadow:0 1px 0 #c9650a}header .brand.home:focus-visible{outline:3px solid #4aa8ff;outline-offset:2px}' +
+  '@media (max-width:560px){header .brand.home{gap:5px;padding:2px 9px 2px 3px}header .brand.home i{width:24px;height:24px;font-size:15px}header .brand.home img{width:28px;height:28px}}@media (max-width:430px){header .brand.home em{white-space:normal;width:min-content;font-size:11.5px}header .brand.home b{display:none}}@media (max-width:374px){header .brand.home img{display:none}}' +
+  '@media (max-height:560px){header .brand.home{padding-block:1px}header .brand.home i{width:22px;height:22px}header .brand.home img{width:26px;height:26px}header .brand.home b{font-size:14px}header .brand.home em{font-size:11px}}'; document.head.append(st); })();
 var LOOK = 'hamstr-look', OWN = 'hamstr-own', SATS = 'hamstr-sats', SLOTS = ['head', 'face', 'neck', 'back', 'trail', 'pet', 'win'], CHARS = ['hamstr', 'sora', 'kuro', 'yuki', 'gold', 'diamond', 'lava', 'galaxy', 'robot', 'zombie', 'dragon', 'cyber'];   // same order as the rows of hamsters12.webp
 // painted sheets (6 x 4 cells of 176 px) and the size of each picture inside its cell; a sheet is loaded when it is needed for the first time
 var CELL = 176, SIZES = { hats: [[172,131],[172,131],[172,135],[172,158],[172,119],[172,128],[172,103],[172,106],[172,144],[172,115],[172,139],[172,98],[172,135],[172,99],[172,115],[154,172],[172,132],[172,122],[172,73],[172,119],[172,97],[172,128],[172,159],[172,117]],
