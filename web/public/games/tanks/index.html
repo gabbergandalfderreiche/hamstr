@@ -561,14 +561,14 @@ const MAPS = [
     pal:{ dirt:['#b9784a','#965a38','#6d3f28','#472619'], crust:'#8fd16a', crustDark:'#4f9a45', speck:'rgba(255,230,210,.28)', outline:'#3b2414', smoke:'#fbeae0' } },
   { id:'tokyo', focus:.55, name:'Tokio-Dächer', info:'Dächer auf verschiedenen Höhen, tiefe Schluchten.', grav:420, wind:1, soft:1, fall:null, night:true,
     pal:{ dirt:['#4a3d78','#392f62','#2a2149','#191231'], crust:'#5fe6ff', crustDark:'#2776a8', speck:'rgba(255,214,120,.55)', outline:'#120b22', smoke:'#a99cc8' } },
-  { id:'farm',  name:'Mining-Farm', info:'Eis bricht leichter: größere Krater, starker Wind.', grav:420, wind:1.5, soft:1.25, fall:'snow', night:true,
-    pal:{ dirt:['#8fc7ea','#5f9fd0','#3d74a8','#234a78'], crust:'#ffffff', crustDark:'#b7def5', speck:'rgba(255,255,255,.4)', outline:'#10263f', smoke:'#e8f6ff' } },
-  { id:'mond',  name:'To the Moon', info:'Wenig Schwerkraft, kein Wind. Vorsichtig dosieren!', grav:215, wind:0, soft:1, fall:null, night:true,
-    pal:{ dirt:['#a9a6bd','#827f99','#5d5a75','#3a3750'], crust:'#e9e6f6', crustDark:'#9a97b3', speck:'rgba(40,36,60,.28)', outline:'#1a1728', smoke:'#d5d2e4' } },
-  { id:'vulkan', name:'Liquidations-Vulkan', info:'Die Lava steigt! Wer zu tief steht, wird liquidiert.', grav:420, wind:1, soft:1, fall:'ember', night:true, lava:true,
+  { id:'farm', focus:.52,  name:'Mining-Farm', info:'Eis bricht leichter: größere Krater, starker Wind.', grav:420, wind:1.5, soft:1.25, fall:'snow', night:true,
+    pal:{ dirt:['#7fa4ea','#5479cf','#3a59ab','#263d82'], crust:'#ffffff', crustDark:'#b7def5', speck:'rgba(255,255,255,.4)', outline:'#10263f', smoke:'#e8f6ff' } },
+  { id:'mond', focus:.62,  name:'To the Moon', info:'Wenig Schwerkraft, kein Wind. Vorsichtig dosieren!', grav:215, wind:0, soft:1, fall:null, night:true,
+    pal:{ dirt:['#9a90bb','#756b9c','#51487c','#322b58'], crust:'#e9e6f6', crustDark:'#9a97b3', speck:'rgba(40,36,60,.28)', outline:'#1a1728', smoke:'#d5d2e4' } },
+  { id:'vulkan', focus:.52, name:'Liquidations-Vulkan', info:'Die Lava steigt! Wer zu tief steht, wird liquidiert.', grav:420, wind:1, soft:1, fall:'ember', night:true, lava:true,
     pal:{ dirt:['#5a3436','#432529','#2f181c','#1b0c10'], crust:'#ff8a34', crustDark:'#a83618', speck:'rgba(255,120,50,.5)', outline:'#14070a', smoke:'#8a6a66' } },
 ];
-const PAINTED = ['tokyo'];   // e.g. ['fuji', 'tokyo'] -> assets/map-fuji.webp, assets/map-tokyo.webp
+const PAINTED = ['tokyo', 'vulkan', 'mond', 'farm'];   // e.g. ['fuji', 'tokyo'] -> assets/map-fuji.webp, assets/map-tokyo.webp
 const BACKDROP = {};
 for (const id of PAINTED) { const im = BACKDROP[id] = new Image(); im.onload = () => { if (MAP.id === id) renderSky(); }; im.src = `assets/map-${id}.webp`; }
 let MAP = MAPS[0], C = MAP.pal, GRAV = MAP.grav;
@@ -699,7 +699,7 @@ function genTerrain() {
     }
   } else if (MAP.id === 'vulkan') {  // one big cone in the middle, king of the hill
     hills(rnd(0.7, 0.74) * H, waves(4, 0.7));
-    const mid = rnd(0.42, 0.58) * W; bump(mid, H * 0.36, W * 0.15); bump(mid, -H * 0.1, W * 0.035);
+    const mid = rnd(0.42, 0.58) * W; bump(mid, H * 0.19, W * 0.15); bump(mid, -H * 0.06, W * 0.035);   // low enough to see the painted volcano behind it
   } else if (MAP.id === 'farm') {    // calm ice field with two sharp ridges
     hills(rnd(0.6, 0.68) * H, waves(4, 0.6));
     for (const p of [rnd(0.26, 0.4), rnd(0.6, 0.74)]) bump(p * W, rnd(80, 170), rnd(34, 60));
