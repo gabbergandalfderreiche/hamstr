@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800;900&family=Inter:wght@400;600;700&display=swap">
-<link rel="preload" as="image" href="assets/hamstr-idle.png">
+<link rel="preload" as="image" href="assets/hamsters.webp">
 <style>
   :root{
     --cream:#fff8ee; --peach:#fde4ce; --orange:#f7931a; --orange-d:#c9650a;
@@ -309,7 +309,7 @@
   <div id="touch">
     <div id="stick" aria-label="Joystick: in eine Richtung ziehen">
       <i class="ar u"></i><i class="ar d"></i><i class="ar l"></i><i class="ar r"></i>
-      <div id="knob"><img src="assets/hamstr-idle.png" alt=""></div>
+      <div id="knob"><img src="assets/hamstr-new.webp" alt=""></div>
     </div>
     <button id="tbomb" data-k="TBomb" aria-label="Bombe legen"><b>₿</b><small>BOOM</small></button>
   </div>
@@ -381,7 +381,7 @@
 
 <div class="ov hidden" id="pause">
   <div class="card res">
-    <img class="win" src="assets/yuki-happy.png" alt="" style="animation:none">
+    <img class="win" src="assets/yuki-cheer.webp" alt="" style="animation:none">
     <h2>Pause</h2>
     <p>Kurz Körner futtern.</p>
     <div class="full row">
@@ -422,7 +422,7 @@ const FONT = '"M PLUS Rounded 1c", ui-rounded, system-ui, sans-serif';
 const ROSTER = [
   { char:'hamstr', name:'Hamstr', color:'#f7931a', spawn:[1,1] },
   { char:'sora',   name:'Sora',   color:'#8b6cf0', spawn:[13,11] },
-  { char:'kuro',   name:'Kuro',   color:'#5b6170', spawn:[13,1] },
+  { char:'kuro',   name:'Kuro',   color:'#7a8296', spawn:[13,1] },
   { char:'yuki',   name:'Yuki',   color:'#ee8fa5', spawn:[1,11] },
 ];
 const DIFF = {
@@ -517,13 +517,9 @@ addEventListener('keydown', e => {
 // ======================================================================
 // Images
 // ======================================================================
-const IMG = {};
-for (const r of ROSTER) {
-  IMG[r.char] = {};
-  for (const pose of ['idle','happy','wink']) {
-    const im = new Image(); im.src = `assets/${r.char}-${pose}.png`; IMG[r.char][pose] = im;
-  }
-}
+// hamster sheet: rows = roster, columns = poses
+const HAM = new Image(); HAM.src = 'assets/hamsters.webp';
+const POSE = { stand:0, front:1, back:2, side:3, ko:4, cheer:5 };
 
 // ======================================================================
 // Audio (tiny synth)
@@ -1435,37 +1431,39 @@ function drawFlameTops() {
   }
 }
 
-// sprite with a dark sticker outline (built once per pose, after the image has loaded)
-const OPAD = 9, OUTCACHE = {};
-function outlined(char, pose) {
-  const id = char + pose;
+// pose with a light sticker rim, so every hamster stands out on the dark floor (built once per pose)
+const OPAD = 5, HS = 128, OUTCACHE = {};
+function hamster(char, col) {
+  const id = char + col;
   if (OUTCACHE[id]) return OUTCACHE[id];
-  const im = IMG[char][pose];
-  if (!im.complete || !im.naturalWidth) return null;
-  const S = 192, c = document.createElement('canvas'); c.width = c.height = S + OPAD*2;
-  const g = c.getContext('2d');
-  const sil = document.createElement('canvas'); sil.width = sil.height = S;
-  const sg = sil.getContext('2d'); sg.drawImage(im, 0, 0, S, S);
-  sg.globalCompositeOperation = 'source-in'; sg.fillStyle = artOK ? '#fff4e2' : OUTLINE; sg.fillRect(0, 0, S, S);
-  for (let a = 0; a < 16; a++) { const t = a / 16 * Math.PI * 2; g.drawImage(sil, OPAD + Math.cos(t)*7, OPAD + Math.sin(t)*7); }
-  g.drawImage(im, OPAD, OPAD, S, S);
+  if (!HAM.complete || !HAM.naturalWidth) return null;
+  const row = ROSTER.findIndex(r => r.char === char);
+  const c = document.createElement('canvas'); c.width = c.height = HS + OPAD*2;
+  const g = c.getContext('2d'), sil = document.createElement('canvas'); sil.width = sil.height = HS;
+  const sg = sil.getContext('2d'); sg.drawImage(HAM, col*HS, row*HS, HS, HS, 0, 0, HS, HS);
+  sg.globalCompositeOperation = 'source-in'; sg.fillStyle = '#fff4e2'; sg.fillRect(0, 0, HS, HS);
+  for (let a = 0; a < 16; a++) { const t = a / 16 * Math.PI * 2; g.drawImage(sil, OPAD + Math.cos(t)*3.5, OPAD + Math.sin(t)*3.5); }
+  g.drawImage(HAM, col*HS, row*HS, HS, HS, OPAD, OPAD, HS, HS);
   return OUTCACHE[id] = c;
 }
 function drawPlayer(p) {
   const pos = renderPos(p);
   const cx = (pos.x + .5) * T;
   const base = (pos.y + 1) * T - 8;
-  const pose = p.celebrate ? 'wink' : (p.blink > 0 || !p.alive) ? 'happy' : 'idle';
-  const im = IMG[p.char][pose], oc = outlined(p.char, pose);
-  const size = T * 1.18;
+  // two steps per tile; the second foot is the mirrored picture
+  const step = Math.floor(p.walk / Math.PI * 2) % 2 ? -1 : 1, side = !!p.dir[0], up = p.dir[1] < 0;
+  const pose = !p.alive ? 'ko' : p.celebrate ? 'cheer' : p.moving ? (side ? 'side' : up ? 'back' : 'front') : up && state === 'play' ? 'back' : 'stand';
+  const flip = !p.alive || p.celebrate ? 1 : side && p.moving ? (p.face < 0 ? -1 : 1) : p.moving ? step : 1;
+  const oc = hamster(p.char, POSE[pose]);
+  const size = T * 1.24;
   let bob = 0, sx = 1, sy = 1, rot = 0, alpha = 1;
-  if (p.moving) { bob = Math.abs(Math.sin(p.walk)) * 7; rot = Math.sin(p.walk) * 0.09; sx = 1 + Math.cos(p.walk*2)*0.04; sy = 1 - Math.cos(p.walk*2)*0.04; }
+  if (p.moving) { bob = Math.abs(Math.sin(p.walk * 2)) * 6; rot = Math.sin(p.walk) * 0.09; sx = 1 + Math.cos(p.walk*2)*0.04; sy = 1 - Math.cos(p.walk*2)*0.04; }
   else { sy = 1 + Math.sin(time * 3 + p.id) * 0.025; sx = 1 - Math.sin(time * 3 + p.id) * 0.015; }
   if (p.squash > 0) { sx *= 1 + p.squash * 0.12; sy *= 1 - p.squash * 0.12; }
   if (p.celebrate) { bob = Math.abs(Math.sin(time * 7)) * 18; }
   const sp = p.spawnT, el = sp < 1 ? 1 + Math.sin(sp * Math.PI) * 0.25 * (1 - sp) : 1;
   sx *= Math.min(1, sp * 1.6) * el; sy *= Math.min(1, sp * 1.6) * el;
-  if (!p.alive) { const d = Math.min(1, p.deadT / 1.2); rot = d * Math.PI * 3; sx *= 1 - d * 0.7; sy *= 1 - d * 0.7; bob = d * 40; alpha = 1 - Math.max(0, (p.deadT - 1) / 0.6); }
+  if (!p.alive) { const d = Math.min(1, p.deadT / .45); bob = Math.sin(d * Math.PI) * 26; rot = Math.sin(p.deadT * 9) * .07; sx = 1; sy = p.deadT > .45 && p.deadT < .6 ? .88 : 1; alpha = 1 - Math.max(0, (p.deadT - 1.1) / 0.5); }
   if (p.inv > 0 && Math.floor(time * 16) % 2) alpha *= 0.45;
 
   // shadow
@@ -1474,11 +1472,9 @@ function drawPlayer(p) {
 
   ctx.save();
   ctx.globalAlpha = Math.max(0, alpha);
-  if (!p.alive) { ctx.translate(cx, base - bob - size/2); ctx.rotate(rot); ctx.translate(0, size/2); }
-  else { ctx.translate(cx, base - bob); ctx.rotate(rot); }
-  ctx.scale(sx * (p.face < 0 ? -1 : 1), sy);
-  if (oc) { const k = size / 192; ctx.drawImage(oc, -size/2 - OPAD*k, -size - OPAD*k, oc.width*k, oc.height*k); }
-  else if (im.complete && im.naturalWidth) ctx.drawImage(im, -size/2, -size, size, size);
+  ctx.translate(cx, base - bob + 3); ctx.rotate(rot);
+  ctx.scale(sx * flip, sy);
+  if (oc) { const k = size / HS; ctx.drawImage(oc, -size/2 - OPAD*k, -size - OPAD*k, oc.width*k, oc.height*k); }
   else { ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(0, -size/2, size*.4, 0, Math.PI*2); ctx.fill(); }
   ctx.restore();
 
@@ -1500,7 +1496,7 @@ function drawPlayer(p) {
   }
   // name tag
   if (p.alive || p.deadT < 0.4) {
-    const ty = base - size - 2 - bob;
+    const ty = base - size + 2 - bob;
     ctx.font = `800 12px ${FONT}`;
     const tg = tagOf(p), label = tg === 'CPU' ? p.name : `${tg} · ${p.name}`;
     const w = ctx.measureText(label).width + 14;
@@ -1573,7 +1569,7 @@ const tagOf = p => p.bot ? 'CPU' : net.on ? (p.id === net.me ? 'DU' : 'FREUND') 
 function cardHTML(p, withStats = true) {
   const coins = Array.from({ length: WIN_TARGET }, (_, i) => `<i class="${i < wins[p.id] ? 'on' : ''}"></i>`).join('');
   return `<div class="pc ${p.alive || state === 'menu' ? '' : 'dead'}" style="border-color:${p.color}55">
-    <img src="assets/${p.char}-idle.png" alt="">
+    <img src="assets/${p.char}-${p.alive ? 'new' : 'ko'}.webp" alt="">
     <div><div class="nm">${p.name}<small style="background:${p.color}">${tagOf(p)}</small></div>
     ${withStats ? `<div class="st"><i class="pi" style="--x:5;--y:1"></i>${p.maxBombs} <i class="pi" style="--x:6;--y:1"></i>${p.range} <i class="pi" style="--x:0;--y:2"></i>${Math.round((p.speed-4)/0.5)+1}${p.shield ? ' <i class="pi" style="--x:1;--y:2"></i>' : ''}</div>` : ''}
     <div class="coins">${coins}</div></div></div>`;
@@ -1619,12 +1615,12 @@ function renderMenu() {
   store.set('hodlboom-settings', { selH, selB, selD, selS });
   const n = selH + selB;
   UI('lineup').innerHTML = ROSTER.slice(0, n).map((r, i) =>
-    `<figure><img src="assets/${r.char}-idle.png" alt="${r.name}">${r.name}<br><span style="color:${r.color}">${i < selH ? (selH === 1 ? 'Du' : (i+1)+'P') : 'CPU'}</span></figure>`).join('');
+    `<figure><img src="assets/${r.char}-new.webp" alt="${r.name}">${r.name}<br><span style="color:${r.color}">${i < selH ? (selH === 1 ? 'Du' : (i+1)+'P') : 'CPU'}</span></figure>`).join('');
 }
 
 function miniHTML(p, winner) {
   const coins = Array.from({ length: WIN_TARGET }, (_, i) => `<i class="${i < wins[p.id] ? 'on' : ''}"></i>`).join('');
-  return `<span class="mini ${winner === p ? 'won' : ''}"><img src="assets/${p.char}-idle.png" alt="">${p.name}<span class="coins">${coins}</span></span>`;
+  return `<span class="mini ${winner === p ? 'won' : ''}"><img src="assets/${p.char}-new.webp" alt="">${p.name}<span class="coins">${coins}</span></span>`;
 }
 let autoT = 0; const AUTO_NEXT = 6;
 function startMatch() { if (net.on) return; audio(); wins = [0,0,0,0]; beginMatch(); nextRound(); }
@@ -1646,7 +1642,7 @@ function showResult(winner, aliveCount) {
   if (state !== 'over') return;
   const champ = winner && wins[winner.id] >= WIN_TARGET;
   const you = winner && (net.on ? winner.id === net.me : !winner.bot);
-  UI('resImg').src = winner ? `assets/${winner.char}-wink.png` : 'assets/kuro-happy.png';
+  UI('resImg').src = winner ? `assets/${winner.char}-cheer.webp` : 'assets/kuro-ko.webp';
   if (winner) {
     UI('resTitle').innerHTML = champ ? `<span style="color:${winner.color}">${winner.name}</span> ist Champion!` : `<span style="color:${winner.color}">${winner.name}</span> holt die Runde!`;
     UI('resSub').textContent = champ ? (you ? 'Diamond Paws. Du hast den ganzen Bau gestapelt. 💎' : winner.bot ? 'Die CPU hodlt besser. Revanche?' : `${winner.name} hodlt besser. Revanche?`)
@@ -1850,7 +1846,7 @@ function renderLobby() {
   UI('seats').innerHTML = [0,1,2,3].map(i => {
     const r = ROSTER[i], human = net.peers.has(i), cpu = !human && net.fill;
     const who = i === net.me ? 'Du' : human ? (i === 0 ? 'Gastgeber' : 'Freund') : cpu ? 'CPU' : 'frei';
-    return `<div class="seat ${human ? 'on' : cpu ? '' : 'free'}" style="${human ? `border-color:${r.color}` : ''}"><img src="assets/${r.char}-${human ? 'happy' : 'idle'}.png" alt="">${r.name}<small style="color:${human ? r.color : 'inherit'}">${who}</small></div>`;
+    return `<div class="seat ${human ? 'on' : cpu ? '' : 'free'}" style="${human ? `border-color:${r.color}` : ''}"><img src="assets/${r.char}-${human ? 'cheer' : 'new'}.webp" alt="">${r.name}<small style="color:${human ? r.color : 'inherit'}">${who}</small></div>`;
   }).join('');
   for (const el of [UI('seats'), UI('roomLink').parentElement]) el.style.display = dead ? 'none' : '';
   UI('hostOpts').style.display = host ? '' : 'none';
