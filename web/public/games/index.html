@@ -231,7 +231,7 @@
   <button class="x" id="pdX" type="button" aria-label="Schließen" data-en-label="Close">✕</button>
   <h2 id="pdT">Sats sichern</h2>
   <div id="pdNone">
-    <p data-en="Right now your sats only live in this browser. With a secret code they are safe and with you on every device. &lt;b&gt;No email, no password.&lt;/b&gt;">Im Moment liegen deine Sats nur in diesem Browser. Mit einem geheimen Code sind sie sicher und auf jedem Gerät da. <b>Ohne E-Mail, ohne Passwort.</b></p>
+    <p data-en="Right now your sats, shop items and look only live in this browser. With a secret code they are safe and with you on every device. &lt;b&gt;No email, no password.&lt;/b&gt;">Im Moment liegen deine Sats, Shop-Sachen und dein Look nur in diesem Browser. Mit einem geheimen Code sind sie sicher und auf jedem Gerät da. <b>Ohne E-Mail, ohne Passwort.</b></p>
     <div class="b"><button class="main" id="pdNew" type="button" data-en="Create code">Code erstellen</button></div>
   </div>
   <div id="pdHas">
@@ -299,9 +299,9 @@
     $('pdForm').onsubmit=function(e){ e.preventDefault(); var v=$('pdIn').value.trim(); if(!v||!H()) return; msg(HL.t('Einen Moment …','One moment …'));
       H().open(v).then(function(x){ $('pdIn').value=''; open=fresh=false; draw(); msg(HL.t('Börse geöffnet!','Sats opened!')+(x?HL.t(' Deine '+HL.num(x)+' hier erspielten Sats sind dazugekommen.',' The '+HL.num(x)+' sats you earned here were added.'):'')); },fail); };
     $('pdOut').onclick=function(){ if(!sure){ sure=1; this.textContent=HL.t('Code notiert? Nochmal tippen zum Entfernen','Code written down? Tap again to remove'); return; } H().forget().then(function(){ sure=0; pd.close(); draw(); },fail); };
-    addEventListener('hamstr-purse',draw); addEventListener('hamstr-lang',function(){ msg(''); sure=0; draw(); }); addEventListener('load',draw); draw();
+    addEventListener('hamstr-purse',draw); addEventListener('hamstr-lang',function(){ msg(''); sure=0; draw(); }); addEventListener('load',function(){ draw(); if(location.hash==='#code'){ history.replaceState(null,'',location.pathname); $('safe').click(); } }); draw();
   })();
 </script>
-<script src="/games/purse.js?v=1" defer></script>
+<script src="/games/purse.js?v=2" defer></script>
 </body>
 </html>

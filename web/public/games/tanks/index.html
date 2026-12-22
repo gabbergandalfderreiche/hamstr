@@ -139,7 +139,8 @@
   @keyframes pop{from{transform:scale(.9);opacity:0}}
   .menu{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:18px;align-items:center;padding:clamp(14px,3vh,30px)}
   .card.menu{position:relative}
-  .exit{position:absolute;top:12px;left:14px;z-index:3;display:inline-flex;align-items:center;gap:6px;font:800 13.5px var(--f-round);color:var(--muted);
+  .exits{position:absolute;top:12px;left:14px;z-index:3;display:flex;gap:6px}
+  .exit{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;font:800 13.5px var(--f-round);color:var(--muted);
     text-decoration:none;background:var(--seg);border-radius:999px;padding:6px 12px 6px 10px;transition:color .15s,transform .1s}
   .exit:hover{color:var(--ink);transform:translateX(-2px)}
   .exit kbd{font:700 10.5px var(--f-body);border:1px solid currentColor;border-radius:5px;padding:0 4px;opacity:.6}
@@ -258,7 +259,7 @@
   @media (max-width:860px){ .pc .nm{display:none} }
   @media (max-width:760px){
     .menu{grid-template-columns:1fr;text-align:center;gap:4px}
-    .exit{position:static;justify-self:start;margin-bottom:2px}
+    .exits{position:static;justify-self:start;margin-bottom:2px}
     .hero img{aspect-ratio:auto;height:min(150px,18vh)}
     .tag{margin-inline:auto}
     .opt{justify-content:center}.opt label{width:auto}
@@ -375,7 +376,9 @@
   @media (max-height:560px) and (orientation:landscape){ .arh{flex:none;display:block;text-align:center}.arh b::before{display:inline;font-size:13px}.arh b::after{font-size:11px;margin-left:3px} }
   @media (max-width:365px){ .brand b{display:none} }
   @media (pointer:coarse) and (min-width:561px) and (min-height:561px){ .cg button{width:52px;height:50px;font-size:22px} #fire{min-height:58px;padding:0 34px} }
+  @media (max-width:430px){.brand b{display:none}}
 </style>
+<script src="/games/look.js?v=1"></script>
 <script>
   // theme before first paint (shared with /games)
   (function(){try{var t=localStorage.getItem('hamstr-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}})();
@@ -433,7 +436,7 @@
 
 <div class="ov" id="menu">
   <div class="card menu">
-    <a class="exit" href="/games" title="Zurück zur Spiele-Übersicht">← Alle Spiele <kbd>Esc</kbd></a>
+    <div class="exits"><a class="exit" href="/games" title="Zurück zur Spiele-Übersicht">← Alle Spiele <kbd>Esc</kbd></a><a class="exit" href="/games/shop" title="Hamster wählen und anziehen">👕 Dein Look</a></div>
     <div class="hero"><img src="assets/thumb.webp" alt="" width="800" height="500"></div>
     <div>
       <h1 class="title">TANK <em>THE DIP!</em></h1>
@@ -747,7 +750,10 @@ function setWorld(dims) {
 let terrainDirty = true, turnN = 0;
 let bot = null;
 // online (see "Online" below): the host's browser runs the match, guests mirror it
-const net = { on:false, host:false, me:0, code:'', ws:null, dead:false, peers:new Set(), bots:1, fx:[], sendT:0, fired:false, lastAim:'', aimT:0, beat:0, sendHm:false, lastSnapAt:0, lastStep:0 };
+const net = { on:false, host:false, me:0, code:'', ws:null, dead:false, peers:new Set(), bots:1, looks:{}, fx:[], sendT:0, fired:false, lastAim:'', aimT:0, beat:0, sendHm:false, lastSnapAt:0, lastStep:0 };
+// looks: who plays which hamster (free choice in the shop), seat i keeps its place on the field
+const lookOf = i => net.on ? (i === net.me ? HLook.mine() : net.looks[i] || null) : i === 0 ? HLook.mine() : null;
+const castOf = seats => { const c = HLook.cast(seats.map(s => ({ i:s.i, look: s.bot ? null : lookOf(s.i) }))); return i => ROSTER.find(r => r.char === c[i]); };
 const isGuest = () => net.on && !net.host;
 const recFx = (...a) => { if (net.on && net.host) net.fx.push(a); };
 // is this tank steered from this device?
@@ -985,7 +991,8 @@ function newMatch() {
     seats = [...humans.map(i => ({ r:ROSTER[i], i, bot:false })), ...free.map(i => ({ r:ROSTER[i], i, bot:true }))].sort((a, b) => a.i - b.i);
   } else seats = ROSTER.slice(0, selH + selB).map((r, i) => ({ r, i, bot: i >= selH }));
   rounds = net.on ? 1 : selR; roundNo = 0;
-  tanks = seats.map(({ r, i, bot }) => mkTank(r, i, bot, W / 2, net.on && !bot ? i : -1));
+  const who = castOf(seats);
+  tanks = seats.map(({ i, bot }) => mkTank(who(i), i, bot, W / 2, net.on && !bot ? i : -1, bot ? null : lookOf(i)));
   // stakes: only solo vs bots (several players on one device would share one wallet)
   stake = selH === 1 && !net.on ? selS : 0;
   pot = 0; earned = 0;
@@ -1032,8 +1039,8 @@ function endRound(winner) {
   setTimeout(() => { if (state === 'over' && !visible('menu')) openShop(winner); }, 1300);
 }
 
-function mkTank(r, i, bot, x, peer) {
-  return { id:i, char:r.char, name:r.name, color:r.color, bot, peer, x, y:groundAt(x), vy:0, falling:false, fallFrom:0,
+function mkTank(r, i, bot, x, peer, look) {
+  return { id:i, look: look || null, char:r.char, name:r.name, color:r.color, bot, peer, x, y:groundAt(x), vy:0, falling:false, fallFrom:0,
     hp:100, shownHp:100, maxHp:100, alive:true, angle: x < W / 2 ? 50 : 130, power:60, fuel:FUEL, fuelMax:FUEL, wsel:'sat',
     ammo: Object.fromEntries(WEAPONS.map(w => [w.id, rounds > 1 ? (START_MULTI[w.id] || 0) : w.n])), dmgDealt:0,
     tokens:START_TOK, wins:0, tDmg:0, rDmg:0, rKills:0, shield:0, shieldNext:0, chutes:0, chute:false, lastBy:null, gain:0, hurtT:0, deadT:0, tag: bot ? 'CPU' : (selH === 1 ? 'DU' : `${i+1}P`) };
@@ -1319,7 +1326,7 @@ function killTank(t) {
   blasts.push({ x:t.x, y:t.y - 16 * TS, r:50, t:0, max:0.7 });
   carve(t.x, t.y, 30);
   for (let i = 0; i < 24; i++) { const a = rnd(0, Math.PI * 2), sp = rnd(100, 360); particles.push({ k:'spark', x:t.x, y:t.y - 14, vx:Math.cos(a) * sp, vy:Math.sin(a) * sp - 120, life:rnd(.5,1), max:1, size:rnd(4,8), color:pick([t.color, '#fff3b0', '#ffd36b']), g:500 }); }
-  particles.push({ k:'flyer', x:t.x, y:t.y - 30, vx:rnd(-120, 120), vy:-520, rot:0, vr:rnd(-8, 8), life:2.2, max:2.2, img:IMG[`${t.char}-ko`], g:700 });
+  particles.push({ k:'flyer', x:t.x, y:t.y - 30, vx:rnd(-120, 120), vy:-520, rot:0, vr:rnd(-8, 8), life:2.2, max:2.2, img:IMG[`${t.char}-ko`], look:t.look, g:700 });
   text(t.x, t.y - 80, 'REKT!', t.color);
   shake = Math.min(20, shake + 10);
   sfx('die'); sfx('boom', 0.8);
@@ -1599,13 +1606,13 @@ function drawTankExtras(t) {
   }
 }
 // painted tank: barrel behind, hamster in the hatch, hull in front. false = atlas not loaded yet
-function tankSprite(g, char, angleDeg, tilt, recoil, alive, pose, bob) {
+function tankSprite(g, char, angleDeg, tilt, recoil, alive, pose, bob, look) {
   if (!atlasOk()) return false;
   const hull = 'hull' + Math.max(0, ROSTER.findIndex(r => r.char === char));
   if (!alive) { spr(g, 'wreck', 0, -24, 66); return true; }
   // the hamster leans away from the barrel, so you always see where it points
   const im = IMG[`${char}-${pose}`], lean = -8 * Math.cos(angleDeg * Math.PI / 180), k = pose === 'cheer' ? 1.12 : 1;
-  if (im && im.complete) g.drawImage(im, lean - 22 * k, -67 - (k - 1) * 56 + bob, 44 * k, 44 * k);
+  if (im && im.complete) { g.drawImage(im, lean - 22 * k, -67 - (k - 1) * 56 + bob, 44 * k, 44 * k); HLook.wear(g, look, pose, lean - 22 * k, -67 - (k - 1) * 56 + bob, 44 * k); }
   g.save(); g.translate(0, -PIVOT_Y); g.rotate(-tilt - angleDeg * Math.PI / 180);
   const bw = BARREL + 6; spr(g, 'barrel', bw / 2 - 4 - recoil, 0, bw); g.restore();
   spr(g, hull, 0, -20, 62);
@@ -1622,7 +1629,7 @@ function drawTank(t) {
   ctx.globalAlpha = t.alive ? 1 : Math.max(0, 1 - t.deadT * 0.6);
   const body = t.alive ? t.color : '#6b625b';
   const pose = state === 'over' ? 'cheer' : t.hurtT > 0 ? 'ko' : 'new';
-  if (tankSprite(ctx, t.char, t.angle, tilt, (t.recoil || 0) * 6, t.alive, pose, Math.sin(time * 4 + t.id) * 1.5)) {
+  if (tankSprite(ctx, t.char, t.angle, tilt, (t.recoil || 0) * 6, t.alive, pose, Math.sin(time * 4 + t.id) * 1.5, t.look)) {
     ctx.restore(); ctx.globalAlpha = 1;
     if (t.alive) drawTankLabel(t);
     return;
@@ -1659,7 +1666,7 @@ function drawTank(t) {
 }
 function drawTankLabel(t) {
   // hp bar + name
-  const by = t.y - 108, lk = clamp(pxK() * .82, 1, 1.75);
+  const by = t.y - 108 - (t.look && t.look.head ? 12 : 0), lk = clamp(pxK() * .82, 1, 1.75);
   ctx.save(); ctx.translate(t.x, by + 13); ctx.scale(lk, lk); ctx.translate(-t.x, -by - 13);
   ctx.font = `800 12px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
   const tg = tagOf(t), label = tg === 'CPU' ? t.name : `${tg} · ${t.name}`, lw = ctx.measureText(label).width + 14;
@@ -1711,7 +1718,9 @@ const SHOT_SPR = { sat:['sat', 34, 'dir'], shower:['coin', 15, 'spin'], halfling
   roll:['coin', 22, 'spin'], whale:['whale', 38, 'up'], airdrop:['airdrop', 44, 'up'], liq:['liq', 44, 'nose'], rug:['rug', 36, 'dir'], pump:['pump', 30, 'up'], tele:['tele', 32, 'spin'] };
 function drawShot(s) {
   // trail
-  if (!s.rolling) {
+  const who = s.owner || cur, own = who && who.look && who.look.trail;
+  if (own && !s.rolling) { const q = []; for (let i = Math.max(0, s.trail.length - 28); i < s.trail.length; i += 2) q.push([s.trail[i], s.trail[i + 1]]); HLook.trail(ctx, own, q, 13); }
+  else if (!s.rolling) {
     ctx.strokeStyle = s.w.id === 'tele' ? 'rgba(180,140,255,.6)' : 'rgba(255,211,107,.55)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
     ctx.beginPath(); for (let i = 0; i < s.trail.length; i += 2) ctx.lineTo(s.trail[i], s.trail[i + 1]); ctx.stroke();
   }
@@ -1758,7 +1767,7 @@ function drawParticles() {
       ctx.globalAlpha = Math.min(1, a * 3); spr(ctx, 'dirt', q.x, q.y, q.size, q.rot);
     } else if (q.k === 'flyer') {
       ctx.globalAlpha = Math.min(1, a * 2);
-      if (q.img && q.img.complete) { ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.rot); ctx.drawImage(q.img, -34, -34, 68, 68); ctx.restore(); }
+      if (q.img && q.img.complete) { ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.rot); ctx.drawImage(q.img, -34, -34, 68, 68); HLook.wear(ctx, q.look, 'ko', -34, -34, 68); ctx.restore(); }
     } else {
       ctx.globalAlpha = a; ctx.fillStyle = q.color;
       if (q.k === 'dirt') ctx.fillRect(q.x - q.size / 2, q.y - q.size / 2, q.size, q.size);
@@ -1844,7 +1853,7 @@ let hudSig = '';
 function cardHTML(t) {
   const hpk = Math.max(0, t.hp);
   return `<div class="pc ${t.alive ? '' : 'dead'} ${t === cur && t.alive ? 'turn' : ''}" style="border-color:${t.color}66">
-    <img src="../hodl-boom/assets/${t.char}-${t.alive ? 'new' : 'ko'}.webp" alt="">
+    <img ${HLook.attr({ ...t.look, c:t.char }, t.alive ? 'new' : 'ko')} alt="">
     <div><div class="nm">${t.name}<small style="background:${t.color}">${tagOf(t)}</small>${rounds > 1 ? `<span class="stars">${'★'.repeat(t.wins) || '☆'}</span>` : ''}</div>
     <div class="hp"><b style="width:${Math.min(100, hpk / (t.maxHp || 100) * 100)}%;background:${hpk > 50 ? '#5cbf6a' : hpk > 25 ? '#f7b733' : '#e53935'}"></b></div></div></div>`;
 }
@@ -1961,7 +1970,7 @@ function showShopFor(t) {
   shopT = t; shopUndo = []; shopTab = 'w';
   const solo = selH === 1, w = shopWinner, who = solo ? 'Du' : t.name;
   UI('shImg').hidden = solo;
-  UI('shImg').src = `../hodl-boom/assets/${t.char}-${w === t ? 'cheer' : 'new'}.webp`;
+  HLook.put(UI('shImg'), { ...t.look, c:t.char }, w === t ? 'cheer' : 'new');
   UI('shImg').style.borderColor = t.color;
   UI('shRound').textContent = `Runde ${roundNo} von ${rounds} vorbei`;
   UI('shTitle').textContent = solo ? 'Waffen-Shop' : `${t.name} kauft ein`;
@@ -2047,7 +2056,7 @@ function endMatch(winner) {
   if (you && solo) pay += pot;
   if (paid && pay > 0) wallet.add(pay);
   setTimeout(() => {
-    UI('resImg').src = winner ? `../hodl-boom/assets/${winner.char}-cheer.webp` : '../hodl-boom/assets/kuro-ko.webp';
+    HLook.put(UI('resImg'), winner ? { ...winner.look, c:winner.char } : { c:'kuro' }, winner ? 'cheer' : 'ko');
     if (winner) {
       UI('resTitle').innerHTML = `<span style="color:${winner.color}">${winner.name}</span> ${you && (solo || net.on) ? 'gewinnt, das bist du!' : 'gewinnt!'}`;
       UI('resSub').textContent = you ? (paid ? 'Dip gekauft, Gegner getankt. Sauber gezielt.' : 'Letzter Panzer im Feld.')
@@ -2140,7 +2149,7 @@ const aimBody = () => ({ a:+cur.angle.toFixed(2), p:+cur.power.toFixed(2), w:cur
 function joinRoom(code) {
   leaveRoom(true);
   audio();
-  Object.assign(net, { on:true, host:false, me:-1, code, dead:false, peers:new Set(), fx:[], sendT:0, fired:false, lastAim:'', lastSnapAt:0 });
+  Object.assign(net, { on:true, host:false, me:-1, code, dead:false, peers:new Set(), looks:{}, fx:[], sendT:0, fired:false, lastAim:'', lastSnapAt:0 });
   history.replaceState(null, '', roomUrl(code));
   ['menu','result','pause'].forEach(id => UI(id).classList.add('hidden'));
   UI('lobby').classList.remove('hidden');
@@ -2180,7 +2189,7 @@ function onNet(m) {
     case 'welcome':
       net.me = m.id; net.host = m.host;
       if (net.host) { net.peers = new Set([m.id]); lobbyStatus(''); hostBroadcastLobby(); }
-      else lobbyStatus('Verbunden. Warte, bis der Gastgeber startet …');
+      else { lobbyStatus('Verbunden. Warte, bis der Gastgeber startet …'); netSend({ t:'look', l: HLook.mine() }); }
       renderLobby();
       break;
     case 'full': lostConnection('Der Raum ist schon voll, es passen 4 Hamster rein.'); break;
@@ -2192,7 +2201,7 @@ function onNet(m) {
       if (state !== 'menu' && tanks.length) hostSendRound(m.id); // late joiners watch and play from the next match
       break;
     case 'leave': {
-      net.peers.delete(m.id);
+      net.peers.delete(m.id); delete net.looks[m.id];
       const t = tanks.find(q => q.peer === m.id && !q.bot);
       if (t && state !== 'menu') {
         t.bot = true;
@@ -2209,7 +2218,7 @@ function onNet(m) {
     // ---- guest side
     case 'lobby':
       if (net.host) break;
-      net.peers = new Set(m.peers); net.bots = m.bots;
+      net.peers = new Set(m.peers); net.bots = m.bots; net.looks = m.looks || {};
       renderLobby();
       break;
     case 'round': if (!net.host) applyRound(m); break;
@@ -2219,6 +2228,7 @@ function onNet(m) {
 }
 
 function hostGuestMsg(from, g) {
+  if (g.t === 'look' && net.peers.has(from)) { net.looks[from] = HLook.clean(g.l); hostBroadcastLobby(); }
   if ((g.t === 'a' || g.t === 'f') && state === 'aim' && cur && !cur.bot && cur.peer === from) {
     if (isFinite(g.a)) cur.angle = clamp(+g.a, 0, 180);
     if (isFinite(g.p)) cur.power = clamp(+g.p, 5, 100);
@@ -2246,10 +2256,11 @@ function renderLobby() {
     ? 'Schick deinen Freunden diesen Link. Wer ihn öffnet, landet direkt in deinem Panzer-Lager. Bis zu 4 Hamster.'
     : 'Du bist im Raum. Der Gastgeber startet das Spiel.';
   const { cpu, total } = seatInfo();
+  const cast = castOf([0,1,2,3].map(i => ({ i, bot: !net.peers.has(i) })));
   UI('seats').innerHTML = [0,1,2,3].map(i => {
-    const r = ROSTER[i], human = net.peers.has(i), bot = !human && cpu.has(i);
+    const r = cast(i), human = net.peers.has(i), bot = !human && cpu.has(i);
     const who = i === net.me ? 'Du' : human ? (i === 0 ? 'Gastgeber' : 'Freund') : bot ? 'CPU' : 'frei';
-    return `<div class="seat ${human ? 'on' : bot ? '' : 'free'}" style="${human ? `border-color:${r.color}` : ''}"><img src="../hodl-boom/assets/${r.char}-${human ? 'cheer' : 'new'}.webp" alt="">${r.name}<small style="color:${human ? r.color : 'inherit'}">${who}</small></div>`;
+    return `<div class="seat ${human ? 'on' : bot ? '' : 'free'}" style="${human ? `border-color:${r.color}` : ''}"><img ${HLook.attr({ ...(human ? lookOf(i) : null), c:r.char }, human ? 'cheer' : 'new')} alt="">${r.name}<small style="color:${human ? r.color : 'inherit'}">${who}</small></div>`;
   }).join('');
   for (const el of [UI('seats'), UI('roomLink').parentElement]) el.style.display = dead ? 'none' : '';
   UI('hostOpts').style.display = host ? '' : 'none';
@@ -2263,7 +2274,7 @@ function renderLobby() {
   }
 }
 function hostBroadcastLobby() {
-  netSend({ t:'lobby', peers:[...net.peers], bots:net.bots, started: state !== 'menu' });
+  netSend({ t:'lobby', peers:[...net.peers], bots:net.bots, looks:{ ...net.looks, [net.me]: HLook.mine() }, started: state !== 'menu' });
   renderLobby();
 }
 function hostStart() {
@@ -2284,7 +2295,7 @@ function snapBody() {
 }
 const heightsOut = () => Array.from(heights, h => Math.round(h * 10) / 10);
 function hostSendRound(to) {
-  const body = { t:'round', W, H, map:MAP.id, order, tl: tanks.map(t => [t.id, t.bot ? 1 : 0, t.peer]), ...snapBody(), hm: heightsOut() };
+  const body = { t:'round', W, H, map:MAP.id, order, tl: tanks.map(t => [t.id, t.bot ? 1 : 0, t.peer, t.char, t.look]), ...snapBody(), hm: heightsOut() };
   netSend(to === undefined ? body : { to, ...body });
 }
 
@@ -2293,7 +2304,7 @@ function applyRound(m) {
   crates = []; lap = 1; lavaY = shownLava = m.lv ?? 1e4;
   for (let i = 0; i < W; i++) heights[i] = m.hm[i];
   rounds = 1; roundNo = 1;
-  tanks = m.tl.map(([id, b, peer]) => mkTank(ROSTER[id], id, !!b, W / 2, peer));
+  tanks = m.tl.map(([id, b, peer, char, look]) => mkTank(ROSTER.find(r => r.char === char) || ROSTER[id], id, !!b, W / 2, peer, look ? HLook.clean(look) : null));
   order = m.order; shots = []; particles = []; blasts = []; earned = 0; stake = 0; pot = 0; turnN = -1; cur = null;
   terrainDirty = true; renderTerrain();
   ['menu','result','pause','lobby','shop'].forEach(id => UI(id).classList.add('hidden'));
@@ -2445,6 +2456,6 @@ initOnline();
 requestAnimationFrame(loop);
 })();
 </script>
-<script src="/games/purse.js?v=1" defer></script>
+<script src="/games/purse.js?v=2" defer></script>
 </body>
 </html>

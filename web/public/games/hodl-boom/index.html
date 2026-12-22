@@ -121,7 +121,8 @@
   @keyframes pop{from{transform:scale(.9);opacity:0}}
   .menu{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:18px;align-items:center;padding:clamp(14px,3vh,30px)}
   .card.menu{position:relative}
-  .exit{position:absolute;top:12px;left:14px;z-index:3;display:inline-flex;align-items:center;gap:6px;font:800 13.5px var(--f-round);color:var(--muted);
+  .exits{position:absolute;top:12px;left:14px;z-index:3;display:flex;gap:6px}
+  .exit{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;font:800 13.5px var(--f-round);color:var(--muted);
     text-decoration:none;background:var(--seg);border-radius:999px;padding:6px 12px 6px 10px;transition:color .15s,transform .1s}
   .exit:hover{color:var(--ink);transform:translateX(-2px)}
   .exit kbd{font:700 10.5px var(--f-body);border:1px solid currentColor;border-radius:5px;padding:0 4px;opacity:.6}
@@ -189,7 +190,7 @@
 
   @media (max-width:760px){
     .menu{grid-template-columns:1fr;text-align:center;gap:4px}
-    .exit{position:static;justify-self:start;margin-bottom:2px}
+    .exits{position:static;justify-self:start;margin-bottom:2px}
     .hero img{aspect-ratio:auto;height:min(150px,18vh)}
     .tag{margin-inline:auto}
     .opt{justify-content:center}.opt label{width:auto}
@@ -303,7 +304,10 @@
   @media (max-width:720px){.how{grid-template-columns:1fr}}
   footer{position:relative;z-index:1;text-align:center;font:600 12px var(--f-body);color:var(--muted);padding:14px 0 26px}
   @media (max-width:365px){ .brand b{display:none} }
+  @media (max-width:430px){.brand b{display:none}}
+  @media (max-width:360px){.pc{min-width:0;overflow:hidden}}
 </style>
+<script src="/games/look.js?v=1"></script>
 <script>
   // theme before first paint (shared with /games)
   (function(){try{var t=localStorage.getItem('hamstr-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}})();
@@ -364,7 +368,7 @@
 
 <div class="ov" id="menu">
   <div class="card menu">
-    <a class="exit" href="/games" title="Zurück zur Spiele-Übersicht">← Alle Spiele <kbd>Esc</kbd></a>
+    <div class="exits"><a class="exit" href="/games" title="Zurück zur Spiele-Übersicht">← Alle Spiele <kbd>Esc</kbd></a><a class="exit" href="/games/shop" title="Hamster wählen und anziehen">👕 Dein Look</a></div>
     <div class="hero"><img src="assets/thumb.webp" alt="" width="800" height="500"></div>
     <div>
       <h1 class="title">HODL <em>BOOM!</em></h1>
@@ -558,7 +562,10 @@ let grid, crateKind, pupGrid, flameGrid, iceGrid, bombs, players, particles, exp
 let state = 'menu';   // menu | intro | play | over
 let camX = 0;
 // online state (friend link). host = runs the game in this browser; guests only draw what the host sends.
-const net = { on:false, host:false, me:0, code:'', ws:null, dead:false, peers:new Set(), fill:true, inputs:{}, fx:[], sendT:0, lastIn:'', bombN:0, started:false, lastTick:99 };
+const net = { on:false, host:false, me:0, code:'', ws:null, dead:false, peers:new Set(), fill:true, inputs:{}, looks:{}, fx:[], sendT:0, lastIn:'', bombN:0, started:false, lastTick:99 };
+// looks: who plays which hamster (free choice in the shop), seat i keeps its place on the field
+const lookOf = i => net.on ? (i === net.me ? HLook.mine() : net.looks[i] || null) : i === 0 ? HLook.mine() : null;
+const castOf = seats => { const c = HLook.cast(seats.map(s => ({ i:s.i, look: s.bot ? null : lookOf(s.i) }))); return i => ROSTER.find(r => r.char === c[i]); };
 const isGuest = () => net.on && !net.host;
 const recFx = (...a) => { if (net.on && net.host) net.fx.push(a); };
 let paused = false, time = 0, roundT = 0, introT = 0, shake = 0, hitstop = 0;
@@ -1026,9 +1033,10 @@ function newRound() {
     ? [0,1,2,3].filter(i => net.peers.has(i) || net.fill).map(i => ({ i, bot: !net.peers.has(i), remote: i !== net.me && net.peers.has(i) }))
     : Array.from({ length: selH + selB }, (_, i) => ({ i, bot: i >= selH, remote: false }));
   players = [];
+  const who = castOf(seats);
   for (const { i, bot, remote } of seats) {
-    const r = ROSTER[i];
-    players.push({ remote,
+    const r = { ...who(i), spawn:ROSTER[i].spawn };
+    players.push({ remote, look: bot ? null : lookOf(i),
       id:i, char:r.char, name:r.name, color:r.color, tag: bot ? 'CPU' : (selH === 1 ? 'DU' : `${i+1}P`),
       x:r.spawn[0], y:r.spawn[1], tx:r.spawn[0], ty:r.spawn[1], prog:0, moving:false,
       dir:[0,1], face: r.spawn[0] > 7 ? -1 : 1, speed:4, maxBombs:MAP.bombs || 1, range:MAP.range || 2, shield:false, inv:0, push:false, kick:false, toss:false,
@@ -1727,18 +1735,19 @@ function drawFlameTops() {
 }
 
 // pose with a light sticker rim, so every hamster stands out on the dark floor (built once per pose)
-const OPAD = 5, HS = 128, OUTCACHE = {};
-function hamster(char, col) {
-  const id = char + col;
+const OPAD = 5, OTOP = 46, OSIDE = 30, HS = 128, OUTCACHE = {};
+function hamster(char, col, look) {
+  const id = char + col + (look ? [look.head, look.face, look.neck].join() : '');
   if (OUTCACHE[id]) return OUTCACHE[id];
   if (!HAM.complete || !HAM.naturalWidth) return null;
   const row = ROSTER.findIndex(r => r.char === char);
-  const c = document.createElement('canvas'); c.width = c.height = HS + OPAD*2;
-  const g = c.getContext('2d'), sil = document.createElement('canvas'); sil.width = sil.height = HS;
-  const sg = sil.getContext('2d'); sg.drawImage(HAM, col*HS, row*HS, HS, HS, 0, 0, HS, HS);
-  sg.globalCompositeOperation = 'source-in'; sg.fillStyle = '#fff4e2'; sg.fillRect(0, 0, HS, HS);
+  const c = document.createElement('canvas'); c.width = HS + OPAD*2 + OSIDE*2; c.height = HS + OPAD*2 + OTOP;
+  const g = c.getContext('2d'), sil = document.createElement('canvas'), pic = document.createElement('canvas'); sil.width = pic.width = HS + OSIDE*2; sil.height = pic.height = HS + OTOP;
+  const pg = pic.getContext('2d'); pg.drawImage(HAM, col*HS, row*HS, HS, HS, OSIDE, OTOP, HS, HS); HLook.wear(pg, look, Object.keys(POSE)[col], OSIDE, OTOP, HS);
+  const sg = sil.getContext('2d'); sg.drawImage(pic, 0, 0);
+  sg.globalCompositeOperation = 'source-in'; sg.fillStyle = '#fff4e2'; sg.fillRect(0, 0, HS + OSIDE*2, HS + OTOP);
   for (let a = 0; a < 16; a++) { const t = a / 16 * Math.PI * 2; g.drawImage(sil, OPAD + Math.cos(t)*3.5, OPAD + Math.sin(t)*3.5); }
-  g.drawImage(HAM, col*HS, row*HS, HS, HS, OPAD, OPAD, HS, HS);
+  g.drawImage(pic, OPAD, OPAD);
   return OUTCACHE[id] = c;
 }
 function drawPlayer(p) {
@@ -1749,7 +1758,13 @@ function drawPlayer(p) {
   const step = Math.floor(p.walk / Math.PI * 2) % 2 ? -1 : 1, side = !!p.dir[0], up = p.dir[1] < 0;
   const pose = !p.alive ? 'ko' : p.celebrate ? 'cheer' : p.moving ? (side ? 'side' : up ? 'back' : 'front') : up && state === 'play' ? 'back' : 'stand';
   const flip = !p.alive || p.celebrate ? 1 : side && p.moving ? (p.face < 0 ? -1 : 1) : p.moving ? step : 1;
-  const oc = hamster(p.char, POSE[pose]);
+  const oc = hamster(p.char, POSE[pose], p.look);
+  if (p.look && p.look.trail) {      // only a picture, every device draws it from the positions it sees
+    const q = p.tr || (p.tr = []), l = q[q.length - 1], y = base - 18;
+    if (l && Math.hypot(l[0] - cx, l[1] - y) > T * 1.6) q.length = 0;          // portal
+    if (!l || Math.hypot(l[0] - cx, l[1] - y) > 9) { q.push([cx, y]); p.trT = time; } else if (time - (p.trT || 0) > .12 && q.length) { q.shift(); p.trT = time - .09; }
+    if (q.length > 11) q.shift(); if (p.alive) HLook.trail(ctx, p.look.trail, [...q, [cx, y]], 24);
+  }
   const size = T * 1.24;
   let bob = 0, sx = 1, sy = 1, rot = 0, alpha = 1;
   if (p.moving) { bob = Math.abs(Math.sin(p.walk * 2)) * 6; rot = Math.sin(p.walk) * 0.09; sx = 1 + Math.cos(p.walk*2)*0.04; sy = 1 - Math.cos(p.walk*2)*0.04; }
@@ -1769,7 +1784,7 @@ function drawPlayer(p) {
   ctx.globalAlpha = Math.max(0, alpha);
   ctx.translate(cx, base - bob + 3); ctx.rotate(rot);
   ctx.scale(sx * flip, sy);
-  if (oc) { const k = size / HS; ctx.drawImage(oc, -size/2 - OPAD*k, -size - OPAD*k, oc.width*k, oc.height*k); }
+  if (oc) { const k = size / HS; ctx.drawImage(oc, -size/2 - (OPAD + OSIDE)*k, -size - (OPAD + OTOP)*k, oc.width*k, oc.height*k); }
   else { ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(0, -size/2, size*.4, 0, Math.PI*2); ctx.fill(); }
   ctx.restore();
 
@@ -1791,7 +1806,7 @@ function drawPlayer(p) {
   }
   // name tag
   if (p.alive || p.deadT < 0.4) {
-    const ty = base - size + 2 - bob;
+    const ty = base - size + 2 - bob - (p.look && p.look.head ? 16 : 0);
     ctx.font = `800 12px ${FONT}`;
     const tg = tagOf(p), label = tg === 'CPU' ? p.name : `${tg} · ${p.name}`;
     const w = ctx.measureText(label).width + 14;
@@ -1879,7 +1894,7 @@ const tagOf = p => p.bot ? 'CPU' : net.on ? (p.id === net.me ? 'DU' : 'FREUND') 
 function cardHTML(p, withStats = true) {
   const coins = Array.from({ length: WIN_TARGET }, (_, i) => `<i class="${i < wins[p.id] ? 'on' : ''}"></i>`).join('');
   return `<div class="pc ${p.alive || state === 'menu' ? '' : 'dead'}" style="border-color:${p.color}55">
-    <img src="assets/${p.char}-${p.alive ? 'new' : 'ko'}.webp" alt="">
+    <img ${HLook.attr({ ...p.look, c:p.char }, p.alive ? 'new' : 'ko')} alt="">
     <div><div class="nm">${p.name}<small style="background:${p.color}">${tagOf(p)}</small></div>
     ${withStats ? `<div class="st"><i class="pi" style="--x:5;--y:1"></i>${p.maxBombs} <i class="pi" style="--x:6;--y:1"></i>${p.range} <i class="pi" style="--x:0;--y:2"></i>${Math.round((p.speed-4)/0.5)+1}</div>` : ''}
     <div class="coins">${coins}${withStats ? `<span class="pws">${p.shield ? ' <i class="pi" style="--x:1;--y:2"></i>' : ''}${p.kick ? ' <i class="pi pw" style="--x:0"></i>' : ''}${p.toss ? ' <i class="pi pw" style="--x:1"></i>' : ''}</span>` : ''}</div></div></div>`;
@@ -1939,18 +1954,19 @@ function renderMenu() {
     : selH > 1 ? 'Einsätze gibt es nur allein gegen Bots oder online mit eigenem Gerät.'
     : selS ? `Wer zuerst ${WIN_TARGET} Runden holt, ist Champion. Bist du das, holst du den Topf: ${selS * (selH + selB)} Sats. Dazu +${SATS_ROUND} pro Runde und +${SATS_CRATE} pro Fiat-Kiste.`
     : `Ohne Einsatz. Trotzdem +${SATS_ROUND} Sats pro gewonnener Runde und +${SATS_CRATE} pro Fiat-Kiste.`;
+  const who = castOf([0,1,2,3].map(i => ({ i, bot: i >= selH })));
   UI('keyhelp').innerHTML = UI('touch').classList.contains('show') ? 'Laufen mit dem Joystick, Bombe mit dem <b style="color:#f7931a">₿</b>-Knopf.' : selH === 1
     ? 'Laufen <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> oder Pfeiltasten · Bombe <kbd>Leertaste</kbd> · Pause <kbd>P</kbd>'
-    : '<b style="color:#f7931a">Hamstr</b> <kbd>WASD</kbd> + <kbd>Leertaste</kbd> · <b style="color:#8b6cf0">Sora</b> Pfeiltasten + <kbd>Enter</kbd>';
+    : `<b style="color:${who(0).color}">${who(0).name}</b> <kbd>WASD</kbd> + <kbd>Leertaste</kbd> · <b style="color:${who(1).color}">${who(1).name}</b> Pfeiltasten + <kbd>Enter</kbd>`;
   store.set('hodlboom-settings', { selH, selB, selD, selS, selM });
   const n = selH + selB;
-  UI('lineup').innerHTML = ROSTER.slice(0, n).map((r, i) =>
-    `<figure><img src="assets/${r.char}-new.webp" alt="${r.name}">${r.name}<br><span style="color:${r.color}">${i < selH ? (selH === 1 ? 'Du' : (i+1)+'P') : 'CPU'}</span></figure>`).join('');
+  UI('lineup').innerHTML = ROSTER.slice(0, n).map((_, i) => who(i)).map((r, i) =>
+    `<figure><img ${HLook.attr({ ...(i ? null : HLook.mine()), c:r.char }, 'new')} alt="${r.name}">${r.name}<br><span style="color:${r.color}">${i < selH ? (selH === 1 ? 'Du' : (i+1)+'P') : 'CPU'}</span></figure>`).join('');
 }
 
 function miniHTML(p, winner) {
   const coins = Array.from({ length: WIN_TARGET }, (_, i) => `<i class="${i < wins[p.id] ? 'on' : ''}"></i>`).join('');
-  return `<span class="mini ${winner === p ? 'won' : ''}"><img src="assets/${p.char}-new.webp" alt="">${p.name}<span class="coins">${coins}</span></span>`;
+  return `<span class="mini ${winner === p ? 'won' : ''}"><img ${HLook.attr({ ...p.look, c:p.char }, 'new')} alt="">${p.name}<span class="coins">${coins}</span></span>`;
 }
 let autoT = 0; const AUTO_NEXT = 6;
 function startMatch() { if (net.on) return; audio(); wins = [0,0,0,0]; beginMatch(); nextRound(); }
@@ -1972,7 +1988,7 @@ function showResult(winner, aliveCount) {
   if (state !== 'over') return;
   const champ = winner && wins[winner.id] >= WIN_TARGET;
   const you = winner && (net.on ? winner.id === net.me : !winner.bot);
-  UI('resImg').src = winner ? `assets/${winner.char}-cheer.webp` : 'assets/kuro-ko.webp';
+  HLook.put(UI('resImg'), winner ? { ...winner.look, c:winner.char } : { c:'kuro' }, winner ? 'cheer' : 'ko');
   if (winner) {
     UI('resTitle').innerHTML = champ ? `<span style="color:${winner.color}">${winner.name}</span> ist Champion!` : `<span style="color:${winner.color}">${winner.name}</span> holt die Runde!`;
     UI('resSub').textContent = champ ? (you ? 'Diamond Paws. Du hast den ganzen Bau gestapelt. 💎' : winner.bot ? 'Die CPU hodlt besser. Revanche?' : `${winner.name} hodlt besser. Revanche?`)
@@ -2050,6 +2066,7 @@ function fit() {
 
 UI('start').addEventListener('click', startMatch);
 UI('next').addEventListener('click', nextRound);
+addEventListener('hamstr-look', () => { if (visible('menu')) renderMenu(); });
 UI('toMenu').addEventListener('click', () => { if (net.on) leaveRoom(false); else showMenu(); });
 UI('toMenu2').addEventListener('click', showMenu);
 UI('resume').addEventListener('click', togglePause);
@@ -2082,7 +2099,7 @@ function lobbyStatus(text, err) { UI('lobbyStatus').textContent = text || ''; UI
 function joinRoom(code) {
   leaveRoom(true);
   audio();
-  Object.assign(net, { on:true, host:false, me:-1, code, dead:false, peers:new Set(), inputs:{}, fx:[], started:false, bombN:0, lastIn:'', sendT:0 });
+  Object.assign(net, { on:true, host:false, me:-1, code, dead:false, peers:new Set(), inputs:{}, looks:{}, fx:[], started:false, bombN:0, lastIn:'', sendT:0 });
   history.replaceState(null, '', roomUrl(code));
   ['menu','result','pause'].forEach(id => UI(id).classList.add('hidden'));
   UI('lobby').classList.remove('hidden');
@@ -2100,7 +2117,7 @@ function joinRoom(code) {
 function leaveRoom(silent) {
   if (net.ws) { const ws = net.ws; net.ws = null; ws.onclose = null; try { ws.close(1000); } catch (e) {} }
   const was = net.on;
-  Object.assign(net, { on:false, host:false, me:0, dead:false, peers:new Set(), inputs:{}, fx:[] });
+  Object.assign(net, { on:false, host:false, me:0, dead:false, peers:new Set(), inputs:{}, looks:{}, fx:[] });
   UI('lobby').classList.add('hidden');
   UI('pauseBtn').style.display = '';
   if (location.search.includes('raum=')) history.replaceState(null, '', location.pathname);
@@ -2121,7 +2138,7 @@ function onNet(m) {
     case 'welcome':
       net.me = m.id; net.host = m.host;
       if (net.host) { net.peers = new Set([m.id]); lobbyStatus(''); hostBroadcastLobby(); }
-      else lobbyStatus('Verbunden. Warte, bis der Gastgeber startet …');
+      else { lobbyStatus('Verbunden. Warte, bis der Gastgeber startet …'); netSend({ t:'look', l: HLook.mine() }); }
       renderLobby();
       break;
     case 'full': lostConnection('Der Raum ist schon voll, es passen 4 Hamster rein.'); break;
@@ -2133,13 +2150,14 @@ function onNet(m) {
       if (state !== 'menu' && grid) hostSendRound(m.id); // late joiners watch this round and play from the next
       break;
     case 'leave': {
-      net.peers.delete(m.id); delete net.inputs[m.id];
+      net.peers.delete(m.id); delete net.inputs[m.id]; delete net.looks[m.id];
       const p = players && players.find(q => q.id === m.id && q.remote);
       if (p && state !== 'menu') { p.remote = false; p.bot = true; p.think = 0.2; if (p.alive) addText((renderPos(p).x+.5)*T, renderPos(p).y*T, 'übernimmt die CPU', p.color); }
       hostBroadcastLobby();
       break;
     }
     case undefined:
+      if (net.host && m.from !== undefined && m.m && m.m.t === 'look' && net.peers.has(m.from)) { net.looks[m.from] = HLook.clean(m.m.l); hostBroadcastLobby(); }
       if (net.host && m.from !== undefined && m.m && m.m.t === 'i') {
         const inp = net.inputs[m.from] || (net.inputs[m.from] = { d:'', b:0, seen:0 });
         inp.d = DIRS[m.m.d] ? m.m.d : '';
@@ -2150,7 +2168,7 @@ function onNet(m) {
     // ---- guest side
     case 'lobby':
       if (net.host) break;
-      net.peers = new Set(m.peers); net.fill = m.fill; net.started = m.started;
+      net.peers = new Set(m.peers); net.fill = m.fill; net.looks = m.looks || {}; net.started = m.started;
       renderLobby();
       break;
     case 'round': if (!net.host) applyRound(m); break;
@@ -2173,10 +2191,11 @@ function renderLobby() {
   UI('lobbySub').textContent = dead ? '' : host || net.me < 0
     ? 'Schick deinen Freunden diesen Link. Wer ihn öffnet, landet direkt in deinem Bau. Bis zu 4 Hamster.'
     : 'Du bist im Raum. Der Gastgeber startet das Spiel.';
+  const cast = castOf([0,1,2,3].map(i => ({ i, bot: !net.peers.has(i) })));
   UI('seats').innerHTML = [0,1,2,3].map(i => {
-    const r = ROSTER[i], human = net.peers.has(i), cpu = !human && net.fill;
+    const r = cast(i), human = net.peers.has(i), cpu = !human && net.fill;
     const who = i === net.me ? 'Du' : human ? (i === 0 ? 'Gastgeber' : 'Freund') : cpu ? 'CPU' : 'frei';
-    return `<div class="seat ${human ? 'on' : cpu ? '' : 'free'}" style="${human ? `border-color:${r.color}` : ''}"><img src="assets/${r.char}-${human ? 'cheer' : 'new'}.webp" alt="">${r.name}<small style="color:${human ? r.color : 'inherit'}">${who}</small></div>`;
+    return `<div class="seat ${human ? 'on' : cpu ? '' : 'free'}" style="${human ? `border-color:${r.color}` : ''}"><img ${HLook.attr({ ...(human ? lookOf(i) : null), c:r.char }, human ? 'cheer' : 'new')} alt="">${r.name}<small style="color:${human ? r.color : 'inherit'}">${who}</small></div>`;
   }).join('');
   for (const el of [UI('seats'), UI('roomLink').parentElement]) el.style.display = dead ? 'none' : '';
   UI('hostOpts').style.display = host ? '' : 'none';
@@ -2193,7 +2212,7 @@ function renderLobby() {
 }
 
 function hostBroadcastLobby() {
-  netSend({ t:'lobby', peers:[...net.peers], fill:net.fill, started: state !== 'menu' });
+  netSend({ t:'lobby', peers:[...net.peers], fill:net.fill, looks:{ ...net.looks, [net.me]: HLook.mine() }, started: state !== 'menu' });
   renderLobby();
 }
 function hostStart() {
@@ -2225,13 +2244,13 @@ function snapBody() {
   };
 }
 function hostSendRound(to) {
-  const body = { t:'round', map: mapId, seats: players.map(p => [p.id, p.bot ? 1 : 0]), ck: crateKind.flat(), ...snapBody() };
+  const body = { t:'round', map: mapId, seats: players.map(p => [p.id, p.bot ? 1 : 0, p.char, p.look]), ck: crateKind.flat(), ...snapBody() };
   netSend(to === undefined ? body : { to, ...body });
 }
 
-function newPlayerShell(i, bot) {
-  const r = ROSTER[i];
-  return { id:i, char:r.char, name:r.name, color:r.color, tag:'', remote:false,
+function newPlayerShell(i, bot, char, look) {
+  const r = { ...(ROSTER.find(q => q.char === char) || ROSTER[i]), spawn:ROSTER[i].spawn };
+  return { id:i, look: look ? HLook.clean(look) : null, char:r.char, name:r.name, color:r.color, tag:'', remote:false,
     x:r.spawn[0], y:r.spawn[1], tx:r.spawn[0], ty:r.spawn[1], prog:0, moving:false,
     dir:[0,1], face: r.spawn[0] > 7 ? -1 : 1, speed:4, maxBombs:1, range:2, shield:false, inv:0, kick:false, toss:false,
     alive:true, deadT:0, spawnT:0, walk:0, blink:0, blinkT:rnd(1.5,4), squash:0, bot:!!bot, ctrl:null, think:0, want:null };
@@ -2249,7 +2268,7 @@ function applyRound(m) {
   }
   renderFloor();
   bombs = []; particles = []; explosions = []; drops = []; shake = 0; hitstop = 0;
-  players = m.seats.map(([i, bot]) => newPlayerShell(i, bot));
+  players = m.seats.map(([i, bot, char, look]) => newPlayerShell(i, bot, char, look));
   ['menu','result','pause','lobby'].forEach(id => UI(id).classList.add('hidden'));
   paused = false; autoT = 0; net.lastTick = 99;
   applySnap(m);
@@ -2408,6 +2427,6 @@ initOnline();
 requestAnimationFrame(loop);
 })();
 </script>
-<script src="/games/purse.js?v=1" defer></script>
+<script src="/games/purse.js?v=2" defer></script>
 </body>
 </html>
