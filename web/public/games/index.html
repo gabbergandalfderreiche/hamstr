@@ -110,11 +110,11 @@
   .new{font:800 11px var(--f-round);background:var(--orange);color:#fff;border-radius:999px;padding:3px 8px}
   .play{margin-top:10px;align-self:flex-start;font:900 16px var(--f-round);color:#fff;background:linear-gradient(#ffa63d,#f7931a);
     border-radius:14px;padding:10px 22px;box-shadow:0 4px 0 var(--orange-d)}
-  .thumb.whale,.thumb.stampede,.thumb.burger,.thumb.candle,.thumb.hodl,.thumb.tanks{background:#241150}
-  .thumb.whale img.key,.thumb.stampede img.key,.thumb.hodl img.key,.thumb.tanks img.key,.thumb.burger img.key,.thumb.candle img.key{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:55% 42%;transition:transform .4s ease}
+  .thumb.whale,.thumb.mine,.thumb.stampede,.thumb.burger,.thumb.candle,.thumb.hodl,.thumb.tanks{background:#241150}
+  .thumb.whale img.key,.thumb.mine img.key,.thumb.stampede img.key,.thumb.hodl img.key,.thumb.tanks img.key,.thumb.burger img.key,.thumb.candle img.key{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:55% 42%;transition:transform .4s ease}
   .thumb.tanks img.key{object-position:40% 45%}
   .thumb.hodl img.key{object-position:50% 50%}
-  .game:hover .thumb.whale img.key,.game:hover .thumb.stampede img.key,.game:hover .thumb.hodl img.key,.game:hover .thumb.tanks img.key,.game:hover .thumb.burger img.key,.game:hover .thumb.candle img.key{transform:scale(1.05)}
+  .game:hover .thumb.whale img.key,.game:hover .thumb.mine img.key,.game:hover .thumb.stampede img.key,.game:hover .thumb.hodl img.key,.game:hover .thumb.tanks img.key,.game:hover .thumb.burger img.key,.game:hover .thumb.candle img.key{transform:scale(1.05)}
   .soon{opacity:.75}
   .soon .thumb{display:grid;place-items:center;background:var(--soon)}
   .soon .thumb img{position:static;width:110px;height:110px;filter:grayscale(.3)}
@@ -227,6 +227,18 @@
   <section aria-labelledby="gS">
     <div class="gh"><h2 id="gS"><span class="gi"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7.5" r="4.5"/><path d="M3.5 21c0-5 3.6-8 8.5-8s8.5 3 8.5 8z"/></svg></span><span data-en="Solo">Allein</span></h2><p data-en="Beat your own record.">Knack deinen eigenen Rekord.</p></div>
     <div class="grid">
+    <a class="game" href="/games/mine-shaft">
+      <div class="thumb mine" aria-hidden="true">
+        <img class="key" src="mine-shaft/assets/thumb.webp" alt="" width="800" height="500">
+      </div>
+      <div class="meta">
+        <h3>Mine Shaft <span class="new" data-en="NEW">NEU</span></h3>
+        <p data-en="The bear market is digging after you! Drill your way down, dodge rocks, chain Bitcoin and pick one of three upgrades at every halving. How deep can you go?">Der Bärenmarkt gräbt dir hinterher! Bohr dich nach unten, weich Brocken aus, sammle Bitcoin-Ketten und wähl bei jedem Halving eine von drei Verbesserungen. Wie tief kommst du?</p>
+        <div class="tags"><span data-en="Every run different">Jede Runde anders</span><span data-en="Shaft of the day">Schacht des Tages</span></div>
+        <span class="play" data-en="Play">Spielen</span>
+      </div>
+    </a>
+
     <a class="game" href="/games/whale-up">
       <div class="thumb whale" aria-hidden="true">
         <img class="key" src="whale-up/assets/thumb.webp" alt="" width="800" height="500">
@@ -330,7 +342,7 @@
   })();
   // The player's own hamster, the next thing to save up for, today's quests and where to go on playing
   (function(){
-    var $=function(i){ return document.getElementById(i); }, NAMES={'candle-runner':'Candle Runner','tanks':'Tank the Dip','hodl-boom':'HODL BOOM','rekt-burger':'Rekt Burger','stampede':'Hamster Stampede','whale-up':'Whale Up!'};
+    var $=function(i){ return document.getElementById(i); }, NAMES={'candle-runner':'Candle Runner','tanks':'Tank the Dip','hodl-boom':'HODL BOOM','rekt-burger':'Rekt Burger','stampede':'Hamster Stampede','whale-up':'Whale Up!','mine-shaft':'Mine Shaft'};
     function bal(){ try{ return JSON.parse(localStorage.getItem('hamstr-sats')).bal||0; }catch(e){ return 500; } }
     // affordable: the dearest thing you can buy right now; otherwise the cheapest one that is still out of reach
     function goal(){
