@@ -125,8 +125,9 @@
   .exit:hover{color:var(--ink);transform:translateX(-2px)}
   .exit kbd{font:700 10.5px var(--f-body);border:1px solid currentColor;border-radius:5px;padding:0 4px;opacity:.6}
   @media (hover:none){ .exit kbd{display:none} }
+  .pi{display:inline-block;width:1.45em;height:1.45em;vertical-align:-.35em;margin-right:2px;background:url(assets/atlas.webp) calc(var(--x)*100%/6) calc(var(--y)*100%/3) / 700% 400% no-repeat}
   .hero{display:flex;justify-content:center}
-  .hero img{width:min(100%,280px,34vh);filter:drop-shadow(0 14px 18px rgba(201,101,10,.3));animation:bob 2.4s ease-in-out infinite}
+  .hero img{width:100%;height:auto;aspect-ratio:4/5;max-height:62vh;object-fit:cover;object-position:46% 50%;border-radius:20px;border:3px solid var(--orange);box-shadow:0 10px 24px rgba(0,0,0,.25)}
   @keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
   .title{font:900 clamp(34px,min(7vw,9vh),68px)/.9 var(--f-round);letter-spacing:-.02em;margin:0}
   .title em{font-style:normal;color:var(--orange);display:block;text-shadow:0 4px 0 rgba(247,147,26,.25)}
@@ -183,7 +184,7 @@
   @media (max-width:760px){
     .menu{grid-template-columns:1fr;text-align:center;gap:4px}
     .exit{position:static;justify-self:start;margin-bottom:2px}
-    .hero img{width:min(120px,18vh)}
+    .hero img{aspect-ratio:auto;height:min(150px,18vh)}
     .tag{margin-inline:auto}
     .opt{justify-content:center}.opt label{width:auto}
     .lineup,.row{justify-content:center}
@@ -212,7 +213,7 @@
     .pc{padding:2px;gap:4px}.pc>div{padding-right:4px}
     header{padding:6px 6px 4px}
     .tag,.lineup,.keys{display:none}
-    .hero img{width:min(150px,30vh)}
+    .hero img{aspect-ratio:auto;height:min(250px,56vh)}
     .title{font-size:clamp(28px,8vh,44px)}
     .opt{margin:3px 0}
     .hint{display:none}
@@ -316,7 +317,7 @@
 
 <section class="how">
   <div><h3>Fiat sprengen</h3><p>Die grünen Geldstapel und Körnersäcke gehen kaputt. Darunter liegen oft Upgrades.</p></div>
-  <div><h3>Upgrades</h3><p><b>₿</b> mehr Bomben · <b>⚡</b> grössere Explosion · <b>Körner</b> schneller · <b>❄</b> Cold Wallet schützt einmal.</p></div>
+  <div><h3>Upgrades</h3><p><i class="pi" style="--x:5;--y:1"></i>mehr Bomben · <i class="pi" style="--x:6;--y:1"></i>größere Explosion · <i class="pi" style="--x:0;--y:2"></i>schneller · <i class="pi" style="--x:1;--y:2"></i>Cold Wallet schützt einmal.</p></div>
   <div><h3>Winter is coming</h3><p>Nach 2 Minuten fallen Eisblöcke von aussen nach innen. Rot leuchtende Felder trifft gleich eine Bombe.</p></div>
 </section>
 <footer>HODL BOOM ist ein Spiel von <a href="/">hamstr.online</a>. Sats im Spiel sind Spielgeld ohne echten Wert.</footer>
@@ -324,7 +325,7 @@
 <div class="ov" id="menu">
   <div class="card menu">
     <a class="exit" href="/games" title="Zurück zur Spiele-Übersicht">← Alle Spiele <kbd>Esc</kbd></a>
-    <div class="hero"><img src="assets/hamstr-wink.png" alt="Hamstr-Maskottchen zwinkert"></div>
+    <div class="hero"><img src="assets/thumb.webp" alt="" width="800" height="500"></div>
     <div>
       <h1 class="title">HODL <em>BOOM!</em></h1>
       <p class="tag">Leg Bitcoin-Bomben, spreng die Fiat-Stapel und schnapp dir Upgrades. Der letzte Hamster im Bau gewinnt die Runde, wer zuerst 3 holt, ist Champion.</p>
@@ -710,6 +711,13 @@ function lighten(hex, f) { return mix(hex, '#ffffff', f); }
 // ======================================================================
 // Pre-rendered block sprites (tile + 14px raised top)
 // ======================================================================
+// painted atlas (assets/atlas.webp); until it has loaded the old vector drawing is used
+const ART = {"gold":[2,2,124,117],"stone":[130,2,124,117],"ice":[258,2,124,118],"cash0":[386,2,124,113],"cash1":[514,2,124,113],"cash2":[642,2,124,114],"sack":[770,2,124,121],"floorA":[2,130,124,124],"floorB":[130,130,124,124],"floorC":[258,130,124,124],"bomb":[386,130,107,124],"hot":[514,130,105,124],"pBomb":[642,130,124,124],"pRange":[770,130,124,124],"pSpeed":[2,258,123,124],"pShield":[130,258,124,124],"coin":[258,258,123,124],"spark":[386,258,124,121],"boom":[514,258,124,119],"beam":[642,258,124,68],"tip":[770,258,124,88],"smoke":[2,386,124,115],"bill0":[130,386,124,95],"bill1":[258,386,124,95],"bill2":[386,386,124,95],"debris":[514,386,124,112]};
+const ATLAS = new Image();
+let artOK = false;
+ATLAS.onload = () => { artOK = true; for (const k in OUTCACHE) delete OUTCACHE[k]; buildSprites(); if (grid) renderFloor(); };
+function art(g, k, x, y, w, h) { const a = ART[k]; g.drawImage(ATLAS, a[0], a[1], a[2], a[3], x, y, w, h); }
+
 const H3 = 14;
 function makeSprite(drawFn) {
   const c = document.createElement('canvas'); c.width = T; c.height = T + H3;
@@ -729,6 +737,11 @@ function block3d(g, top1, top2, front, edge) {
 }
 let SPR = {};
 function buildSprites() {
+  if (artOK) {
+    const blk = (k, h = T + 8, pad = 0) => makeSprite(g => { g.imageSmoothingQuality = 'high'; art(g, k, pad, T + H3 - h, T - pad * 2, h); });
+    SPR = { border:blk('stone', T + 12, -1), pillar:blk('gold', T + 6), ice:blk('ice'), cash:[0, 1, 2].map(i => blk('cash' + i, T + 2)), sack:blk('sack', T + 2, 1) };
+    return;
+  }
   SPR.border = makeSprite(g => {
     block3d(g, C.border[0], C.border[1], C.border[2], 'rgba(255,220,180,.25)');
     g.strokeStyle = 'rgba(59,36,20,.45)'; g.lineWidth = 2;
@@ -818,6 +831,14 @@ function renderFloor() {
     const px = x*T, py = y*T;
     g.fillStyle = (x + y) % 2 ? C.floorA : C.floorB;
     g.fillRect(px, py, T, T);
+    if (artOK) {
+      const crack = (x * 7 + y * 13 + x * y) % 11 === 0;
+      art(g, crack ? 'floorC' : 'floorA', px, py, T, T);
+      if ((x + y) % 2) { g.globalAlpha = .28; art(g, 'floorB', px, py, T, T); g.globalAlpha = 1; }
+      if (THEME === 'light') { g.fillStyle = 'rgba(226,214,255,.42)'; g.fillRect(px, py, T, T); }
+      g.strokeStyle = 'rgba(20,10,45,.28)'; g.lineWidth = 1.5; g.strokeRect(px + .5, py + .5, T - 1, T - 1);
+      continue;
+    }
     // soft bedding speckles (deterministic per tile)
     let s = (x * 73856093) ^ (y * 19349663);
     const r = () => ((s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
@@ -972,6 +993,7 @@ function starsDie(x, y, color) {
 }
 function confetti(bx, by) {
   recFx('confetti', bx, by);
+  for (let k = 0; k < 4; k++) particles.push({ k:'smoke', x:(bx+.5)*T + rnd(-16,16), y:(by+.5)*T + rnd(-10,10), vx:rnd(-30,30), vy:rnd(-70,-25), rot:rnd(0,6), vr:rnd(-1.5,1.5), life:rnd(.8,1.2), max:1.2, size:rnd(26,40), g:0 });
   for (let k = 0; k < 10; k++) {
     const a = rnd(0, Math.PI*2), s = rnd(80, 260);
     particles.push({ k: Math.random() < .5 ? 'star' : 'dot', x:(bx+.5)*T, y:(by+.5)*T, vx:Math.cos(a)*s, vy:Math.sin(a)*s - 80,
@@ -993,7 +1015,7 @@ function debris(x, y, kind) {
   for (let i = 0; i < 12; i++) {
     const a = rnd(-Math.PI, 0), s = rnd(90, 260);
     particles.push({ k: sack ? 'seed' : 'bill', x, y, vx:Math.cos(a)*s, vy:Math.sin(a)*s, rot:rnd(0,6), vr:rnd(-12,12),
-      life:rnd(.6,1.1), max:1.1, size: sack ? rnd(7,10) : rnd(9,14), color: sack ? '#3b2a20' : pick(['#8fcf98','#bfe6c3','#6fbf7c']), g:620 });
+      life:rnd(.6,1.1), max:1.1, size: sack ? rnd(7,10) : rnd(9,14), kind: sack ? 0 : kind | 0, color: sack ? '#3b2a20' : pick(['#8fcf98','#bfe6c3','#6fbf7c']), g:620 });
   }
 }
 function addText(x, y, text, color) {
@@ -1301,6 +1323,13 @@ function drawPup(x, y, pu) {
   const cx = (x+.5)*T, cy = (y+.5)*T + Math.sin(time*3 + x*1.3 + y) * 3 - 4;
   const col = { bomb:'#f7931a', range:'#ffc928', speed:'#7bc96f', shield:'#5aaee8' }[pu.t];
   ctx.fillStyle = 'rgba(122,64,20,.18)'; ctx.beginPath(); ctx.ellipse(cx, (y+.5)*T + 20, 16*pop, 5*pop, 0, 0, Math.PI*2); ctx.fill();
+  if (artOK) {
+    const d = 50 * s, gl = ctx.createRadialGradient(cx, cy, 8, cx, cy, 36 * pop + 1);
+    gl.addColorStop(0, col); gl.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.globalAlpha = .45 + Math.sin(time * 4 + x) * .15; ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(cx, cy, 36 * pop + 1, 0, Math.PI*2); ctx.fill(); ctx.globalAlpha = 1;
+    art(ctx, { bomb:'pBomb', range:'pRange', speed:'pSpeed', shield:'pShield' }[pu.t], cx - d/2, cy - d/2, d, d);
+    return;
+  }
   ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s);
   const r = 22;
   const gr = ctx.createRadialGradient(-6, -8, 2, 0, 0, r);
@@ -1326,6 +1355,16 @@ function drawBomb(b) {
   const sx = (1 + pulse * 0.07) * pop, sy = (1 - pulse * 0.07) * pop;
   const cx = (b.x+.5)*T, base = (b.y+.5)*T + 20;
   ctx.fillStyle = 'rgba(122,64,20,.25)'; ctx.beginPath(); ctx.ellipse(cx, base, 22, 7, 0, 0, Math.PI*2); ctx.fill();
+  if (artOK) {
+    const w = 52, h = 60;
+    ctx.save(); ctx.translate(cx, base + 3); ctx.scale(sx, sy);
+    art(ctx, heat > .5 ? 'hot' : 'bomb', -w/2, -h, w, h);
+    ctx.translate(w * .47, -h * .87); ctx.rotate(time * 9); const f = 24 + Math.sin(time * 40) * 6;
+    art(ctx, 'spark', -f/2, -f/2, f, f);
+    ctx.restore();
+    if (Math.random() < 0.3) particles.push({ k:'dot', x:cx + 24*sx, y:base - 50*sy, vx:rnd(-40,40), vy:rnd(-60,-10), life:.3, max:.3, size:2.5, color:'#ffcf5a', g:200 });
+    return;
+  }
   ctx.save(); ctx.translate(cx, base); ctx.scale(sx, sy);
   const r = 22;
   // fuse
@@ -1346,6 +1385,24 @@ function drawExplosions() {
     const grow = Math.min(1, (1 - life) * 6);  // quick grow
     const w = T * 0.78 * grow * (0.55 + 0.45 * life);
     const cx = (e.x+.5)*T, cy = (e.y+.5)*T;
+    if (artOK) {
+      const th = T * grow * (0.3 + 0.7 * Math.min(1, life * 1.6)), flick = Math.floor(time * 22 + e.seed) % 2 ? -1 : 1;
+      ctx.globalAlpha = Math.min(1, life * 3);
+      DLIST.forEach(([dx,dy], di) => {
+        const L = e.arms[di]; if (!L) return;
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(Math.atan2(dy, dx));
+        for (let r = 1; r <= L; r++) {
+          ctx.save(); ctx.translate(r * T, 0); ctx.scale(1, r % 2 ? flick : -flick);
+          if (r < L) art(ctx, 'beam', -T/2 - 1, -th/2, T + 2, th); else art(ctx, 'tip', -T/2 - 1, -th*.62, T + 2, th * 1.24);
+          ctx.restore();
+        }
+        ctx.restore();
+      });
+      const d = T * 1.5 * grow * (0.6 + 0.4 * life) + Math.sin(time * 30) * 3;
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(e.seed + (1 - life) * .5); art(ctx, 'boom', -d/2, -d/2, d, d); ctx.restore();
+      ctx.globalAlpha = 1;
+      continue;
+    }
     const layers = [['#c2370a', 1.16], ['#ff7a1a', 1], ['#ffc23d', 0.66], ['#fff7d6', 0.3]];
     for (const [col, f] of layers) {
       ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineCap = 'round';
@@ -1389,7 +1446,7 @@ function outlined(char, pose) {
   const g = c.getContext('2d');
   const sil = document.createElement('canvas'); sil.width = sil.height = S;
   const sg = sil.getContext('2d'); sg.drawImage(im, 0, 0, S, S);
-  sg.globalCompositeOperation = 'source-in'; sg.fillStyle = OUTLINE; sg.fillRect(0, 0, S, S);
+  sg.globalCompositeOperation = 'source-in'; sg.fillStyle = artOK ? '#fff4e2' : OUTLINE; sg.fillRect(0, 0, S, S);
   for (let a = 0; a < 16; a++) { const t = a / 16 * Math.PI * 2; g.drawImage(sil, OPAD + Math.cos(t)*7, OPAD + Math.sin(t)*7); }
   g.drawImage(im, OPAD, OPAD, S, S);
   return OUTCACHE[id] = c;
@@ -1468,6 +1525,16 @@ function drawParticles() {
       ctx.fillStyle = q.color; ctx.fillText(q.text, 0, 0); ctx.restore();
     } else if (q.k === 'star') {
       sparkle(ctx, q.x, q.y, q.size * a, q.color);
+    } else if (q.k === 'smoke') {
+      if (artOK) {
+        const u = 1 - q.life / q.max, d = q.size * (.7 + u * 1.1);
+        ctx.globalAlpha = Math.max(0, Math.min(1, (u - .28) * 4)) * (1 - u) * .8;
+        ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.rot); art(ctx, 'smoke', -d/2, -d/2, d, d); ctx.restore();
+      }
+    } else if (q.k === 'bill' && artOK) {
+      const w = q.size * 2.3;
+      ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.rot); ctx.scale(1, Math.abs(Math.cos(q.rot * 1.7)) * .8 + 0.2);
+      art(ctx, 'bill' + (q.kind || 0), -w/2, -w*.38, w, w*.76); ctx.restore();
     } else if (q.k === 'bill') {
       ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.rot); ctx.scale(1, Math.abs(Math.cos(q.rot * 1.7)) + 0.2);
       ctx.fillStyle = q.color; ctx.fillRect(-q.size/2, -q.size/3.4, q.size, q.size/1.7);
@@ -1508,7 +1575,7 @@ function cardHTML(p, withStats = true) {
   return `<div class="pc ${p.alive || state === 'menu' ? '' : 'dead'}" style="border-color:${p.color}55">
     <img src="assets/${p.char}-idle.png" alt="">
     <div><div class="nm">${p.name}<small style="background:${p.color}">${tagOf(p)}</small></div>
-    ${withStats ? `<div class="st"><b>₿</b>${p.maxBombs} <b>⚡</b>${p.range} <b>»</b>${Math.round((p.speed-4)/0.5)+1}${p.shield ? ' <b>❄</b>' : ''}</div>` : ''}
+    ${withStats ? `<div class="st"><i class="pi" style="--x:5;--y:1"></i>${p.maxBombs} <i class="pi" style="--x:6;--y:1"></i>${p.range} <i class="pi" style="--x:0;--y:2"></i>${Math.round((p.speed-4)/0.5)+1}${p.shield ? ' <i class="pi" style="--x:1;--y:2"></i>' : ''}</div>` : ''}
     <div class="coins">${coins}</div></div></div>`;
 }
 function renderHud(force) {
@@ -2004,6 +2071,7 @@ function hostBgStep() {
 muted = store.get('hodlboom-muted', false); UI('mute').textContent = muted ? '🔇' : '🔊';
 UI('theme').textContent = THEME === 'dark' ? '☀️' : '🌙';
 buildSprites();
+ATLAS.src = 'assets/atlas.webp';
 renderMenu();
 newRound(); state = 'menu';
 fit();
