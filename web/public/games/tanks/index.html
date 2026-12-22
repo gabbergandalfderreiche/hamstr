@@ -559,7 +559,7 @@ function toast(msg, ms = 2600) {
 const MAPS = [
   { id:'fuji',  name:'Kirschblüten-Tal', info:'Sanfte Hügel, klassischer Wind.', grav:420, wind:1, soft:1, fall:'petal', night:false,
     pal:{ dirt:['#b9784a','#965a38','#6d3f28','#472619'], crust:'#8fd16a', crustDark:'#4f9a45', speck:'rgba(255,230,210,.28)', outline:'#3b2414', smoke:'#fbeae0' } },
-  { id:'tokyo', name:'Tokio-Dächer', info:'Dächer auf verschiedenen Höhen, tiefe Schluchten.', grav:420, wind:1, soft:1, fall:null, night:true,
+  { id:'tokyo', focus:.55, name:'Tokio-Dächer', info:'Dächer auf verschiedenen Höhen, tiefe Schluchten.', grav:420, wind:1, soft:1, fall:null, night:true,
     pal:{ dirt:['#4a3d78','#392f62','#2a2149','#191231'], crust:'#5fe6ff', crustDark:'#2776a8', speck:'rgba(255,214,120,.55)', outline:'#120b22', smoke:'#a99cc8' } },
   { id:'farm',  name:'Mining-Farm', info:'Eis bricht leichter: größere Krater, starker Wind.', grav:420, wind:1.5, soft:1.25, fall:'snow', night:true,
     pal:{ dirt:['#8fc7ea','#5f9fd0','#3d74a8','#234a78'], crust:'#ffffff', crustDark:'#b7def5', speck:'rgba(255,255,255,.4)', outline:'#10263f', smoke:'#e8f6ff' } },
@@ -568,7 +568,7 @@ const MAPS = [
   { id:'vulkan', name:'Liquidations-Vulkan', info:'Die Lava steigt! Wer zu tief steht, wird liquidiert.', grav:420, wind:1, soft:1, fall:'ember', night:true, lava:true,
     pal:{ dirt:['#5a3436','#432529','#2f181c','#1b0c10'], crust:'#ff8a34', crustDark:'#a83618', speck:'rgba(255,120,50,.5)', outline:'#14070a', smoke:'#8a6a66' } },
 ];
-const PAINTED = [];   // e.g. ['fuji', 'tokyo'] -> assets/map-fuji.webp, assets/map-tokyo.webp
+const PAINTED = ['tokyo'];   // e.g. ['fuji', 'tokyo'] -> assets/map-fuji.webp, assets/map-tokyo.webp
 const BACKDROP = {};
 for (const id of PAINTED) { const im = BACKDROP[id] = new Image(); im.onload = () => { if (MAP.id === id) renderSky(); }; im.src = `assets/map-${id}.webp`; }
 let MAP = MAPS[0], C = MAP.pal, GRAV = MAP.grav;
@@ -741,9 +741,9 @@ function build(cx, cy, r) {
 
 function renderSky() {
   const g = skyCv.getContext('2d'), bg = BACKDROP[MAP.id];
-  if (bg && bg.complete && bg.naturalWidth) {        // fill the world, keep the picture's middle
+  if (bg && bg.complete && bg.naturalWidth) {        // fill the world, keep the landmark (focus = its x, 0..1) in view on tall phones
     const k = Math.max(W / bg.naturalWidth, H / bg.naturalHeight), w = bg.naturalWidth * k, h = bg.naturalHeight * k;
-    g.drawImage(bg, (W - w) / 2, (H - h) / 2, w, h); return;
+    g.drawImage(bg, clamp(W / 2 - w * (MAP.focus || .5), W - w, 0), (H - h) / 2, w, h); return;
   }
   let s = 7; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647), rr = (a, b) => a + r() * (b - a);
   const sky = (...cs) => { const gr = g.createLinearGradient(0, 0, 0, H); cs.forEach((c, i) => gr.addColorStop(i / (cs.length - 1), c)); g.fillStyle = gr; g.fillRect(0, 0, W, H); };
