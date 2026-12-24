@@ -96,7 +96,7 @@ export default async function Home() {
 
         <LiveStats />
 
-        <Universe u={u} bet={l.bet} appHref={appHref} betHref={`${BET_APP.url}/${locale}`} />
+        <Universe u={u} appHref={appHref} betHref={`${BET_APP.url}/${locale}`} />
 
         {/* How it works */}
         <section id="how" className="mx-auto max-w-6xl px-4 py-16">

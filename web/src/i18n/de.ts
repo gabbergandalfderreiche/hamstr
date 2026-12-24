@@ -68,31 +68,37 @@ export const de = {
     petHint: "Psst: klick mich an – oder doppelt 👆",
     universe: {
       title: "Das Hamstr-Universum",
-      sub: "Vier Welten, ein Hamster: sparen, vergleichen, spielen, wetten.",
-      here: "Du bist hier",
-      defi: { title: "Hamstr DeFi", text: "Dollar oder ETH parken, die Zinsen werden automatisch zu Bitcoin.", cta: "Zur App", chips: ["Dollar-Hamster", "ETH-Hamster", "Turbo-Hamster"] },
-      price: {
-        badge: "Schweiz",
-        title: "Preisvergleich",
-        text: "Fernseher und Mode von Digitec, Galaxus, Manor & Co. – inklusive Occasionen und Deals.",
-        cta: "Zu den Preisen",
-        chips: ["Digitec", "Galaxus", "Manor", "Occasionen"],
+      sub: "Fünf Welten, ein Hamster.",
+      defi: {
+        badge: "Live auf Base",
+        title: "Hamstr DeFi",
+        text: "Dollar oder ETH parken, die Zinsen werden automatisch zu Bitcoin.",
+        cta: "Zur App",
       },
       games: {
-        badge: "Gratis · Spielgeld",
+        badge: "Gratis",
         title: "Hamstr Games",
-        text: "HODL BOOM, Tank the Dip und Rekt Burger – direkt im Browser, mit Freunden per Link.",
+        text: "Von HODL BOOM bis Whale Up: direkt im Browser, allein oder mit Freunden per Link.",
         cta: "Jetzt spielen",
-        chips: ["HODL BOOM", "Tank the Dip", "Rekt Burger"],
       },
-      betChips: ["1 gegen 1", "Kein Buchmacher", "Oracle"],
-    },
-    bet: {
-      badge: "Neu · Testnet",
-      title: "P2P Bet: Fußball-Wetten unter Freunden",
-      text: "Wette 1 gegen 1 auf Spiele der Top-Ligen, ohne Buchmacher. Das Ergebnis kommt von einem Oracle, nicht von euch.",
-      cta: "Zu den Wetten",
-      note: "Nur mit Test-Dollar (tUSD) auf Base Sepolia. Spielgeld ohne Wert, kein echtes Geld.",
+      price: {
+        badge: "Schweiz · Beta",
+        title: "Preisvergleich",
+        text: "Schweizer Shops und Occasionen nebeneinander. Das Günstigste steht zuerst.",
+        cta: "Zu den Preisen",
+      },
+      bet: {
+        badge: "Testnet",
+        title: "P2P Bet",
+        text: "Fußball-Wetten 1 gegen 1 unter Freunden, ohne Buchmacher. Nur mit Test-Dollar, kein echtes Geld.",
+        cta: "Zu den Wetten",
+      },
+      bot: {
+        badge: "Coming soon",
+        title: "Hamstr Bot",
+        text: "Unser Trading-Bot übt noch mit Spielgeld. Er kommt erst raus, wenn er sich bewährt hat.",
+        cta: "Wir testen noch",
+      },
     },
 
     live: {

@@ -70,31 +70,37 @@ export const en: Dictionary = {
     petHint: "Psst: tap me – or double-tap 👆",
     universe: {
       title: "The Hamstr universe",
-      sub: "Four worlds, one hamster: save, compare, play, bet.",
-      here: "You are here",
-      defi: { title: "Hamstr DeFi", text: "Park dollars or ETH, the interest turns into Bitcoin automatically.", cta: "Open the app", chips: ["Dollar Hamster", "ETH Hamster", "Turbo Hamster"] },
-      price: {
-        badge: "Switzerland",
-        title: "Price comparison",
-        text: "TVs and fashion from Digitec, Galaxus, Manor & co. – including second-hand and deals.",
-        cta: "See prices",
-        chips: ["Digitec", "Galaxus", "Manor", "Second-hand"],
+      sub: "Five worlds, one hamster.",
+      defi: {
+        badge: "Live on Base",
+        title: "Hamstr DeFi",
+        text: "Park dollars or ETH, the interest turns into Bitcoin automatically.",
+        cta: "Open the app",
       },
       games: {
-        badge: "Free · play money",
+        badge: "Free",
         title: "Hamstr Games",
-        text: "HODL BOOM, Tank the Dip and Rekt Burger – right in the browser, with friends via link.",
+        text: "From HODL BOOM to Whale Up: right in the browser, solo or with friends via link.",
         cta: "Play now",
-        chips: ["HODL BOOM", "Tank the Dip", "Rekt Burger"],
       },
-      betChips: ["1 vs 1", "No bookmaker", "Oracle"],
-    },
-    bet: {
-      badge: "New · Testnet",
-      title: "P2P Bet: football bets between friends",
-      text: "Bet 1 vs 1 on top-league matches, no bookmaker. The result comes from an oracle, not from you.",
-      cta: "Go to the bets",
-      note: "Test dollars (tUSD) on Base Sepolia only. Play money with no value, no real money.",
+      price: {
+        badge: "Switzerland · Beta",
+        title: "Price comparison",
+        text: "Swiss shops and second-hand side by side. The cheapest comes first.",
+        cta: "See prices",
+      },
+      bet: {
+        badge: "Testnet",
+        title: "P2P Bet",
+        text: "Football bets 1 vs 1 between friends, no bookmaker. Test dollars only, no real money.",
+        cta: "Go to the bets",
+      },
+      bot: {
+        badge: "Coming soon",
+        title: "Hamstr Bot",
+        text: "Our trading bot is still practising with play money. It only launches once it has proven itself.",
+        cta: "Still testing",
+      },
     },
 
     live: {
