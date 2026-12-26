@@ -9,6 +9,19 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["@base-org/account", "@coinbase/cdp-sdk"],
   // Preisvergleich (Demo): statische Seite in public/preisvergleich/, gebaut im Projekt "hamstere".
   // Next liefert index.html in Unterordnern nicht von selbst aus, darum diese Weiterleitung.
+  // Nobody may show our pages inside their own site (click traps on the deposit and withdraw buttons).
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+        ],
+      },
+    ];
+  },
   async rewrites() {
     return [
       { source: "/preisvergleich", destination: "/preisvergleich/index.html" },

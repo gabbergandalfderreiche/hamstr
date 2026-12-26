@@ -2409,6 +2409,8 @@ function netSend(o) { if (net.ws && net.ws.readyState === 1) net.ws.send(JSON.st
 function lobbyStatus(text, err) { UI('lobbyStatus').textContent = text || ''; UI('lobbyStatus').classList.toggle('err', !!err); }
 const aimBody = () => ({ i:cur.id, a:+cur.angle.toFixed(2), p:+cur.power.toFixed(2), w:cur.wsel, x:+cur.x.toFixed(1) });
 
+// Messages come from other players and may be forged: no text from the room can ever become HTML.
+const plain = (k, v) => typeof v === 'string' ? v.replace(/[<>"`&]/g, '').replace(/'/g, '\u2019') : v;
 function joinRoom(code) {
   leaveRoom(true);
   audio();
@@ -2423,7 +2425,7 @@ function joinRoom(code) {
   let ws;
   try { ws = new WebSocket(`${NET_URL}/room/${code}`); } catch (e) { lostConnection($L('Verbindung nicht möglich.', 'Could not connect.')); return; }
   net.ws = ws;
-  ws.onmessage = e => { if (net.ws !== ws) return; let m; try { m = JSON.parse(e.data); } catch (err) { return; } onNet(m); };
+  ws.onmessage = e => { if (net.ws !== ws) return; let m; try { m = JSON.parse(e.data, plain); } catch (err) { return; } onNet(m); };
   ws.onclose = ev => { if (net.ws !== ws) return; net.ws = null; lostConnection(ev.code === 4000 ? $L('Der Gastgeber hat das Spiel verlassen.', 'The host has left the game.') : $L('Verbindung zum Raum verloren.', 'Lost connection to the room.')); };
 }
 
@@ -2616,7 +2618,7 @@ function applySnap(m, full) {
     const t = byId(a[0]); if (!t) continue;
     t.hp = a[3]; t.bot = !!a[9];
     if (!a[4] && t.alive) { t.alive = false; t.deadT = 0; }
-    WEAPONS.forEach((w, i) => { t.ammo[w.id] = a[10][i] < 0 ? Infinity : a[10][i]; });
+    WEAPONS.forEach((w, i) => { const n = Math.trunc(+a[10][i]) || 0; t.ammo[w.id] = n < 0 ? Infinity : n; });
     if (mineAiming && t === cur) continue; // my own aim stays smooth while I steer
     t.x = a[1]; t.y = a[2]; t.angle = a[5]; t.power = a[6]; t.wsel = a[7]; t.fuel = a[8];
   }

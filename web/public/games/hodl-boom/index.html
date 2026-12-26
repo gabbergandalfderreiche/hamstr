@@ -2133,6 +2133,8 @@ function roomUrl(code) {
 function netSend(o) { if (net.ws && net.ws.readyState === 1) net.ws.send(JSON.stringify(o)); }
 function lobbyStatus(text, err) { UI('lobbyStatus').textContent = text || ''; UI('lobbyStatus').classList.toggle('err', !!err); }
 
+// Messages come from other players and may be forged: no text from the room can ever become HTML.
+const plain = (k, v) => typeof v === 'string' ? v.replace(/[<>"`&]/g, '').replace(/'/g, '\u2019') : v;
 function joinRoom(code) {
   leaveRoom(true);
   audio();
@@ -2147,7 +2149,7 @@ function joinRoom(code) {
   let ws;
   try { ws = new WebSocket(`${NET_URL}/room/${code}`); } catch (e) { lostConnection($L('Verbindung nicht möglich.', 'Could not connect.')); return; }
   net.ws = ws;
-  ws.onmessage = e => { if (net.ws !== ws) return; let m; try { m = JSON.parse(e.data); } catch (err) { return; } onNet(m); };
+  ws.onmessage = e => { if (net.ws !== ws) return; let m; try { m = JSON.parse(e.data, plain); } catch (err) { return; } onNet(m); };
   ws.onclose = ev => { if (net.ws !== ws) return; net.ws = null; lostConnection(ev.code === 4000 ? $L('Der Gastgeber hat das Spiel verlassen.', 'The host has left the game.') : $L('Verbindung zum Raum verloren.', 'Lost connection to the room.')); };
 }
 
@@ -2334,7 +2336,7 @@ function applySnap(m) {
     const p = byId(a[0]); if (!p) continue;
     const wasAlive = p.alive;
     [, p.x, p.y, p.tx, p.ty, p.prog] = a;
-    p.moving = !!a[6]; p.dir = [a[7], a[8]]; p.face = a[9]; p.speed = a[10]; p.maxBombs = a[11]; p.range = a[12];
+    p.moving = !!a[6]; p.dir = [a[7], a[8]]; p.face = a[9]; p.speed = +a[10] || 4; p.maxBombs = +a[11] || 1; p.range = +a[12] || 1;
     p.shield = !!a[13]; p.inv = a[14]; p.alive = !!a[15]; p.celebrate = !!a[16]; p.bot = !!a[17]; p.squash = Math.max(p.squash, a[18]); p.push = !!a[19]; p.kick = !!a[20]; p.toss = !!a[21];
     if (wasAlive && !p.alive) {
       p.deadT = 0;

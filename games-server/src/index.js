@@ -84,9 +84,13 @@ export class Room extends DurableObject {
     if (typeof msg !== 'string' || msg.length > 32768) return;
     const a = ws.deserializeAttachment();
     if (!a || a.closing) return;
-    if (!a.host) { this.toHost(`{"from":${a.id},"m":${msg}}`); return; }
-    let to = null;
-    if (msg.startsWith('{"to":')) { try { to = JSON.parse(msg).to; } catch (e) { return; } }
+    // The games never send HTML characters or \u escapes. Dropping them here also protects browsers with an old copy of a game.
+    if (/[<>]|\\u/i.test(msg)) return;
+    let m; try { m = JSON.parse(msg); } catch (e) { return; }
+    if (!m || typeof m !== 'object' || Array.isArray(m)) return;
+    // parsed and written again, so a guest cannot smuggle in a second "from" and pass as somebody else
+    if (!a.host) { this.toHost(JSON.stringify({ from: a.id, m })); return; }
+    const to = msg.startsWith('{"to":') ? m.to : null;
     for (const [b, peer] of this.seats()) {
       if (b.host || (to !== null && b.id !== to)) continue;
       try { peer.send(msg); } catch (e) {}
