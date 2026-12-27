@@ -33,7 +33,7 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Skip Next internals, the static price comparison (/preisvergleich), the static games (/games), the statistics (/admin)
+  // Skip Next internals, the static price comparison (/preisvergleich), the static games (/games), the statistics (/admin), the kitchen shop page (/migena)
   // and files with an extension (favicon.ico, images, ...).
-  matcher: ["/((?!_next|preisvergleich|games|admin$|.*\\..*).*)"],
+  matcher: ["/((?!_next|preisvergleich|games|admin$|migena$|migena/|.*\\..*).*)"],
 };

@@ -36,6 +36,8 @@ const nextConfig: NextConfig = {
       { source: "/games/lightning-swing", destination: "/games/lightning-swing/index.html" },
       { source: "/games/mine-shaft", destination: "/games/mine-shaft/index.html" },
       { source: "/games/whale-up", destination: "/games/whale-up/index.html" },
+      // Mobileria Migena: statische Seite eines Küchenladens in public/migena/.
+      { source: "/migena", destination: "/migena/index.html" },
       // Besucherzahlen aller Hamstr-Seiten (Login nötig), zählt über public/hs.js.
       { source: "/admin", destination: "/admin/index.html" },
       { source: "/games/shop", destination: "/games/shop/index.html" },
