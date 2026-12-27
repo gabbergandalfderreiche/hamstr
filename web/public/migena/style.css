@@ -177,4 +177,4 @@ html:has(.view[open]){overflow:hidden}
   .kind+.kind{margin-top:26px}.make h2{margin-bottom:18px}
   .info dd a{display:inline-block;padding:10px 0}
 }
-@media(max-width:640px){.hero figure img{aspect-ratio:1.62}.say{padding-bottom:18px}.say p{margin-bottom:14px}.quick{padding-block:10px}}
+@media(max-width:640px){.hero figure img{aspect-ratio:1.62;min-height:0}.say{padding-bottom:18px}.say p{margin-bottom:14px}.quick{padding-block:10px}}
