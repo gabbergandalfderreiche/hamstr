@@ -108,4 +108,16 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches){
     });
   },{passive:true});
 }
+
+/* ---------- Videoja: luan pa zë vetëm kur shihet, butoni e ndal ---------- */
+{
+  const v=$('clip'),b=$('clip-btn');
+  let stopped=calm.matches,near=false;
+  const show=()=>{b.classList.toggle('off',v.paused);b.setAttribute('aria-label',v.paused?'Play':'Pause')};
+  const run=()=>{if(near&&!stopped)v.play().catch(()=>{});else v.pause()};
+  v.muted=true;v.controls=false;b.hidden=false;show();
+  v.addEventListener('play',show);v.addEventListener('pause',show);
+  b.addEventListener('click',()=>{stopped=!v.paused;near=true;run()});
+  new IntersectionObserver(es=>{near=es.at(-1).isIntersecting;run()},{threshold:.35}).observe(v);
+}
 }
