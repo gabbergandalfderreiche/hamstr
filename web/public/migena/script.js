@@ -112,12 +112,43 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches){
 /* ---------- Videot: luajnë pa zë vetëm kur shihen, butoni i ndal ---------- */
 for(const c of all('.clip')){
   const v=c.querySelector('video'),b=c.querySelector('button');
-  let stopped=calm.matches,near=false;
+  let stopped=calm.matches||!!navigator.connection?.saveData,near=false;
   const show=()=>{b.classList.toggle('off',v.paused);b.setAttribute('aria-label',`${v.paused?'Play':'Pause'}: ${v.getAttribute('aria-label')}`)};
   const run=()=>{if(near&&!stopped)v.play().catch(()=>{});else v.pause()};
   v.muted=true;v.controls=false;b.hidden=false;show();
   v.addEventListener('play',show);v.addEventListener('pause',show);
   b.addEventListener('click',()=>{stopped=!v.paused;near=true;run()});
   new IntersectionObserver(es=>{near=es.at(-1).isIntersecting;run()},{threshold:.35}).observe(v);
+}
+
+/* ---------- Prekja e fotos e hap të madhe; "mbrapa" e mbyll ---------- */
+{
+  const T={sq:['Mbyll','Pyetni në WhatsApp','Para','Pas'],de:['Schließen','In WhatsApp anfragen','Zurück','Weiter'],en:['Close','Ask on WhatsApp','Previous','Next']};
+  const el=(t,c)=>Object.assign(document.createElement(t),{className:c||''});
+  const d=el('dialog','view'),top=el('div','view-top'),n=el('span'),x=el('button'),track=el('div','track'),end=el('div','view-end');
+  const prev=el('button','btn line step'),wa=el('a','btn red'),next=el('button','btn line step');
+  x.type=prev.type=next.type='button';x.textContent='×';prev.textContent='‹';next.textContent='›';wa.target='_blank';wa.rel='noopener';track.tabIndex=0;
+  top.append(n,x);end.append(prev,wa,next);d.append(top,track,end);document.body.append(d);
+  let from=null;
+  const at=()=>Math.round(track.scrollLeft/track.clientWidth),tell=()=>{n.textContent=`${at()+1} / ${track.children.length}`};
+  const go=i=>track.scrollTo({left:i*track.clientWidth,behavior:calm.matches?'instant':'smooth'});
+  function open(img){
+    const box=img.closest('.strip,.rows'),imgs=[...box.querySelectorAll('.pic img,:scope>img')],t=T[lang()];
+    from=img;x.ariaLabel=t[0];wa.textContent=t[1];prev.ariaLabel=t[2];next.ariaLabel=t[3];
+    wa.href=(box.closest('.kind')||$('m-kuzhina')).querySelector('a').href;
+    track.replaceChildren(...imgs.map(i=>Object.assign(el('img'),{src:i.src,alt:i.alt})));
+    d.showModal();track.scrollTo({left:imgs.indexOf(img)*track.clientWidth,behavior:'instant'});tell();
+    history.pushState({foto:1},'');
+  }
+  track.addEventListener('scroll',tell,{passive:true});
+  prev.addEventListener('click',()=>go(at()-1));next.addEventListener('click',()=>go(at()+1));
+  x.addEventListener('click',()=>d.close());
+  d.addEventListener('close',()=>{if(history.state?.foto)history.back();from?.focus({preventScroll:true})});
+  addEventListener('popstate',()=>{if(d.open)d.close()});
+  for(const i of all('.strip img,.pic img')){
+    i.tabIndex=0;i.setAttribute('role','button');
+    i.addEventListener('click',()=>open(i));
+    i.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(i)}});
+  }
 }
 }

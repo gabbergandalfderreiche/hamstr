@@ -128,6 +128,7 @@ footer img{width:min(340px,100%)}
 @media(max-width:640px){.say .btn{flex:none}.say .line{display:none}}
 /* Video */
 .tt{background:var(--floor);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.4vw,20px)}
+.clips{display:contents}
 .tt-say{align-self:center;padding-right:12px}.tt-say p{margin:16px 0 24px;font-size:18px}
 .clip{position:relative;width:100%;align-self:start;overflow:hidden;background:#8d8a86;aspect-ratio:9/16}
 .clip video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -143,4 +144,37 @@ footer img{width:min(340px,100%)}
 .strip{display:flex;gap:10px;overflow-x:auto;margin-right:calc(var(--side)*-1);padding-right:var(--side);scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:#ffffff59 #0000}
 .strip:focus-visible{outline-color:#fff}
 .strip img{flex:none;height:clamp(210px,23vw,330px);width:auto;aspect-ratio:var(--r);object-fit:cover;scroll-snap-align:start}
-@media(max-width:900px){.tt{grid-template-columns:repeat(2,minmax(0,1fr))}.tt-say,.tt-say+.clip{grid-column:1/-1}.tt-say{padding:0 0 8px}.tt-say p{margin:10px 0 18px}.tt-say+.clip{aspect-ratio:4/5;max-height:640px;width:100%}}
+.kind{scroll-margin-top:16px}
+.strip img,.pic img{cursor:zoom-in}
+.strip img:focus-visible,.pic img:focus-visible{outline-color:currentColor;outline-offset:-4px}
+.quick{display:none}
+/* Fotoja e madhe: rrëshqitet me gisht */
+.view{width:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#17191b;color:#fff;overflow:hidden}
+.view[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.view-top{display:flex;align-items:center;justify-content:space-between;padding:max(8px,env(safe-area-inset-top,0px)) 8px 8px 18px;font-weight:700}
+.view-top button{width:52px;height:52px;padding:0;border:0;background:none;color:#fff;font:400 38px/1 Urbanist,sans-serif;cursor:pointer}
+.track{display:flex;overflow-x:auto;overscroll-behavior:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
+.track img{flex:none;width:100%;height:100%;object-fit:contain;scroll-snap-align:center;scroll-snap-stop:always}
+.view-end{display:flex;justify-content:center;gap:10px;padding:12px 18px calc(14px + env(safe-area-inset-bottom,0px))}
+.view-end .btn{flex:0 1 420px}.view-end .step{flex:none;width:56px;padding:0;font-size:26px}
+@media(hover:none){.view-end .step{display:none}}
+html:has(.view[open]){overflow:hidden}
+@media(max-width:900px){
+  .quick{display:flex;gap:8px;overflow-x:auto;padding:14px var(--side);background:var(--floor);scrollbar-width:none}
+  .quick a{flex:none;display:flex;align-items:center;min-height:46px;padding:0 17px;border-radius:3px;background:#fff;font-weight:700;text-decoration:none}
+  .quick a:active{background:var(--ink);color:#fff}
+  .band{padding-block:44px}.quick+.band{padding-top:20px}
+  .tt{display:block}.tt-say{padding:0 0 18px}.tt-say p{margin:8px 0 14px}
+  .clips{display:flex;gap:10px;margin-right:calc(var(--side)*-1);padding-right:var(--side);overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-left:0;scrollbar-width:none}
+  .clips .clip{flex:none;width:min(66vw,300px);scroll-snap-align:start}
+}
+@media(max-width:640px){
+  /* punët: rrëshqiten anash, faqja mbetet e shkurtër */
+  .rows{display:flex;gap:12px;margin-right:calc(var(--side)*-1);padding-right:var(--side);overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none}
+  .row{display:contents}
+  .shot{width:80vw;scroll-snap-align:start}.shot img{aspect-ratio:1}
+  .strip{scrollbar-width:none}.strip img{height:58vw;max-height:300px}
+  .kind+.kind{margin-top:26px}.make h2{margin-bottom:18px}
+  .info dd a{display:inline-block;padding:10px 0}
+}
+@media(max-width:640px){.hero figure img{aspect-ratio:1.62}.say{padding-bottom:18px}.say p{margin-bottom:14px}.quick{padding-block:10px}}
