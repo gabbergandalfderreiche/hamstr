@@ -109,11 +109,11 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches){
   },{passive:true});
 }
 
-/* ---------- Videoja: luan pa zë vetëm kur shihet, butoni e ndal ---------- */
-{
-  const v=$('clip'),b=$('clip-btn');
+/* ---------- Videot: luajnë pa zë vetëm kur shihen, butoni i ndal ---------- */
+for(const c of all('.clip')){
+  const v=c.querySelector('video'),b=c.querySelector('button');
   let stopped=calm.matches,near=false;
-  const show=()=>{b.classList.toggle('off',v.paused);b.setAttribute('aria-label',v.paused?'Play':'Pause')};
+  const show=()=>{b.classList.toggle('off',v.paused);b.setAttribute('aria-label',`${v.paused?'Play':'Pause'}: ${v.getAttribute('aria-label')}`)};
   const run=()=>{if(near&&!stopped)v.play().catch(()=>{});else v.pause()};
   v.muted=true;v.controls=false;b.hidden=false;show();
   v.addEventListener('play',show);v.addEventListener('pause',show);
