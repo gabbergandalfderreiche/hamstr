@@ -109,16 +109,23 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches){
   },{passive:true});
 }
 
-/* ---------- Videot: luajnë pa zë vetëm kur shihen, butoni i ndal ---------- */
-for(const c of all('.clip')){
-  const v=c.querySelector('video'),b=c.querySelector('button');
-  let stopped=calm.matches||!!navigator.connection?.saveData,near=false;
-  const show=()=>{b.classList.toggle('off',v.paused);b.setAttribute('aria-label',`${v.paused?'Play':'Pause'}: ${v.getAttribute('aria-label')}`)};
-  const run=()=>{if(near&&!stopped)v.play().catch(()=>{});else v.pause()};
-  v.muted=true;v.controls=false;b.hidden=false;show();
-  v.addEventListener('play',show);v.addEventListener('pause',show);
-  b.addEventListener('click',()=>{stopped=!v.paused;near=true;run()});
-  new IntersectionObserver(es=>{near=es.at(-1).isIntersecting;run()},{threshold:.35}).observe(v);
+/* ---------- Koka: e tejdukshme mbi film, pastaj e errët ---------- */
+new IntersectionObserver(es=>document.querySelector('.top').classList.toggle('solid',!es.at(-1).isIntersecting),{rootMargin:'-90px 0px 0px'}).observe($('ballina'));
+
+/* ---------- Filmi: pa zë, i shtrirë për kompjuter, i ngushtë për telefon ---------- */
+{
+  const v=$('film'),base=document.querySelector('.hero picture img').src.replace(/film-\w\.jpg.*$/,''),tall=matchMedia('(max-aspect-ratio:1/1)');
+  const L={sq:'Filmi: ndale ose nise',de:'Film anhalten oder starten',en:'Pause or play the film'};
+  let stopped=calm.matches||!!navigator.connection?.saveData,near=true;
+  const run=()=>{if(near&&!stopped){if(!v.src)load();v.play().then(()=>{v.hidden=false}).catch(()=>{})}else v.pause()};
+  const load=()=>{v.src=base+(tall.matches?'film-p.mp4':'film-w.mp4')};
+  const flip=()=>{stopped=!v.paused;near=true;run()};
+  v.muted=true;v.tabIndex=0;v.setAttribute('role','button');
+  v.addEventListener('click',flip);document.querySelector('.hero picture').addEventListener('click',flip);
+  v.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}});
+  const name=()=>v.setAttribute('aria-label',L[lang()]);name();for(const l of LANGS)$('lang-'+l).addEventListener('change',name);
+  tall.addEventListener('change',()=>{if(v.src){load();run()}});
+  new IntersectionObserver(es=>{near=es.at(-1).isIntersecting;run()},{threshold:.1}).observe($('ballina'));
 }
 
 /* ---------- Prekja e fotos e hap të madhe; "mbrapa" e mbyll ---------- */
@@ -132,12 +139,12 @@ for(const c of all('.clip')){
   let from=null;
   const at=()=>Math.round(track.scrollLeft/track.clientWidth),tell=()=>{n.textContent=`${at()+1} / ${track.children.length}`};
   const go=i=>track.scrollTo({left:i*track.clientWidth,behavior:calm.matches?'instant':'smooth'});
-  function open(img){
-    const box=img.closest('.strip,.rows'),imgs=[...box.querySelectorAll('.pic img,:scope>img')],t=T[lang()];
-    from=img;x.ariaLabel=t[0];wa.textContent=t[1];prev.ariaLabel=t[2];next.ariaLabel=t[3];
-    wa.href=(box.closest('.kind')||$('m-kuzhina')).querySelector('a').href;
-    track.replaceChildren(...imgs.map(i=>Object.assign(el('img'),{src:i.src,alt:i.alt})));
-    d.showModal();track.scrollTo({left:imgs.indexOf(img)*track.clientWidth,behavior:'instant'});tell();
+  /* list: adresat e fotove, i: cila hapet e para */
+  function open(who,list,i,href){
+    const t=T[lang()];
+    from=who;x.ariaLabel=t[0];wa.textContent=t[1];prev.ariaLabel=t[2];next.ariaLabel=t[3];wa.href=href;
+    track.replaceChildren(...list.map(([src,alt],k)=>Object.assign(el('img'),{loading:Math.abs(k-i)<2?'eager':'lazy',src,alt})));
+    d.showModal();track.scrollTo({left:i*track.clientWidth,behavior:'instant'});tell();
     history.pushState({foto:1},'');
   }
   track.addEventListener('scroll',tell,{passive:true});
@@ -145,10 +152,20 @@ for(const c of all('.clip')){
   x.addEventListener('click',()=>d.close());
   d.addEventListener('close',()=>{if(history.state?.foto)history.back();from?.focus({preventScroll:true})});
   addEventListener('popstate',()=>{if(d.open)d.close()});
-  for(const i of all('.strip img,.pic img')){
-    i.tabIndex=0;i.setAttribute('role','button');
-    i.addEventListener('click',()=>open(i));
-    i.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(i)}});
+  const kitchens=all('.pic img'),tiles=all('.tile');
+  kitchens.forEach((im,i)=>{
+    const go=()=>open(im,kitchens.map(k=>[k.src,k.alt]),i,tiles[0].href);
+    im.tabIndex=0;im.setAttribute('role','button');im.addEventListener('click',go);
+    im.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
+  });
+  for(const a of tiles){
+    const {set,n,first}=a.dataset,src=a.querySelector('img').src;
+    const order=[+first,...Array.from({length:+n},(_,i)=>i+1).filter(i=>i!=first)];
+    a.addEventListener('click',e=>{
+      if(e.ctrlKey||e.metaKey)return;
+      e.preventDefault();const name=a.querySelector(`b [lang=${lang()}]`).textContent;
+      open(a,order.map((k,i)=>[src.replace(`${set}-${first}.webp`,`${set}-${k}.webp`),`${name} ${i+1}`]),0,a.href);
+    });
   }
 }
 }
